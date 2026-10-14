@@ -1,0 +1,256 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0D2D43">
+    <title>ARCANA — пространство Таро</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+
+<body>
+    <div class="site-background" aria-hidden="true">
+        <span class="blur-orb orb-1"></span><span class="blur-orb orb-2"></span>
+        <span class="blur-orb orb-3"></span><span class="blur-orb orb-4"></span>
+        <span class="blur-orb orb-5"></span>
+    </div>
+    <div class="viewport-frame" aria-hidden="true">
+        <i class="viewport-corner tl"></i><i class="viewport-corner tr"></i>
+        <i class="viewport-corner bl"></i><i class="viewport-corner br"></i>
+    </div>
+
+    {% include 'includes/header.html' %}
+
+    <main id="home">
+        <section class="hero section-wrap" aria-labelledby="hero-title">
+            <div class="hero-frame">
+                <img class="frame-corner corner-tl" src="{% static 'img/bg-frame-upper-left.png' %}" alt="">
+                <img class="frame-corner corner-tr" src="{% static 'img/bg-frame-upper-right.png' %}" alt="">
+                <img class="frame-corner corner-bl" src="{% static 'img/bg-frame-lower-left.png' %}" alt="">
+                <img class="frame-corner corner-br" src="{% static 'img/bg-frame-lower-right.png' %}" alt="">
+                <div class="hero-content">
+                    <p class="eyebrow"><span>✦</span> ARCANA <span>✦</span></p>
+                    <h1 id="hero-title">Ответы уже существуют.<br>Осталось задать<br>правильный вопрос.</h1>
+                    <div class="title-divider"><img src="{% static 'img/sparkle.png' %}" alt=""></div>
+                    <p class="hero-copy">Получите персональное онлайн-гадание или найдите таролога для индивидуальной
+                        консультации.</p>
+                    <div class="hero-actions">
+                        <a class="button button-filled" href="#how-it-works">Получить онлайн-гадание</a>
+                        <a class="button button-outline corner-button" href="#readers">Найти таролога</a>
+                    </div>
+                </div>
+                <img class="hero-line hero-line-left" src="{% static 'img/bg-line-left.png' %}" alt="">
+                <img class="hero-line hero-line-right" src="{% static 'img/bg-line-right.png' %}" alt="">
+                <img class="hero-star hero-star-top" src="{% static 'img/star-large.png' %}" alt="">
+                <img class="hero-star hero-star-bottom" src="{% static 'img/star-large.png' %}" alt="">
+            </div>
+        </section>
+
+        <section class="metrics section-wrap" aria-label="ARCANA в цифрах">
+            <div class="metric-card">
+                <img class="metric-side metric-side-left" src="{% static 'img/stats-side-decoration-right.png' %}"
+                    alt="">
+                <img class="metric-medallion" src="{% static 'img/stats-medallion.png' %}" alt="">
+                <div class="metric-copy"><strong>2500+</strong><span>Консультаций<br>проведено</span></div>
+            </div>
+            <div class="metric-card">
+                <img class="metric-medallion" src="{% static 'img/stats-medallion.png' %}" alt="">
+                <div class="metric-copy"><strong>1800+</strong><span>Довольных<br>клиентов</span></div>
+            </div>
+            <div class="metric-card">
+                <img class="metric-side metric-side-right" src="{% static 'img/stats-side-decoration-left.png' %}"
+                    alt="">
+                <img class="metric-medallion" src="{% static 'img/stats-medallion.png' %}" alt="">
+                <div class="metric-copy"><strong>7</strong><span>Тарологов<br>сейчас онлайн</span></div>
+            </div>
+        </section>
+
+        <section class="advantages section-wrap" id="advantages" aria-labelledby="advantages-title">
+            <div class="advantages-list">
+                <h2 class="section-heading left-heading" id="advantages-title">Наши преимущества <img
+                        src="{% static 'img/star-small.png' %}" alt=""></h2>
+                <div class="accordion">
+                    <article class="accordion-item is-open">
+                        <button class="accordion-trigger" type="button" aria-expanded="true">
+                            <span>01. Опытные тарологи</span><img src="{% static 'img/eye-open.png' %}"
+                                alt="Скрыть описание">
+                        </button>
+                        <div class="accordion-panel">
+                            <p>Наши тарологи работают с классической символикой Таро, практиками самопознания и
+                                авторскими раскладами.</p>
+                        </div>
+                    </article>
+                    <article class="accordion-item">
+                        <button class="accordion-trigger" type="button" aria-expanded="false">
+                            <span>02. Прозрачные цены</span><img src="{% static 'img/eye-closed.png' %}"
+                                alt="Показать описание">
+                        </button>
+                        <div class="accordion-panel" hidden>
+                            <p>Стоимость и длительность каждой услуги указаны заранее — до оформления записи.</p>
+                        </div>
+                    </article>
+                    <article class="accordion-item">
+                        <button class="accordion-trigger" type="button" aria-expanded="false">
+                            <span>03. Всё приватно</span><img src="{% static 'img/eye-closed.png' %}"
+                                alt="Показать описание">
+                        </button>
+                        <div class="accordion-panel" hidden>
+                            <p>Личные вопросы и история гаданий доступны только владельцу аккаунта.</p>
+                        </div>
+                    </article>
+                    <article class="accordion-item">
+                        <button class="accordion-trigger" type="button" aria-expanded="false">
+                            <span>04. Онлайн-формат</span><img src="{% static 'img/eye-closed.png' %}"
+                                alt="Показать описание">
+                        </button>
+                        <div class="accordion-panel" hidden>
+                            <p>Выбирайте самостоятельное гадание или консультацию в удобном формате.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+            <div class="about-panel">
+                <div class="about-copy">
+                    <h2>Кто мы такие?</h2>
+                    <p class="about-lead">ARCANA — пространство, где Таро работает на вас, а не против вас.</p>
+                    <p>Мы — сообщество опытных тарологов, объединённых общей миссией.</p>
+                    <p>Наша философия — экологичный и поддерживающий подход к каждому клиенту.</p>
+                    <a class="button button-double" href="#readers"><span>Найти таролога</span></a>
+                </div>
+                <div class="feature-art" aria-label="Кот рядом с картами Таро">
+                    <img class="feature-art-back" src="{% static 'img/back_cat.png' %}" alt="">
+                    <img class="feature-art-photo" src="{% static 'img/cat-tarot.png' %}" alt="Кот и карта Таро">
+                </div>
+            </div>
+        </section>
+
+        <section class="readers section-wrap" id="readers" aria-labelledby="readers-title">
+            <div class="section-title-row">
+                <span class="title-flourish"><i></i><img src="{% static 'img/star-small.png' %}" alt=""></span>
+                <div>
+                    <h2 class="section-heading" id="readers-title">Мастера ARCANA</h2>
+                    <p class="section-subtitle">Выберите специалиста, которому доверите свой вопрос.</p>
+                </div>
+                <span class="title-flourish title-flourish-right"><img src="{% static 'img/star-small.png' %}"
+                        alt=""><i></i></span>
+            </div>
+            <div class="reader-carousel">
+                <button class="carousel-arrow carousel-prev" type="button" aria-label="Предыдущие тарологи"><img
+                        src="{% static 'img/arrow-left.png' %}" alt=""></button>
+                <div class="reader-grid">
+                    {% for reader in readers %}
+                    <article class="reader-card">
+                        <div class="reader-photo-wrap">
+                            {% if reader.photo %}<img class="reader-photo" src="{{ reader.photo.url }}"
+                                alt="{{ reader.pseudonym }}">
+                            {% else %}<img class="reader-photo" src="{% static 'img/cat-tarot.png' %}"
+                                alt="Иллюстрация таролога">{% endif %}
+                            <button class="favorite-button" type="button" aria-label="Добавить в избранное"><img
+                                    src="{% static 'img/heart.png' %}" alt=""></button>
+                        </div>
+                        <div class="reader-info">
+                            <h3>{{ reader.pseudonym|default:'Елена Соколова' }}</h3>
+                            <div class="reader-tags"><span>Самопознание</span><span>Будущее</span><span>Карьера</span>
+                            </div>
+                            <div class="reader-rating"><span>4.9</span><span class="rating-stars"
+                                    aria-label="5 из 5">★★★★★</span></div>
+                            <div class="reader-meta"><span>207 отзывов</span><strong>от 100 BYN</strong></div>
+                            <a class="button button-outline corner-button reader-link" href="#reader-profile">Перейти к
+                                профилю</a>
+                        </div>
+                        <div class="reader-card-inner-border" aria-hidden="true"></div>
+                    </article>
+                    {% empty %}
+                    {% for number in "1234" %}
+                    <article class="reader-card">
+                        <div class="reader-photo-wrap"><img class="reader-photo" src="{% static 'img/cat-tarot.png' %}"
+                                alt="Иллюстрация ARCANA"><button class="favorite-button" type="button"
+                                aria-label="Добавить в избранное"><img src="{% static 'img/heart.png' %}"
+                                    alt=""></button></div>
+                        <div class="reader-info">
+                            <h3>Елена Соколова</h3>
+                            <div class="reader-tags"><span>Самопознание</span><span>Будущее</span><span>Карьера</span>
+                            </div>
+                            <div class="reader-rating"><span>4.9</span><span class="rating-stars"
+                                    aria-label="5 из 5">★★★★★</span></div>
+                            <div class="reader-meta"><span>207 отзывов</span><strong>от 100 BYN</strong></div><a
+                                class="button button-outline corner-button reader-link" href="#reader-profile">Перейти к
+                                профилю</a>
+                        </div>
+                        <div class="reader-card-inner-border" aria-hidden="true"></div>
+                    </article>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+                <button class="carousel-arrow carousel-next" type="button" aria-label="Следующие тарологи"><img
+                        src="{% static 'img/arrow-right.png' %}" alt=""></button>
+            </div>
+        </section>
+
+        <section class="how-it-works section-wrap" id="how-it-works" aria-labelledby="how-title">
+            <div class="section-title-row">
+                <span class="title-flourish"><i></i><img src="{% static 'img/star-small.png' %}" alt=""></span>
+                <h2 class="section-heading" id="how-title">Как это работает</h2>
+                <span class="title-flourish title-flourish-right"><img src="{% static 'img/star-small.png' %}"
+                        alt=""><i></i></span>
+            </div>
+            <div class="steps-grid">
+                <article class="step">
+                    <div class="step-number">01 <img src="{% static 'img/sparkle.png' %}" alt=""></div>
+                    <h3>Задайте вопрос</h3>
+                    <p>Сформулируйте то, что сейчас действительно важно.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">02 <img src="{% static 'img/sparkle.png' %}" alt=""></div>
+                    <h3>Получите расклад</h3>
+                    <p>Выберите формат и откройте своё интерпретирование.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">03 <img src="{% static 'img/sparkle.png' %}" alt=""></div>
+                    <h3>Найдите специалиста</h3>
+                    <p>Познакомьтесь с мастером, который вам подходит.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">04 <img src="{% static 'img/sparkle.png' %}" alt=""></div>
+                    <h3>Забронируйте консультацию</h3>
+                    <p>Назначьте личную встречу в удобное время.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    {% include 'includes/footer.html' %}
+    <script>
+        document.querySelector('.menu-toggle')?.addEventListener('click', function () {
+            const nav = document.querySelector('.main-nav');
+            const open = this.getAttribute('aria-expanded') === 'true';
+            this.setAttribute('aria-expanded', String(!open));
+            nav.classList.toggle('is-open', !open);
+        });
+        document.querySelectorAll('.accordion-trigger').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const item = this.closest('.accordion-item');
+                const panel = item.querySelector('.accordion-panel');
+                const willOpen = this.getAttribute('aria-expanded') !== 'true';
+                this.setAttribute('aria-expanded', String(willOpen));
+                item.classList.toggle('is-open', willOpen);
+                panel.hidden = !willOpen;
+                this.querySelector('img').src = willOpen ? "{% static 'img/eye-open.png' %}" : "{% static 'img/eye-closed.png' %}";
+                this.querySelector('img').alt = willOpen ? 'Скрыть описание' : 'Показать описание';
+            });
+        });
+        document.querySelectorAll('.favorite-button').forEach(function (button) {
+            button.addEventListener('click', function () { this.classList.toggle('is-favorite'); });
+        });
+        document.querySelector('.carousel-next')?.addEventListener('click', function () {
+            document.querySelector('.reader-grid')?.scrollBy({ left: 280, behavior: 'smooth' });
+        });
+        document.querySelector('.carousel-prev')?.addEventListener('click', function () {
+            document.querySelector('.reader-grid')?.scrollBy({ left: -280, behavior: 'smooth' });
+        });
+    </script>
+</body>
+
+</html>
