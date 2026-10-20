@@ -1,34 +1,39 @@
 {% load static %}
 <footer class="site-footer">
-    <div class="footer-inner section-wrap">
-        <div class="footer-brand-column">
-            <a href="#home" class="footer-logo"><img src="{% static 'img/arcana-logo.png' %}" alt="ARCANA"></a>
-            <p>Персональная платформа для познания себя через древнюю мудрость Таро. Ваши ответы уже существуют.</p>
-            <div class="social-links"><a href="#social" aria-label="Instagram"><img
-                        src="{% static 'img/instagram.png' %}" alt=""></a><a href="#social" aria-label="Facebook"><img
-                        src="{% static 'img/facebook.png' %}" alt=""></a><a href="#social" aria-label="Twitter"><img
-                        src="{% static 'img/twitter.png' %}" alt=""></a></div>
+    <div class="site-footer__main">
+        <div class="container site-footer__grid">
+            <div class="site-footer__brand"><a href="/" class="site-footer__logo"><img
+                        src="{% static 'img/logo/arcana-logo.png' %}" alt="ARCANA"></a>
+                <p>Персональная платформа для познания себя через древнюю мудрость Таро. Ваши ответы уже существуют.</p>
+                <div class="site-footer__socials"><a href="#instagram" aria-label="Instagram"><img
+                            src="{% static 'img/icons/instagram.png' %}" alt=""></a><a href="#facebook"
+                        aria-label="Facebook"><img src="{% static 'img/icons/facebook.png' %}" alt=""></a><a
+                        href="#twitter" aria-label="Twitter"><img src="{% static 'img/icons/twitter.png' %}" alt=""></a>
+                </div>
+            </div>
+            <div class="site-footer__column">
+                <h2>Услуги</h2><a href="/tarologists/">Индивидуальные расклады</a><a
+                    href="/reading/">Онлайн-гадания</a><a href="#how-it-works">Обучение Таро</a><a href="#about">О
+                    платформе</a>
+            </div>
+            <div class="site-footer__column">
+                <h2>Поддержка</h2><a href="#faq">Помощь и FAQ</a><a href="#privacy">Политика конфиденциальности</a><a
+                    href="#terms">Условия использования</a><a href="#contacts">Контакты</a>
+            </div>
+            <div class="site-footer__column site-footer__subscribe">
+                <h2>Связаться</h2>
+                <p>Будьте в курсе новых тарологов.</p>
+                <form action="#subscribe" method="post" class="subscribe-form">{% csrf_token %}<label
+                        class="visually-hidden" for="subscribe-email">Ваш email</label><input id="subscribe-email"
+                        type="email" name="email" placeholder="EMAIL" required><button type="submit"
+                        aria-label="Подписаться"><img src="{% static 'img/icons/mail.png' %}" alt=""></button></form>
+            </div>
         </div>
-        <div class="footer-column">
-            <h2>Услуги</h2><a href="#how-it-works">Индивидуальные расклады</a><a
-                href="#how-it-works">Онлайн-гадание</a><a href="#readers">Обучение Таро</a><a href="#readers">Подписка
-                мастера</a>
-        </div>
-        <div class="footer-column">
-            <h2>Поддержка</h2><a href="#support">Помощь и FAQ</a><a href="#support">Политика конфиденциальности</a><a
-                href="#support">Условия использования</a><a href="#support">Контакты</a>
-        </div>
-        <div class="footer-column footer-contact">
-            <h2>Связаться</h2>
-            <p>Будьте в курсе новостей платформы.</p>
-            <form class="subscribe-form" action="#subscribe" method="get"><label class="visually-hidden"
-                    for="footer-email">Ваш email</label><input id="footer-email" type="email" placeholder="EMAIL"
-                    required><button type="submit" aria-label="Подписаться"><img src="{% static 'img/mail.png' %}"
-                        alt=""></button></form>
-        </div>
-        <div class="footer-bottom">
-            <p>© 2026 ARCANA PLATFORM. Все права защищены.</p>
-            <p>БГТУ, МИНСК, БЕЛАРУСЬ</p>
+    </div>
+    <div class="site-footer__bottom">
+        <div class="container site-footer__bottom-inner">
+            <p>© 2026 ARCANA PLATFORM. ВСЕ ПРАВА ЗАЩИЩЕНЫ.</p>
+            <div><span>БГТУ, МИНСК</span><span>МИНСК, БЕЛАРУСЬ</span></div>
         </div>
     </div>
 </footer>

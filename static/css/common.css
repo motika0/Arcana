@@ -1,0 +1,131 @@
+/* Общие переменные и оформление, используемые на всех страницах ARCANA. */
+:root {
+  --color-bg: #0D2D43;
+  --color-bg-2: #1C365D;
+  --color-gold: #B89955;
+  --color-gold-soft: rgba(184, 153, 85, .55);
+  --color-white: #fff;
+  --color-ink: #0D2D43;
+  --font-text: "Alegreya", Georgia, serif;
+  --font-display: "Greta Deco", Georgia, serif;
+  --page-gutter: clamp(18px, 5vw, 56px);
+  --content-width: 1120px;
+  --space-section: clamp(90px, 10vw, 150px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+}
+
+.container {
+  width: min(var(--content-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+}
+
+/* Общая декоративная рамка экрана. Подключается через includes/viewport-frame.html. */
+.viewport-frame {
+  position: fixed;
+  inset: 12px;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+  border: 1px solid rgba(184, 153, 85, .30);
+}
+
+.viewport-frame__corner {
+  position: absolute;
+  width: clamp(22px, 4.2vw, 60px);
+  height: clamp(22px, 4.2vw, 60px);
+  border: 0 solid rgba(184, 153, 85, .6);
+}
+
+.viewport-frame__corner i {
+  position: absolute;
+  width: 48%;
+  height: 48%;
+  border: 0 solid var(--color-gold);
+}
+
+.viewport-frame__corner--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.viewport-frame__corner--tl i {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.viewport-frame__corner--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.viewport-frame__corner--tr i {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.viewport-frame__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.viewport-frame__corner--bl i {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.viewport-frame__corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.viewport-frame__corner--br i {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+@media (max-width: 768px) {
+  .viewport-frame {
+    inset: 6px;
+  }
+
+  .viewport-frame__corner {
+    width: 24px;
+    height: 24px;
+  }
+}

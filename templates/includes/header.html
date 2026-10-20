@@ -1,21 +1,20 @@
 {% load static %}
 <header class="site-header">
-    <div class="header-inner">
-        <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
-        <nav class="main-nav" aria-label="Главная навигация">
-            <a href="#home" class="nav-link">Главная</a>
-            <a href="#readers" class="nav-link">Тарологи</a>
-            <a href="#how-it-works" class="nav-link">Онлайн-гадание</a>
+    <div class="container site-header__inner">
+        <button class="site-header__menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"
+            aria-controls="primary-navigation" data-menu-toggle><span></span><span></span><span></span></button>
+        <nav class="site-nav" id="primary-navigation" data-navigation aria-label="Основная навигация">
+            <a href="/" aria-current="page">Главная</a><a href="/tarologists/">Тарологи</a><a
+                href="/reading/">Онлайн-гадание</a>
         </nav>
-        <a class="brand" href="#home" aria-label="ARCANA — главная">
-            <img src="{% static 'img/arcana-logo.png' %}" alt="ARCANA">
-        </a>
-        <div class="header-actions">
-            <a class="search-link" href="#readers" aria-label="Поиск таролога"><img src="{% static 'img/search.png' %}"
-                    alt=""></a>
-            <span class="header-divider" aria-hidden="true"></span>
-            <a class="button button-outline button-small corner-button" href="#login">Войти</a>
-            <a class="button button-filled button-small" href="#register">Регистрация</a>
+        <a class="site-header__logo" href="/" aria-label="ARCANA — главная"><img
+                src="{% static 'img/logo/arcana-logo.png' %}" alt="ARCANA"></a>
+        <div class="site-header__actions">
+            <a class="site-header__search" href="/tarologists/?search=" aria-label="Поиск"><img
+                    src="{% static 'img/icons/search-small.png' %}" alt=""></a>
+            <span class="site-header__separator" aria-hidden="true"></span>
+            <a class="button button--small button--outlined" href="/accounts/login/"><span>Войти</span></a>
+            <a class="button button--small button--filled" href="/accounts/register/"><span>Регистрация</span></a>
         </div>
     </div>
 </header>
