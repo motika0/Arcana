@@ -23,3 +23,5 @@ urlpatterns = [
     path('tarologists/', include('readers.urls')), 
     path('accounts/', include('accounts.urls')), 
 ]
+
+handler404 = "core.views.custom_404"

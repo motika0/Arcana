@@ -1,9 +1,11 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D2D43">
     <title>ARCANA — Онлайн-звонок</title>
 
     <link rel="stylesheet" href="{% static 'css/common.css' %}">
@@ -18,73 +20,40 @@
             <div class="online-call__session-info">
                 <span class="online-call__master">Анна Морозова</span>
 
-                <img
-                    src="{% static 'img/icons/decorative-icon-2.png' %}"
-                    alt=""
-                >
+                <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
 
                 <span class="online-call__service">Экспресс-расклад</span>
 
                 <div class="online-call__timer">
                     <img src="{% static 'img/icons/connect.png' %}" alt="">
-                    <span data-call-timer>00:11:11</span>
+                    <span data-call-timer>00:00:00</span>
                 </div>
             </div>
 
-            <button
-                class="online-call__chat-toggle"
-                type="button"
-                aria-label="Открыть чат"
-                data-chat-toggle
-            >
+            <button class="online-call__chat-toggle" type="button" aria-label="Открыть чат"
+                aria-controls="onlineCallChat" aria-expanded="false" data-chat-toggle>
                 <img src="{% static 'img/icons/chat_big.png' %}" alt="">
             </button>
         </header>
 
         <section class="online-call__video" aria-label="Видеосвязь">
-            <img
-                class="online-call__master-video"
-                src="{% static 'img/readers/master-online.png' %}"
-                alt="Таролог на видеосвязи"
-                data-master-video
-            >
+            <img class="online-call__master-video" src="{% static 'img/readers/master-online.png' %}"
+                alt="Таролог на видеосвязи" data-master-video>
 
-            <img
-                class="online-call__self-video"
-                src="{% static 'img/readers/stream.png' %}"
-                alt="Изображение пользователя"
-                data-self-video
-            >
+            <img class="online-call__self-video" src="{% static 'img/readers/stream.png' %}"
+                alt="Изображение пользователя" data-self-video>
         </section>
 
         <footer class="online-call__controls">
             <div class="online-call__media-controls">
-                <button
-                    class="online-call__icon-button"
-                    type="button"
-                    aria-label="Выключить микрофон"
-                    aria-pressed="false"
-                    data-micro-toggle
-                >
-                    <img
-                        src="{% static 'img/icons/micro_on.png' %}"
-                        alt=""
-                        data-micro-icon
-                    >
+                <button class="online-call__icon-button" type="button" aria-label="Выключить микрофон"
+                    aria-pressed="false" data-micro-toggle>
+                    <img src="{% static 'img/icons/micro_on.png' %}" alt="" data-micro-icon>
                 </button>
 
-                <button
-                    class="online-call__icon-button"
-                    type="button"
-                    aria-label="Выключить камеру"
-                    aria-pressed="false"
-                    data-video-toggle
-                >
-                    <img
-                        src="{% static 'img/icons/video_on.png' %}"
-                        alt=""
-                        data-video-icon
-                    >
+                <button class="online-call__icon-button" type="button" aria-label="Выключить камеру"
+                    aria-pressed="false" data-video-toggle>
+                    <img src="{% static 'img/icons/video_on.png' %}" alt="" data-video-icon>
                 </button>
             </div>
 
@@ -92,8 +61,48 @@
                 <span>Покинуть сеанс</span>
             </a>
         </footer>
+
+        <!-- Чат находится внутри страницы видеосеанса и изначально скрыт -->
+        <aside class="online-call__chat-panel" id="onlineCallChat" aria-label="Чат консультации" aria-hidden="true"
+            data-chat-panel hidden>
+            <header class="online-call__chat-heading">
+                <div>
+                    <span class="online-call__chat-title">Чат консультации</span>
+                    <span class="online-call__chat-master">Анна Морозова</span>
+                </div>
+
+                <button class="online-call__chat-close" type="button" aria-label="Закрыть чат" data-chat-close>
+                    <img src="{% static 'img/icons/X.png' %}" alt="">
+                </button>
+            </header>
+
+            <div class="online-call__messages" data-chat-messages aria-live="polite">
+                <div class="online-call__message online-call__message--master">
+                    <span class="online-call__message-author">Анна Морозова</span>
+                    <p>Здравствуйте! Если появятся вопросы по раскладу, можете написать сюда.</p>
+                </div>
+            </div>
+
+            <form class="online-call__chat-form" data-chat-form>
+                <label class="online-call__visually-hidden" for="chatMessage">
+                    Сообщение
+                </label>
+
+                <textarea class="online-call__chat-input" id="chatMessage" name="message" rows="1" maxlength="2000"
+                    placeholder="Напишите сообщение..." data-chat-input required></textarea>
+
+                <button class="online-call__send" type="submit" aria-label="Отправить сообщение">
+                    <span>Отправить</span>
+                </button>
+            </form>
+
+            <p class="online-call__chat-notice">
+                Демонстрационный чат. Сообщения пока не сохраняются.
+            </p>
+        </aside>
     </main>
 
     <script src="{% static 'js/online-call.js' %}"></script>
 </body>
+
 </html>

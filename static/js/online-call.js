@@ -1,5 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const staticUrl = (path) => `/static/${path}`;
+
   const timer = document.querySelector("[data-call-timer]");
+  let timerInterval = null;
 
   if (timer) {
     const startedAt = Date.now();
@@ -19,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     updateTimer();
-    setInterval(updateTimer, 1000);
+    timerInterval = window.setInterval(updateTimer, 1000);
   }
 
   const videoToggle = document.querySelector("[data-video-toggle]");
@@ -37,8 +40,8 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       videoIcon.src = isOff
-        ? "/static/img/icons/video_off.png"
-        : "/static/img/icons/video_on.png";
+        ? staticUrl("img/icons/video_off.png")
+        : staticUrl("img/icons/video_on.png");
 
       selfVideo.hidden = isOff;
     });
@@ -58,18 +61,85 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       microIcon.src = isOff
-        ? "/static/img/icons/micro_off.png"
-        : "/static/img/icons/micro_on.png";
+        ? staticUrl("img/icons/micro_off.png")
+        : staticUrl("img/icons/micro_on.png");
     });
   }
 
   const chatToggle = document.querySelector("[data-chat-toggle]");
   const chatPanel = document.querySelector("[data-chat-panel]");
+  const chatClose = document.querySelector("[data-chat-close]");
+  const chatInput = document.querySelector("[data-chat-input]");
+
+  function setChatOpen(isOpen) {
+    if (!chatPanel || !chatToggle) return;
+
+    chatPanel.hidden = !isOpen;
+    chatPanel.setAttribute("aria-hidden", String(!isOpen));
+    chatToggle.setAttribute("aria-expanded", String(isOpen));
+    chatToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Закрыть чат" : "Открыть чат",
+    );
+
+    if (isOpen) {
+      chatInput?.focus();
+    } else {
+      chatToggle.focus();
+    }
+  }
 
   if (chatToggle && chatPanel) {
+    setChatOpen(false);
+
     chatToggle.addEventListener("click", () => {
-      chatPanel.hidden = !chatPanel.hidden;
-      chatToggle.setAttribute("aria-expanded", String(!chatPanel.hidden));
+      setChatOpen(chatPanel.hidden);
+    });
+
+    chatClose?.addEventListener("click", () => {
+      setChatOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !chatPanel.hidden) {
+        setChatOpen(false);
+      }
     });
   }
+
+  const chatForm = document.querySelector("[data-chat-form]");
+  const messages = document.querySelector("[data-chat-messages]");
+
+  if (chatForm && chatInput && messages) {
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const text = chatInput.value.trim();
+
+      if (!text) return;
+
+      const message = document.createElement("div");
+      message.className = "online-call__message online-call__message--user";
+
+      const author = document.createElement("span");
+      author.className = "online-call__message-author";
+      author.textContent = "Вы";
+
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+
+      message.append(author, paragraph);
+      messages.appendChild(message);
+
+      chatInput.value = "";
+      messages.scrollTop = messages.scrollHeight;
+      chatInput.focus();
+    });
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (timerInterval !== null) {
+      window.clearInterval(timerInterval);
+    }
+  });
 });

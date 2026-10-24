@@ -1,6 +1,5 @@
 /* =========================================================
    ARCANA — ONLINE CALL
-   Стили соответствуют классам из online-call.html
    ========================================================= */
 
 .online-call-page {
@@ -20,7 +19,10 @@
 }
 
 .online-call {
-    --call-border: rgba(184, 153, 85, .9);
+    --call-border: rgba(184, 153, 85, 0.9);
+    --call-gold: #B89955;
+    --call-bg: #0D2D43;
+    --call-blue: #1C365D;
 
     position: relative;
     display: flex;
@@ -31,360 +33,20 @@
     min-height: 320px;
     overflow: hidden;
     border: 1px solid var(--call-border);
-    background: linear-gradient(180deg,
-            rgba(13, 45, 67, .5),
-            rgba(28, 54, 93, .5));
-    color: var(--color-white, #fff);
-}
-
-/* Верхняя панель: мастер, услуга, таймер и чат */
-
-.online-call__top {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 43px;
-    padding: 5px 12px;
-    border-bottom: 1px solid var(--call-border);
-    background: rgba(13, 45, 67, .97);
-}
-
-.online-call__session-info {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
-    min-width: 0;
-}
-
-.online-call__master,
-.online-call__service {
-    font-family: var(--font-display, Georgia, serif);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: .65px;
-    line-height: 1.4;
-    text-transform: uppercase;
-}
-
-.online-call__master {
-    color: var(--color-white, #fff);
-}
-
-.online-call__service {
-    color: var(--color-cream, #FFFDD0);
-}
-
-.online-call__session-info>img {
-    display: block;
-    flex: 0 0 auto;
-    width: 13px;
-    height: 13px;
-    object-fit: contain;
-}
-
-.online-call__timer {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-left: 1px;
-    color: var(--color-gold, #B89955);
-    font-family: var(--font-text, Georgia, serif);
-    font-size: 10px;
-    white-space: nowrap;
-}
-
-.online-call__timer img {
-    display: block;
-    width: 13px;
-    height: 13px;
-    object-fit: contain;
-}
-
-.online-call__chat-toggle {
-    display: grid;
-    flex: 0 0 32px;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 3px;
-    border: 0;
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-    cursor: pointer;
-}
-
-.online-call__chat-toggle img {
-    display: block;
-    width: 25px;
-    height: 25px;
-    object-fit: contain;
-}
-
-/* Основное видео — мастер на весь экран */
-
-.online-call__video {
-    position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    background: #191d30;
-}
-
-.online-call__master-video {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    background: transparent;
-}
-
-/* Изображение пользователя в правом верхнем углу.
-   Само изображение не получает белую подложку от CSS. */
-
-.online-call__self-video {
-    position: absolute;
-    z-index: 3;
-    top: 0;
-    right: 0;
-    display: block;
-    width: clamp(150px, 25vw, 270px);
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: center;
-    border: 0;
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-}
-
-/* Нижняя панель управления */
-
-.online-call__controls {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 48px;
-    padding: 5px 9px;
-    background: var(--color-gold, #B89955);
-}
-
-.online-call__media-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Кнопки камеры и микрофона без белых квадратов */
-
-.online-call__icon-button {
-    display: grid;
-    flex: 0 0 28px;
-    place-items: center;
-    width: 28px;
-    height: 30px;
-    padding: 3px;
-    border: 0;
-    border-radius: 0;
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-    appearance: none;
-    cursor: pointer;
-}
-
-.online-call__icon-button:hover,
-.online-call__icon-button:focus-visible,
-.online-call__icon-button:active {
-    border: 0;
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-}
-
-.online-call__icon-button img {
-    display: block;
-    width: 21px;
-    height: 21px;
-    object-fit: contain;
-    background: transparent;
-    box-shadow: none;
-}
-
-/* Кнопка покидания сеанса */
-
-.online-call__leave {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    min-height: 34px;
-    padding: 8px 17px;
-    border: 1px solid rgba(13, 45, 67, .75);
-    border-radius: 0;
-    background: transparent;
-    color: var(--color-bg, #0D2D43);
-    font-family: var(--font-display, Georgia, serif);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .8px;
-    line-height: 1.2;
-    text-align: center;
-    text-decoration: none;
-    text-transform: uppercase;
-    box-shadow: none;
-    cursor: pointer;
-    isolation: isolate;
-}
-
-.online-call__leave::after {
-    position: absolute;
-    z-index: -1;
-    inset: 3px;
-    content: "";
-    pointer-events: none;
     background:
-        linear-gradient(var(--color-bg), var(--color-bg)) left top / 9px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) left top / 1px 9px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right top / 9px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right top / 1px 9px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) left bottom / 9px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) left bottom / 1px 9px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right bottom / 9px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right bottom / 1px 9px no-repeat;
+        radial-gradient(circle at 85% 10%,
+            rgba(255, 255, 255, 0.09),
+            transparent 35%),
+        linear-gradient(180deg,
+            rgba(13, 45, 67, 0.5),
+            rgba(28, 54, 93, 0.5));
+    color: var(--color-white, #fff);
 }
 
-.online-call__leave:hover {
-    background: rgba(13, 45, 67, .1);
-}
+/* =========================================================
+   ВЕРХНЯЯ ПАНЕЛЬ
+   ========================================================= */
 
-/* Временная панель-заглушка чата */
-
-.online-call__chat-panel[hidden] {
-    display: none;
-}
-
-.online-call__chat-panel {
-    position: absolute;
-    z-index: 8;
-    top: 54px;
-    right: 12px;
-    bottom: 60px;
-    width: min(340px, calc(100% - 24px));
-    padding: 18px;
-    border: 1px solid var(--call-border);
-    background: rgba(13, 45, 67, .97);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
-}
-
-.online-call__chat-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--call-border);
-    color: var(--color-gold, #B89955);
-    font-family: var(--font-display, Georgia, serif);
-    font-size: 13px;
-    letter-spacing: 1.5px;
-}
-
-.online-call__chat-heading button {
-    padding: 0 4px;
-    border: 0;
-    background: transparent;
-    color: var(--color-gold, #B89955);
-    font-size: 25px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.online-call__chat-panel p {
-    color: rgba(255, 255, 255, .8);
-    font-size: 14px;
-}
-
-/* Адаптив */
-
-@media (max-width: 768px) {
-    .online-call__top {
-        gap: 6px;
-        min-height: 43px;
-        padding-inline: 7px;
-    }
-
-    .online-call__session-info {
-        gap: 5px;
-    }
-
-    .online-call__master,
-    .online-call__service {
-        font-size: 9px;
-        letter-spacing: .3px;
-    }
-
-    .online-call__timer {
-        font-size: 9px;
-    }
-
-    .online-call__self-video {
-        width: clamp(110px, 32vw, 190px);
-    }
-
-    .online-call__controls {
-        min-height: 48px;
-        padding-inline: 7px;
-    }
-
-    .online-call__leave {
-        padding-inline: 10px;
-        font-size: 9px;
-        letter-spacing: .4px;
-    }
-}
-
-@media (max-width: 420px) {
-    .online-call__session-info {
-        gap: 4px;
-    }
-
-    .online-call__master,
-    .online-call__service {
-        font-size: 8px;
-    }
-
-    .online-call__self-video {
-        width: 115px;
-    }
-
-    .online-call__media-controls {
-        gap: 4px;
-    }
-
-    .online-call__leave {
-        padding-inline: 7px;
-        font-size: 8px;
-    }
-}
-
-
-/* Верхняя панель — увеличенная высота */
 .online-call__top {
     position: relative;
     z-index: 5;
@@ -396,10 +58,9 @@
     min-height: 66px;
     padding: 8px 14px;
     border-bottom: 1px solid var(--call-border);
-    background: rgba(13, 45, 67, .97);
+    background: rgba(13, 45, 67, 0.97);
 }
 
-/* Имя, декоративная иконка, услуга и таймер */
 .online-call__session-info {
     display: flex;
     align-items: center;
@@ -427,7 +88,7 @@
     color: var(--color-cream, #FFFDD0);
 }
 
-.online-call__session-info > img {
+.online-call__session-info>img {
     display: block;
     flex: 0 0 auto;
     width: 14px;
@@ -435,14 +96,15 @@
     object-fit: contain;
 }
 
-/* Таймер всегда на отдельной строке */
+/* Таймер */
+
 .online-call__timer {
     display: flex;
     flex: 0 0 100%;
     align-items: center;
     gap: 6px;
     margin-top: 1px;
-    color: var(--color-gold, #B89955);
+    color: var(--call-gold);
     font-family: var(--font-text, Georgia, serif);
     font-size: 12px;
     line-height: 1.4;
@@ -456,7 +118,8 @@
     object-fit: contain;
 }
 
-/* Иконка чата */
+/* Кнопка открытия чата */
+
 .online-call__chat-toggle {
     display: grid;
     flex: 0 0 38px;
@@ -477,7 +140,120 @@
     object-fit: contain;
 }
 
-/* Более крупная кнопка «Покинуть сеанс» */
+.online-call__chat-toggle:hover {
+    opacity: 0.75;
+}
+
+.online-call__chat-toggle:focus-visible {
+    outline: 1px solid var(--call-gold);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   ВИДЕО
+   ========================================================= */
+
+.online-call__video {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #191D30;
+}
+
+.online-call__master-video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    background: transparent;
+}
+
+/* Маленькое окно пользователя */
+
+.online-call__self-video {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    display: block;
+    width: clamp(150px, 25vw, 270px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center;
+    border: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.online-call__self-video[hidden] {
+    display: none;
+}
+
+/* =========================================================
+   НИЖНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ
+   ========================================================= */
+
+.online-call__controls {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 7px 12px;
+    background: var(--call-gold);
+}
+
+.online-call__media-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.online-call__icon-button {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 34px;
+    padding: 3px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.online-call__icon-button:hover {
+    opacity: 0.7;
+}
+
+.online-call__icon-button:focus-visible {
+    outline: 1px solid var(--call-bg);
+    outline-offset: 2px;
+}
+
+.online-call__icon-button img {
+    display: block;
+    width: 23px;
+    height: 23px;
+    object-fit: contain;
+    background: transparent;
+}
+
+/* Покинуть сеанс */
+
 .online-call__leave {
     position: relative;
     display: inline-flex;
@@ -486,10 +262,10 @@
     flex: 0 0 auto;
     min-height: 42px;
     padding: 10px 26px;
-    border: 1px solid rgba(13, 45, 67, .85);
+    border: 1px solid rgba(13, 45, 67, 0.85);
     border-radius: 0;
     background: transparent;
-    color: var(--color-bg, #0D2D43);
+    color: var(--call-bg);
     font-family: var(--font-display, Georgia, serif);
     font-size: 12px;
     font-weight: 700;
@@ -503,7 +279,6 @@
     isolation: isolate;
 }
 
-/* Уголки кнопки */
 .online-call__leave::after {
     position: absolute;
     z-index: -1;
@@ -511,42 +286,353 @@
     content: "";
     pointer-events: none;
     background:
-        linear-gradient(var(--color-bg), var(--color-bg)) left top / 10px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) left top / 1px 10px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right top / 10px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right top / 1px 10px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) left bottom / 10px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) left bottom / 1px 10px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right bottom / 10px 1px no-repeat,
-        linear-gradient(var(--color-bg), var(--color-bg)) right bottom / 1px 10px no-repeat;
+        linear-gradient(var(--call-bg), var(--call-bg)) left top / 10px 1px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) left top / 1px 10px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) right top / 10px 1px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) right top / 1px 10px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) left bottom / 10px 1px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) left bottom / 1px 10px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) right bottom / 10px 1px no-repeat,
+        linear-gradient(var(--call-bg), var(--call-bg)) right bottom / 1px 10px no-repeat;
 }
 
 .online-call__leave:hover {
-    background: rgba(13, 45, 67, .12);
+    background: rgba(13, 45, 67, 0.12);
 }
 
-/* Адаптация для телефона */
+/* =========================================================
+   ПАНЕЛЬ ЧАТА
+   ========================================================= */
+
+.online-call__chat-panel[hidden] {
+    display: none !important;
+}
+
+.online-call__chat-panel {
+    position: absolute;
+    z-index: 8;
+    top: 80px;
+    right: 16px;
+    bottom: 72px;
+
+    display: flex;
+    flex-direction: column;
+
+    width: min(390px, calc(100% - 32px));
+    min-height: 0;
+    padding: 22px;
+
+    overflow: hidden;
+    border: 1px solid var(--call-gold);
+
+    background:
+        radial-gradient(circle at 100% 0%,
+            rgba(255, 255, 255, 0.17),
+            transparent 42%),
+        radial-gradient(circle at 0% 100%,
+            rgba(190, 201, 231, 0.12),
+            transparent 38%),
+        linear-gradient(180deg,
+            rgba(13, 45, 67, 0.98),
+            rgba(28, 54, 93, 0.98));
+
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+    animation: chat-appear 0.2s ease-out;
+}
+
+/* Декоративные уголки чата */
+
+.online-call__chat-panel::before,
+.online-call__chat-panel::after {
+    position: absolute;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    content: "";
+    pointer-events: none;
+}
+
+.online-call__chat-panel::before {
+    top: 0;
+    left: 0;
+    border-top: 2px solid var(--call-gold);
+    border-left: 2px solid var(--call-gold);
+}
+
+.online-call__chat-panel::after {
+    right: 0;
+    bottom: 0;
+    border-right: 2px solid var(--call-gold);
+    border-bottom: 2px solid var(--call-gold);
+}
+
+@keyframes chat-appear {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Заголовок чата */
+
+.online-call__chat-heading {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid var(--call-border);
+}
+
+.online-call__chat-heading>div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.online-call__chat-title {
+    color: var(--call-gold);
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 17px;
+    letter-spacing: 1.4px;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.online-call__chat-master {
+    color: rgba(255, 255, 255, 0.75);
+    font-family: var(--font-text, Georgia, serif);
+    font-size: 13px;
+}
+
+.online-call__chat-close {
+    display: grid;
+    flex: 0 0 28px;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.online-call__chat-close img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.online-call__chat-close:hover {
+    opacity: 0.7;
+}
+
+/* Область сообщений */
+
+.online-call__messages {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    min-height: 0;
+    padding: 20px 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.online-call__messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.online-call__messages::-webkit-scrollbar-thumb {
+    background: rgba(184, 153, 85, 0.65);
+}
+
+.online-call__message {
+    max-width: 92%;
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+    border: 1px solid rgba(184, 153, 85, 0.4);
+    background: rgba(5, 24, 40, 0.38);
+}
+
+.online-call__message--master {
+    align-self: flex-start;
+}
+
+.online-call__message--user {
+    align-self: flex-end;
+    border-color: rgba(184, 153, 85, 0.8);
+    background: rgba(184, 153, 85, 0.13);
+}
+
+.online-call__message-author {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--call-gold);
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.online-call__message p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-family: var(--font-text, Georgia, serif);
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+/* Форма отправки сообщения */
+
+.online-call__chat-form {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--call-border);
+}
+
+.online-call__chat-input {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    max-height: 150px;
+    padding: 12px;
+    resize: vertical;
+    border: 1px solid rgba(184, 153, 85, 0.75);
+    border-radius: 0;
+    outline: none;
+    background: rgba(5, 24, 40, 0.28);
+    color: #fff;
+    font-family: var(--font-text, Georgia, serif);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.online-call__chat-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.online-call__chat-input:focus {
+    border-color: #D4B66D;
+    box-shadow: inset 0 0 0 1px rgba(184, 153, 85, 0.15);
+}
+
+.online-call__send {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid var(--call-gold);
+    border-radius: 0;
+    background: var(--call-gold);
+    color: var(--call-bg);
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.online-call__send:hover {
+    background: #D0B56F;
+}
+
+.online-call__send:focus-visible,
+.online-call__chat-close:focus-visible {
+    outline: 1px solid #fff;
+    outline-offset: 3px;
+}
+
+.online-call__chat-notice {
+    flex: 0 0 auto;
+    margin: 12px 0 0;
+    color: rgba(255, 255, 255, 0.45);
+    font-family: var(--font-text, Georgia, serif);
+    font-size: 10px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+/* Доступная подпись поля */
+
+.online-call__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* =========================================================
+   АДАПТИВНОСТЬ
+   ========================================================= */
+
 @media (max-width: 768px) {
     .online-call__top {
+        gap: 6px;
         min-height: 62px;
         padding: 7px 9px;
+    }
+
+    .online-call__session-info {
+        column-gap: 5px;
+        row-gap: 3px;
     }
 
     .online-call__master,
     .online-call__service {
         font-size: 11px;
-        letter-spacing: .5px;
+        letter-spacing: 0.5px;
     }
 
     .online-call__timer {
         font-size: 11px;
     }
 
+    .online-call__self-video {
+        width: clamp(110px, 32vw, 190px);
+    }
+
+    .online-call__controls {
+        min-height: 48px;
+        padding-inline: 7px;
+    }
+
     .online-call__leave {
         min-height: 38px;
         padding: 8px 12px;
         font-size: 10px;
-        letter-spacing: .5px;
+        letter-spacing: 0.5px;
+    }
+
+    .online-call__chat-panel {
+        top: 72px;
+        right: 10px;
+        bottom: 60px;
+        width: min(360px, calc(100% - 20px));
+        padding: 18px;
     }
 }
 
@@ -558,7 +644,7 @@
     }
 
     .online-call__session-info {
-        column-gap: 5px;
+        column-gap: 4px;
         row-gap: 2px;
     }
 
@@ -571,9 +657,51 @@
         font-size: 10px;
     }
 
+    .online-call__chat-toggle {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .online-call__chat-toggle img {
+        width: 25px;
+        height: 25px;
+    }
+
+    .online-call__self-video {
+        width: 115px;
+    }
+
+    .online-call__media-controls {
+        gap: 4px;
+    }
+
     .online-call__leave {
         min-height: 34px;
         padding: 7px 8px;
         font-size: 8px;
+        letter-spacing: 0.3px;
+    }
+
+    .online-call__chat-panel {
+        top: 64px;
+        right: 8px;
+        bottom: 56px;
+        width: calc(100% - 16px);
+        padding: 16px;
+    }
+
+    .online-call__chat-title {
+        font-size: 15px;
+    }
+
+    .online-call__chat-input {
+        min-height: 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .online-call__chat-panel {
+        animation: none;
     }
 }
