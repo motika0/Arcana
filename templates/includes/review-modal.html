@@ -1,0 +1,64 @@
+{% load static %}
+
+<div class="review-modal" id="reviewModal" aria-hidden="true">
+    <div class="review-modal__overlay" data-review-close></div>
+
+    <section class="review-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+        <span class="review-modal__glow review-modal__glow--top" aria-hidden="true"></span>
+        <span class="review-modal__glow review-modal__glow--bottom" aria-hidden="true"></span>
+
+        <div class="review-modal__frame" aria-hidden="true">
+            <span class="review-modal__corner review-modal__corner--tl"></span>
+            <span class="review-modal__corner review-modal__corner--tr"></span>
+            <span class="review-modal__corner review-modal__corner--bl"></span>
+            <span class="review-modal__corner review-modal__corner--br"></span>
+        </div>
+
+        <button class="review-modal__close" type="button" aria-label="Закрыть окно" data-review-close>
+            <img src="{% static 'img/icons/X.png' %}" alt="">
+        </button>
+
+        <form class="review-form" id="reviewForm">
+            <h2 class="review-modal__title" id="reviewModalTitle">
+                Отзыв на мастера <span id="reviewMasterName">Анна Морозова</span>
+            </h2>
+
+            <label class="review-form__label" for="reviewText">
+                Ваш отзыв
+            </label>
+
+            <div class="review-form__textarea-wrap">
+                <textarea class="review-form__textarea" id="reviewText" name="review"
+                    placeholder="Расскажите о вашем опыте..." maxlength="2000" required></textarea>
+
+                <span class="review-form__corner review-form__corner--tl" aria-hidden="true"></span>
+                <span class="review-form__corner review-form__corner--tr" aria-hidden="true"></span>
+                <span class="review-form__corner review-form__corner--bl" aria-hidden="true"></span>
+                <span class="review-form__corner review-form__corner--br" aria-hidden="true"></span>
+            </div>
+
+            <div class="review-form__bottom">
+                <fieldset class="review-rating">
+                    <legend class="review-rating__legend">Ваша оценка</legend>
+
+                    {% for value in "12345" %}
+                    <button class="review-rating__star" type="button" data-rating="{{ forloop.counter }}"
+                        aria-label="Оценка {{ forloop.counter }} из 5" aria-pressed="false">
+                        <img src="{% static 'img/icons/empty_star.png' %}" alt="">
+                    </button>
+                    {% endfor %}
+                </fieldset>
+
+                <button class="review-form__submit" type="submit">
+                    Отправить
+                </button>
+            </div>
+
+            <p class="review-form__message" id="reviewMessage" role="status"></p>
+        </form>
+
+        <p class="review-modal__copyright">
+            © 2026 ARCANA PLATFORM. ВСЕ ПРАВА ЗАЩИЩЕНЫ.
+        </p>
+    </section>
+</div>
