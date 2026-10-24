@@ -16,12 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from core.views import custom_404
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('tarologists/', include('readers.urls')), 
     path('accounts/', include('accounts.urls')), 
+    path('error-404/', custom_404, {'exception': Exception()}),
 ]
-
-handler404 = "core.views.custom_404"

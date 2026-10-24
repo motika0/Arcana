@@ -5,4 +5,3 @@ urlpatterns = [
     path('', views.home, name='home'),
 ]
 
-handler404 = "core.views.custom_404"

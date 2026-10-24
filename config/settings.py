@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'core',
     'readers',
     'accounts',
+    'tarot',
 ]
 
 MIDDLEWARE = [
