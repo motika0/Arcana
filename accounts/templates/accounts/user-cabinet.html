@@ -1,0 +1,488 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Личный кабинет — ARCANA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+ <link rel="stylesheet" href="{% static 'css/common.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-page user-cabinet">
+
+    <!-- Общие фоновые световые круги -->
+    <div class="site-page__ambient" aria-hidden="true">
+        <span class="ambient-orb ambient-orb--right ambient-orb--one"></span>
+        <span class="ambient-orb ambient-orb--left ambient-orb--two"></span>
+        <span class="ambient-orb ambient-orb--right ambient-orb--three"></span>
+        <span class="ambient-orb ambient-orb--left ambient-orb--four"></span>
+        <span class="ambient-orb ambient-orb--right ambient-orb--five"></span>
+    </div>
+
+
+    <main class="user-cabinet__main">
+
+        <!-- Заголовок страницы -->
+        <header class="user-cabinet__title">
+            <h1>Личный кабинет</h1>
+            <div class="user-cabinet__title-ornament" aria-hidden="true">
+                <span></span>
+                <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+                <span></span>
+            </div>
+        </header>
+
+        <div class="user-cabinet__layout">
+
+            <!-- Левая навигация -->
+            <aside class="user-sidebar deco-frame">
+
+                <nav class="user-sidebar__nav" aria-label="Навигация личного кабинета">
+
+                    <a class="user-sidebar__link is-active" href="#user-profile">
+                        <img src="{% static 'img/icons/user.png' %}" alt="">
+                        <span>Профиль</span>
+                    </a>
+
+                    <a class="user-sidebar__link" href="#user-statistics">
+                        <img src="{% static 'img/icons/staticik.png' %}" alt="">
+                        <span>Статистика</span>
+                    </a>
+
+                    <a class="user-sidebar__link" href="#user-readings">
+                        <img src="{% static 'img/icons/gadanya.png' %}" alt="">
+                        <span>Гадания</span>
+                    </a>
+
+                    <a class="user-sidebar__link" href="#user-favorites">
+                        <img src="{% static 'img/icons/utility-icon-3.png' %}" alt="">
+                        <span>Избранное</span>
+                    </a>
+
+                    <a class="user-sidebar__link" href="#user-bookings">
+                        <img src="{% static 'img/icons/calendar.png' %}" alt="">
+                        <span>Записи</span>
+                    </a>
+
+                    <a class="user-sidebar__link" href="#user-settings">
+                        <img src="{% static 'img/icons/settings.png' %}" alt="">
+                        <span>Настройка</span>
+                    </a>
+
+                </nav>
+
+                <div class="user-sidebar__divider" aria-hidden="true">
+                    <span></span>
+                    <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+                    <span></span>
+                </div>
+
+                <a class="user-sidebar__logout" href="{% url 'readers:logout' %}">
+                    <img src="{% static 'img/icons/exit.png' %}" alt="">
+                    <span>Выйти</span>
+                </a>
+
+            </aside>
+
+            <!-- Правая колонка -->
+            <div class="user-cabinet__content">
+
+                <!-- Профиль пользователя -->
+                <section class="user-panel user-profile deco-frame" id="user-profile">
+
+                    <img
+                        class="user-panel__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="user-profile__welcome">
+                        <h2>Добро пожаловать, {{ request.user.first_name|default:"Павел" }}</h2>
+                        <p>Продолжи свой путь или вернись к предыдущим гаданиям</p>
+                    </div>
+
+                    <div class="user-profile__body">
+
+                        <div class="user-profile__photo-column">
+                            <div class="user-profile__photo-frame">
+                                <img
+                                    src="{% static 'img/readers/pavel.png' %}"
+                                    alt="Фото пользователя"
+                                    class="user-profile__photo"
+                                >
+                            </div>
+
+                            <label class="user-profile__photo-edit" for="user-photo">
+                                Изменить фото
+                            </label>
+                        </div>
+
+                        <div class="user-profile__details">
+
+                            <div class="user-profile__topline">
+                                <h3>{{ request.user.first_name|default:"Павел" }}</h3>
+
+                                <button
+                                    class="user-profile__edit"
+                                    type="button"
+                                    data-edit-profile
+                                >
+                                    <span>Редактировать профиль</span>
+                                    <span class="user-profile__edit-pencil" aria-hidden="true">↗</span>
+                                </button>
+                            </div>
+
+                            <p class="user-profile__joined">
+                                На платформе с сентября 2026
+                            </p>
+
+                            <div class="user-profile__contacts">
+
+                                <label class="user-contact">
+                                    <span>
+                                        <span class="user-contact__icon" aria-hidden="true">♧</span>
+                                        Телефон
+                                    </span>
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value="{{ request.user.profile.phone|default:'+375336587234' }}"
+                                        readonly
+                                    >
+                                </label>
+
+                                <label class="user-contact">
+                                    <span>
+                                        <span class="user-contact__icon" aria-hidden="true">✉</span>
+                                        Mail
+                                    </span>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value="{{ request.user.email|default:'pavel_krotov_igor@mail.com' }}"
+                                        readonly
+                                    >
+                                </label>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <form
+                        class="user-profile__hidden-form"
+                        method="post"
+                        enctype="multipart/form-data"
+                        data-profile-form
+                    >
+                        {% csrf_token %}
+                        <input type="file" id="user-photo" name="photo" accept="image/*">
+                        <input type="text" name="first_name" value="{{ request.user.first_name|default:'Павел' }}">
+                        <input type="tel" name="profile_phone" value="{{ request.user.profile.phone|default:'+375336587234' }}">
+                        <input type="email" name="profile_email" value="{{ request.user.email|default:'pavel_krotov_igor@mail.com' }}">
+                        <button type="submit">Сохранить</button>
+                    </form>
+
+                </section>
+
+                <!-- Статистика -->
+                <section class="user-panel user-statistics deco-frame" id="user-statistics">
+
+                    <img
+                        class="user-panel__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <h2 class="user-panel__heading">
+                        <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                        Ваша статистика
+                    </h2>
+
+                    <div class="user-statistics__grid">
+
+                        <article class="user-statistic">
+                            <img src="{% static 'img/icons/gadanya.png' %}" alt="">
+                            <strong>{{ readings_count|default:"12" }}</strong>
+                            <span>Проведенных гаданий</span>
+                        </article>
+
+                        <article class="user-statistic">
+                            <img src="{% static 'img/icons/utility-icon-3.png' %}" alt="">
+                            <strong>{{ favorites_count|default:"3" }}</strong>
+                            <span>Избранных таролога</span>
+                        </article>
+
+                        <article class="user-statistic">
+                            <img src="{% static 'img/icons/calendar.png' %}" alt="">
+                            <strong>{{ upcoming_bookings_count|default:"2" }}</strong>
+                            <span>Предстоящие записи</span>
+                        </article>
+
+                        <article class="user-statistic">
+                            <img src="{% static 'img/icons/empty_star.png' %}" alt="">
+                            <strong>{{ reviews_count|default:"5" }}</strong>
+                            <span>Оставленных отзывов</span>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- История гаданий -->
+                <section class="user-panel user-readings deco-frame" id="user-readings">
+
+                    <img
+                        class="user-panel__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="user-panel__heading-row">
+                        <h2 class="user-panel__heading">
+                            <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                            Ваши гадания
+                        </h2>
+                        <a class="user-panel__all" href="/reading/">
+                            Все гадания <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                    <div class="reading-cards">
+
+                        {% for reading in recent_readings %}
+                        <a class="reading-card" href="{{ reading.get_absolute_url|default:'/reading/' }}">
+
+                            <img
+                                class="reading-card__image"
+                                src="{% if reading.image %}{{ reading.image.url }}{% else %}{% static 'img/cards/tarot-card.png' %}{% endif %}"
+                                alt="Карта Таро"
+                            >
+
+                            <div class="reading-card__info">
+                                <h3>{{ reading.title|default:"Что будет если..." }}</h3>
+                                <p>{{ reading.created_at|date:"j F Y · H:i"|default:"12 октября 2026 · 11:11" }}</p>
+                                <span class="reading-card__tag">{{ reading.spread|default:"1 карта" }}</span>
+                            </div>
+
+                            <span class="reading-card__arrow" aria-hidden="true">→</span>
+                        </a>
+                        {% empty %}
+
+                        {% for item in "123" %}
+                        <a class="reading-card" href="/reading/">
+
+                            <img
+                                class="reading-card__image"
+                                src="{% static 'img/cards/tarot-card.png' %}"
+                                alt="Карта Таро"
+                            >
+
+                            <div class="reading-card__info">
+                                <h3>Что будет если...</h3>
+                                <p>12 октября 2026 · 11:11</p>
+                                <span class="reading-card__tag">1 карта</span>
+                            </div>
+
+                            <span class="reading-card__arrow" aria-hidden="true">→</span>
+                        </a>
+                        {% endfor %}
+
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+                <!-- Избранные тарологи -->
+                <section class="user-panel user-favorites deco-frame" id="user-favorites">
+
+                    <img
+                        class="user-panel__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="user-panel__heading-row">
+                        <h2 class="user-panel__heading">
+                            <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                            Избранные тарологи
+                        </h2>
+                        <a class="user-panel__all" href="/tarologists/">
+                            Все избранные <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                    <div class="favorite-cards">
+
+                        {% for favorite in favorite_readers %}
+                        <a class="favorite-card" href="{{ favorite.get_absolute_url|default:'/tarologists/' }}">
+
+                            <div class="favorite-card__photo">
+                                <img
+                                    src="{% if favorite.photo %}{{ favorite.photo.url }}{% else %}{% static 'img/readers/master.png' %}{% endif %}"
+                                    alt="{{ favorite.pseudonym|default:'Таролог' }}"
+                                >
+                            </div>
+
+                            <div class="favorite-card__info">
+                                <h3>{{ favorite.pseudonym|default:"Анна Морозова" }}</h3>
+                                <p>4.9 <span aria-label="5 звёзд">★★★★★</span></p>
+                            </div>
+
+                            <img
+                                class="favorite-card__heart"
+                                src="{% static 'img/icons/fill_heart.png' %}"
+                                alt="В избранном"
+                            >
+
+                        </a>
+                        {% empty %}
+
+                        {% for item in "123" %}
+                        <a class="favorite-card" href="/tarologists/">
+
+                            <div class="favorite-card__photo">
+                                <img src="{% static 'img/readers/master.png' %}" alt="Анна Морозова">
+                            </div>
+
+                            <div class="favorite-card__info">
+                                <h3>Анна Морозова</h3>
+                                <p>4.9 <span aria-label="5 звёзд">★★★★★</span></p>
+                            </div>
+
+                            <img
+                                class="favorite-card__heart"
+                                src="{% static 'img/icons/fill_heart.png' %}"
+                                alt="В избранном"
+                            >
+
+                        </a>
+                        {% endfor %}
+
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+                <!-- Предстоящие записи -->
+                <section class="user-panel user-bookings deco-frame" id="user-bookings">
+
+                    <img
+                        class="user-panel__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="user-panel__heading-row">
+                        <h2 class="user-panel__heading">
+                            <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                            Ваши записи
+                        </h2>
+                        <a class="user-panel__all" href="/tarologists/">
+                            Все записи <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                    <div class="booking-list">
+
+                        {% for booking in upcoming_bookings %}
+                        <article class="booking-row">
+
+                            <div class="booking-row__date">
+                                <strong>{{ booking.date|date:"j"|default:"12" }}</strong>
+                                <span>{{ booking.date|date:"F Y"|default:"октября 2026" }}</span>
+                            </div>
+
+                            <time class="booking-row__time">
+                                {{ booking.time|default:"16:00" }}
+                            </time>
+
+                            <div class="booking-row__service">
+                                <strong>{{ booking.service.name|default:"Индивидуальная" }}</strong>
+                                <span>{{ booking.reader.pseudonym|default:"Анна Морозова" }}</span>
+                            </div>
+
+                            <div class="booking-row__format">
+                                <img src="{% static 'img/icons/video.png' %}" alt="">
+                                <span>Видеозвонок</span>
+                            </div>
+
+                            <a class="booking-row__details" href="{{ booking.get_absolute_url|default:'/tarologists/' }}">
+                                Подробнее
+                            </a>
+
+                        </article>
+                        {% empty %}
+
+                        {% for item in "123" %}
+                        <article class="booking-row">
+
+                            <div class="booking-row__date">
+                                <strong>12</strong>
+                                <span>октября 2026</span>
+                            </div>
+
+                            <time class="booking-row__time">16:00</time>
+
+                            <div class="booking-row__service">
+                                <strong>Индивидуальная</strong>
+                                <span>Анна Морозова</span>
+                            </div>
+
+                            <div class="booking-row__format">
+                                <img src="{% static 'img/icons/video.png' %}" alt="">
+                                <span>Видеозвонок</span>
+                            </div>
+
+                            <a class="booking-row__details" href="/tarologists/">
+                                Подробнее
+                            </a>
+
+                        </article>
+                        {% endfor %}
+
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+                <!-- Настройки аккаунта -->
+                <section class="user-panel user-settings deco-frame" id="user-settings">
+
+                    <img
+                        class="user-panel__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <h2 class="user-panel__heading">
+                        <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                        Настройки аккаунта
+                    </h2>
+
+                    <div class="user-settings__links">
+                        <a href="/accounts/password_change/">Изменить пароль</a>
+                        <a href="/accounts/delete/">Удалить аккаунт</a>
+                    </div>
+
+                </section>
+
+            </div>
+        </div>
+
+    </main>
+
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/user-cabinet.js' %}" defer></script>
+{% endblock %}

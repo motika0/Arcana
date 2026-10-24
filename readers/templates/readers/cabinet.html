@@ -1,0 +1,500 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Личный кабинет таролога — ARCANA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/common.css' %}">
+<link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include 'includes/viewport-frame.html' %}
+<main class="tarot-cabinet">
+
+    <header class="cabinet-heading">
+        <div class="cabinet-heading__ornament cabinet-heading__ornament--left" aria-hidden="true">
+            <span></span>
+            <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+        </div>
+
+        <div class="cabinet-heading__content">
+            <h1>Личный<br class="cabinet-heading__mobile-break"> кабинет</h1>
+            <p>Управление профилем специалиста</p>
+        </div>
+
+        <div class="cabinet-heading__ornament cabinet-heading__ornament--right" aria-hidden="true">
+            <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+            <span></span>
+        </div>
+    </header>
+
+    <div class="cabinet-layout">
+
+        <aside class="specialist-sidebar">
+            <section class="specialist-card deco-card">
+
+                <div class="specialist-card__photo-wrap">
+                    {% if profile and profile.photo %}
+                        <img
+                            class="specialist-card__photo"
+                            src="{{ profile.photo.url }}"
+                            alt="Фото профиля"
+                        >
+                    {% else %}
+                        <img
+                            class="specialist-card__photo"
+                            src="{% static 'img/readers/master.png' %}"
+                            alt="Фото профиля"
+                        >
+                    {% endif %}
+
+                    <label class="specialist-card__photo-edit" for="profile-photo">
+                        Изменить фото
+                    </label>
+                </div>
+
+                <h2>{{ display_name }}</h2>
+
+                <div class="specialist-card__rating" aria-label="Рейтинг 4.9 из 5">
+                    <span class="specialist-card__stars" aria-hidden="true">★★★★★</span>
+                    <strong>4.9</strong>
+                    <span>(128 отзывов)</span>
+                </div>
+
+            </section>
+
+            <a class="logout-button" href="{% url 'readers:logout' %}">
+                <img src="{% static 'img/icons/exit.png' %}" alt="">
+                <span>Выйти</span>
+            </a>
+        </aside>
+
+        <div class="cabinet-main">
+
+            <nav class="cabinet-tabs" aria-label="Разделы личного кабинета">
+                <a class="cabinet-tabs__link" href="#profile">Мой профиль</a>
+                <a class="cabinet-tabs__link is-active" href="#services">Услуги</a>
+                <a class="cabinet-tabs__link" href="#schedule">Записи</a>
+            </nav>
+
+            <form method="post" enctype="multipart/form-data" class="cabinet-form">
+                {% csrf_token %}
+
+                <input
+                    class="visually-hidden"
+                    type="file"
+                    id="profile-photo"
+                    name="photo"
+                    accept="image/*"
+                >
+
+                <!-- Основная информация -->
+
+                <section class="cabinet-section deco-card" id="profile">
+
+                    <img
+                        class="cabinet-section__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="cabinet-section__heading">
+                        <h2>Основная информация</h2>
+                        <span>Редактируемые данные</span>
+                    </div>
+
+                    <div class="form-grid form-grid--identity">
+
+                        <label class="field">
+                            <span>Имя и фамилия/псевдоним</span>
+                            <input
+                                type="text"
+                                name="pseudonym"
+                                value="{% if profile %}{{ profile.pseudonym|default:'' }}{% endif %}"
+                                placeholder="Ваше имя или псевдоним"
+                            >
+                        </label>
+
+                        <label class="field">
+                            <span>Опыт работы (лет)</span>
+                            <input
+                                type="number"
+                                min="0"
+                                name="experience_years"
+                                value="{% if profile %}{{ profile.experience_years|default:'0' }}{% else %}0{% endif %}"
+                            >
+                        </label>
+
+                    </div>
+
+                    <fieldset class="choice-group">
+                        <legend>Специализация и сфера работы</legend>
+
+                        <div class="choice-list">
+                            {% for specialization in specializations %}
+                                <label class="choice-chip">
+                                    <input
+                                        type="checkbox"
+                                        name="specializations"
+                                        value="{{ specialization.id }}"
+                                        {% if profile and specialization in profile.specializations.all %}checked{% endif %}
+                                    >
+                                    <span>{{ specialization.name }}</span>
+                                </label>
+                            {% empty %}
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="specializations" value="relationships">
+                                    <span>Отношения</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="specializations" value="career">
+                                    <span>Карьера</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="specializations" value="self_knowledge">
+                                    <span>Самопознание</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="specializations" value="future">
+                                    <span>Будущее</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="specializations" value="finance">
+                                    <span>Финансы</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="specializations" value="general">
+                                    <span>Общие вопросы</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="choice-group">
+                        <legend>Языки проведения консультаций</legend>
+
+                        <div class="choice-list">
+                            {% for language in languages %}
+                                <label class="choice-chip">
+                                    <input
+                                        type="checkbox"
+                                        name="languages"
+                                        value="{{ language.id }}"
+                                        {% if profile and language in profile.languages.all %}checked{% endif %}
+                                    >
+                                    <span>{{ language.name }}</span>
+                                </label>
+                            {% empty %}
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="languages" value="ru">
+                                    <span>Русский</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="languages" value="be">
+                                    <span>Белорусский</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="languages" value="en">
+                                    <span>Английский</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="choice-group choice-group--last">
+                        <legend>Доступные форматы консультаций</legend>
+
+                        <div class="choice-list">
+                            {% for format in consultation_formats %}
+                                <label class="choice-chip">
+                                    <input
+                                        type="checkbox"
+                                        name="consultation_formats"
+                                        value="{{ format.id }}"
+                                        {% if profile and format in profile.consultation_formats.all %}checked{% endif %}
+                                    >
+                                    <span>{{ format.name }}</span>
+                                </label>
+                            {% empty %}
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="consultation_formats" value="online">
+                                    <span>Онлайн</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="consultation_formats" value="offline">
+                                    <span>Офлайн</span>
+                                </label>
+                                <label class="choice-chip">
+                                    <input type="checkbox" name="consultation_formats" value="chat">
+                                    <span>Чат</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                </section>
+
+                <!-- Услуги и стоимость -->
+
+                <section class="cabinet-section deco-card" id="services">
+
+                    <img
+                        class="cabinet-section__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="cabinet-section__heading">
+                        <h2>Услуги и стоимость</h2>
+                        <button class="text-action" type="button" data-add-service>
+                            + Добавить услугу
+                        </button>
+                    </div>
+
+                    <div class="service-list" data-service-list>
+
+                        {% for service in services %}
+                            <article class="service-row">
+
+                                <label class="field">
+                                    <span>Название услуги</span>
+                                    <input
+                                        name="service_name[]"
+                                        value="{{ service.name }}"
+                                        required
+                                    >
+                                </label>
+
+                                <label class="field">
+                                    <span>Время (мин)</span>
+                                    <input
+                                        type="number"
+                                        name="service_duration[]"
+                                        min="1"
+                                        value="{{ service.duration_minutes }}"
+                                        required
+                                    >
+                                </label>
+
+                                <label class="field">
+                                    <span>Цена (BYN)</span>
+                                    <input
+                                        type="number"
+                                        name="service_price[]"
+                                        min="0"
+                                        step="0.01"
+                                        value="{{ service.price }}"
+                                        required
+                                    >
+                                </label>
+
+                                <button
+                                    class="remove-service"
+                                    type="button"
+                                    aria-label="Удалить услугу"
+                                    data-remove-service
+                                >×</button>
+
+                            </article>
+                        {% empty %}
+
+                            <article class="service-row">
+                                <label class="field">
+                                    <span>Название услуги</span>
+                                    <input name="service_name[]" value="Экспресс-расклад" required>
+                                </label>
+
+                                <label class="field">
+                                    <span>Время (мин)</span>
+                                    <input type="number" name="service_duration[]" min="1" value="20" required>
+                                </label>
+
+                                <label class="field">
+                                    <span>Цена (BYN)</span>
+                                    <input type="number" name="service_price[]" min="0" step="0.01" value="40" required>
+                                </label>
+
+                                <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+                            </article>
+
+                            <article class="service-row">
+                                <label class="field">
+                                    <span>Название услуги</span>
+                                    <input name="service_name[]" value="Индивидуальная консультация" required>
+                                </label>
+
+                                <label class="field">
+                                    <span>Время (мин)</span>
+                                    <input type="number" name="service_duration[]" min="1" value="60" required>
+                                </label>
+
+                                <label class="field">
+                                    <span>Цена (BYN)</span>
+                                    <input type="number" name="service_price[]" min="0" step="0.01" value="40" required>
+                                </label>
+
+                                <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+                            </article>
+
+                            <article class="service-row">
+                                <label class="field">
+                                    <span>Название услуги</span>
+                                    <input name="service_name[]" value="Большой расклад" required>
+                                </label>
+
+                                <label class="field">
+                                    <span>Время (мин)</span>
+                                    <input type="number" name="service_duration[]" min="1" value="60" required>
+                                </label>
+
+                                <label class="field">
+                                    <span>Цена (BYN)</span>
+                                    <input type="number" name="service_price[]" min="0" step="0.01" value="100" required>
+                                </label>
+
+                                <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+                <!-- Записи и расписание -->
+
+                <section class="cabinet-section deco-card" id="schedule">
+
+                    <img
+                        class="cabinet-section__edge"
+                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                    <div class="cabinet-section__heading">
+                        <h2>Записи и расписание</h2>
+                    </div>
+
+                    <div class="schedule-layout">
+
+                        <div class="calendar">
+
+                            <div class="calendar__top">
+                                <h3 data-month-label>МАРТ 2027</h3>
+
+                                <div class="calendar__arrows">
+                                    <button type="button" aria-label="Предыдущий месяц" data-month-prev>‹</button>
+                                    <button type="button" aria-label="Следующий месяц" data-month-next>›</button>
+                                </div>
+                            </div>
+
+                            <div
+                                class="calendar__grid"
+                                data-calendar-grid
+                                aria-label="Календарь расписания"
+                            ></div>
+
+                            <input type="hidden" name="selected_date" data-selected-date>
+
+                        </div>
+
+                        <div class="time-slots">
+
+                            <h3>
+                                Время на
+                                <span data-selected-date-label>01.03.2027</span>
+                            </h3>
+
+                            <div class="time-slots__list" data-time-list>
+
+                                <label class="time-slot">
+                                    <input type="checkbox" name="available_times[]" value="15:00" checked>
+                                    <span>15:00</span>
+                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
+                                </label>
+
+                                <label class="time-slot">
+                                    <input type="checkbox" name="available_times[]" value="10:00" checked>
+                                    <span>10:00</span>
+                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
+                                </label>
+
+                                <label class="time-slot">
+                                    <input type="checkbox" name="available_times[]" value="17:30" checked>
+                                    <span>17:30</span>
+                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
+                                </label>
+
+                                <label class="time-slot">
+                                    <input type="checkbox" name="available_times[]" value="12:30" checked>
+                                    <span>12:30</span>
+                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
+                                </label>
+
+                                <label class="time-slot">
+                                    <input type="checkbox" name="available_times[]" value="12:30" checked>
+                                    <span>12:30</span>
+                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
+                                </label>
+
+                            </div>
+
+                            <div class="add-time">
+                                <input type="time" data-new-time aria-label="Новое время">
+                                <button class="text-action" type="button" data-add-time>
+                                    + Добавить время
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Сохранение -->
+
+                <div class="cabinet-actions">
+                    <button class="button button--outlined" type="reset">
+                        Сбросить<br>изменения
+                    </button>
+
+                    <button class="button button--filled" type="submit">
+                        Сохранить изменения
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</main>
+
+<template id="service-row-template">
+    <article class="service-row">
+
+        <label class="field">
+            <span>Название услуги</span>
+            <input name="service_name[]" required placeholder="Название услуги">
+        </label>
+
+        <label class="field">
+            <span>Время (мин)</span>
+            <input type="number" name="service_duration[]" min="1" value="30" required>
+        </label>
+
+        <label class="field">
+            <span>Цена (BYN)</span>
+            <input type="number" name="service_price[]" min="0" step="0.01" value="40" required>
+        </label>
+
+        <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+
+    </article>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cabinet.js' %}" defer></script>
+{% endblock %}

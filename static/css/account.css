@@ -1,0 +1,1085 @@
+
+@font-face {
+    font-family: "Greta Deco";
+    src: url("../fonts/greta-deco.ttf") format("truetype");
+    font-display: swap;
+}
+
+/* =========================================================
+   ОСНОВА
+   ========================================================= */
+
+.user-cabinet {
+    --uc-gold: #B89955;
+    --uc-bg: #0D2D43;
+    --uc-bg-light: #1C365D;
+    --uc-white: #FFFDD0;
+    --uc-text: #FFFFFF;
+    --uc-border: rgba(184, 153, 85, .88);
+
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    color: var(--uc-text);
+    background: linear-gradient(180deg, var(--uc-bg), var(--uc-bg-light));
+    font-family: "Alegreya", Georgia, serif;
+}
+
+.user-cabinet,
+.user-cabinet * {
+    box-sizing: border-box;
+}
+
+.user-cabinet a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.user-cabinet button,
+.user-cabinet input {
+    font: inherit;
+}
+
+.user-cabinet__main {
+    width: min(1280px, calc(100% - 64px));
+    margin: 0 auto;
+    padding: 18px 0 34px;
+}
+
+/* =========================================================
+   ЗАГОЛОВОК
+   ========================================================= */
+
+.user-cabinet__title {
+    position: relative;
+    margin: 0 auto 30px;
+    text-align: center;
+}
+
+.user-cabinet__title h1 {
+    margin: 0;
+    color: var(--uc-gold);
+    font: 400 clamp(32px, 3vw, 46px)/1.15 "Greta Deco", Georgia, serif;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.user-cabinet__title-ornament {
+    width: min(440px, 80%);
+    margin: 12px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.user-cabinet__title-ornament span {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, var(--uc-gold));
+}
+
+.user-cabinet__title-ornament span:last-child {
+    background: linear-gradient(90deg, var(--uc-gold), transparent);
+}
+
+.user-cabinet__title-ornament img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* =========================================================
+   СЕТКА И ЛЕВАЯ ПАНЕЛЬ
+   ========================================================= */
+
+.user-cabinet__layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 26px;
+}
+
+.deco-frame {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    border: 1px solid var(--uc-gold);
+    background: linear-gradient(
+        180deg,
+        rgba(13, 45, 67, .5) 0%,
+        rgba(28, 54, 93, .5) 100%
+    );
+}
+
+.deco-frame::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border: 1px solid rgba(184, 153, 85, .7);
+    pointer-events: none;
+}
+
+.deco-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--uc-gold), var(--uc-gold)) left top / 30px 1px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) left top / 1px 30px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) right top / 30px 1px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) right top / 1px 30px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) left bottom / 30px 1px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) left bottom / 1px 30px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) right bottom / 30px 1px no-repeat,
+        linear-gradient(var(--uc-gold), var(--uc-gold)) right bottom / 1px 30px no-repeat;
+}
+
+.user-sidebar {
+    min-height: 100%;
+    padding: 42px 26px 28px;
+}
+
+.user-sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.user-sidebar__link {
+    position: relative;
+    min-height: 42px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: rgba(255, 253, 208, .85);
+    font-size: 14px;
+    transition: color .2s ease, background .2s ease;
+}
+
+.user-sidebar__link img {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    object-fit: contain;
+    opacity: .9;
+}
+
+.user-sidebar__link:hover {
+    color: var(--uc-gold);
+}
+
+.user-sidebar__link.is-active {
+    min-height: 42px;
+    color: var(--uc-white);
+    background: var(--uc-gold);
+    clip-path: polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%);
+}
+
+.user-sidebar__link.is-active img {
+    filter: brightness(0) saturate(100%) invert(15%) sepia(24%) saturate(1367%) hue-rotate(158deg);
+}
+
+.user-sidebar__link.is-active span {
+    color: var(--uc-bg);
+}
+
+.user-sidebar__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 26px 8px;
+}
+
+.user-sidebar__divider span {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, var(--uc-gold));
+}
+
+.user-sidebar__divider span:last-child {
+    background: linear-gradient(90deg, var(--uc-gold), transparent);
+}
+
+.user-sidebar__divider img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+}
+
+.user-sidebar__logout {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid var(--uc-gold);
+    color: var(--uc-gold) !important;
+    font: 400 12px "Greta Deco", Georgia, serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    transition: background .2s ease;
+}
+
+.user-sidebar__logout:hover {
+    background: rgba(184, 153, 85, .12);
+}
+
+.user-sidebar__logout img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* =========================================================
+   ПРАВАЯ КОЛОНКА И ОБЩИЕ БЛОКИ
+   ========================================================= */
+
+.user-cabinet__content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.user-panel {
+    position: relative;
+    min-width: 0;
+    padding: 22px 24px;
+}
+
+.user-panel__edge {
+    position: absolute;
+    top: 50%;
+    right: -24px;
+    width: 54px;
+    height: 179px;
+    max-width: none;
+    transform: translateY(-50%);
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.user-panel__heading {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--uc-gold);
+    font: 400 16px/1.4 "Greta Deco", Georgia, serif;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+}
+
+.user-panel__heading-star {
+    font: 20px/1 Georgia, serif;
+    letter-spacing: 0;
+}
+
+.user-panel__heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.user-panel__all {
+    flex: 0 0 auto;
+    color: var(--uc-gold) !important;
+    font-size: 12px;
+    text-decoration: underline !important;
+    text-underline-offset: 4px;
+}
+
+.user-panel__all span {
+    font-size: 18px;
+    text-decoration: none;
+}
+
+/* =========================================================
+   ПРОФИЛЬ
+   ========================================================= */
+
+.user-profile {
+    padding: 20px 24px 22px;
+}
+
+.user-profile__welcome {
+    margin: 0 0 20px;
+}
+
+.user-profile__welcome h2 {
+    margin: 0 0 5px;
+    color: var(--uc-gold);
+    font: 700 clamp(20px, 1.8vw, 26px)/1.25 "Alegreya", Georgia, serif;
+    letter-spacing: .12em;
+}
+
+.user-profile__welcome p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, .9);
+}
+
+.user-profile__body {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+}
+
+.user-profile__photo-column {
+    min-width: 0;
+}
+
+.user-profile__photo-frame {
+    padding: 4px;
+    border: 1px solid var(--uc-gold);
+}
+
+.user-profile__photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center;
+}
+
+.user-profile__photo-edit {
+    min-height: 27px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--uc-gold);
+    border-top: 0;
+    color: var(--uc-gold);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.user-profile__details {
+    min-width: 0;
+}
+
+.user-profile__topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.user-profile__topline h3 {
+    min-width: 120px;
+    flex: 1;
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(184, 153, 85, .7);
+    color: var(--uc-gold);
+    font: 400 13px "Greta Deco", Georgia, serif;
+    letter-spacing: .12em;
+}
+
+.user-profile__edit {
+    position: relative;
+    min-height: 38px;
+    max-width: 100%;
+    padding: 7px 16px;
+    border: 1px solid var(--uc-gold);
+    border-radius: 24px;
+    color: var(--uc-gold);
+    background: transparent;
+    font: 400 10px "Greta Deco", Georgia, serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.user-profile__edit::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgba(184, 153, 85, .55);
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+.user-profile__edit-pencil {
+    padding-left: 5px;
+    font-size: 16px;
+}
+
+.user-profile__joined {
+    margin: 12px 0 18px;
+    font-size: 13px;
+}
+
+.user-profile__contacts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--uc-gold);
+}
+
+.user-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.user-contact > span {
+    color: var(--uc-gold);
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+.user-contact__icon {
+    margin-right: 6px;
+    font-size: 17px;
+}
+
+.user-contact input {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 6px 9px;
+    border: 1px solid rgba(184, 153, 85, .75);
+    border-radius: 0;
+    outline: none;
+    color: var(--uc-white);
+    background: rgba(13, 45, 67, .45);
+    font-size: 12px;
+}
+
+.user-contact input:focus {
+    border-color: var(--uc-gold);
+}
+
+.user-profile__hidden-form {
+    display: none;
+}
+
+/* Режим редактирования профиля */
+.user-profile.is-editing .user-profile__hidden-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(184, 153, 85, .55);
+}
+
+.user-profile__hidden-form input {
+    min-width: 0;
+    flex: 1 1 150px;
+    padding: 8px;
+    border: 1px solid var(--uc-gold);
+    color: var(--uc-white);
+    background: var(--uc-bg);
+}
+
+.user-profile__hidden-form input[type="file"] {
+    flex-basis: 100%;
+}
+
+.user-profile__hidden-form button {
+    padding: 8px 18px;
+    border: 1px solid var(--uc-gold);
+    color: var(--uc-bg);
+    background: var(--uc-gold);
+    cursor: pointer;
+}
+
+/* =========================================================
+   СТАТИСТИКА
+   ========================================================= */
+
+.user-statistics {
+    padding-top: 18px;
+}
+
+.user-statistics .user-panel__heading {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--uc-gold);
+}
+
+.user-statistics__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: 20px;
+}
+
+.user-statistic {
+    min-width: 0;
+    min-height: 110px;
+    padding: 4px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.user-statistic + .user-statistic {
+    border-left: 1px solid rgba(184, 153, 85, .65);
+}
+
+.user-statistic img {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 5px;
+    object-fit: contain;
+}
+
+.user-statistic strong {
+    margin-bottom: 4px;
+    color: var(--uc-gold);
+    font: 700 25px/1 "Alegreya", Georgia, serif;
+}
+
+.user-statistic > span {
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* =========================================================
+   ИСТОРИЯ ГАДАНИЙ
+   ========================================================= */
+
+.reading-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.reading-card {
+    position: relative;
+    min-width: 0;
+    min-height: 140px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    border: 1px solid rgba(184, 153, 85, .8);
+    background: rgba(13, 45, 67, .22);
+    transition: background .2s ease;
+}
+
+.reading-card:hover {
+    background: rgba(184, 153, 85, .08);
+}
+
+.reading-card__image {
+    display: block;
+    width: 76px;
+    height: 116px;
+    object-fit: contain;
+    object-position: center;
+}
+
+.reading-card__info {
+    min-width: 0;
+}
+
+.reading-card__info h3 {
+    margin: 3px 0 5px;
+    font: 400 13px/1.3 "Alegreya", Georgia, serif;
+}
+
+.reading-card__info p {
+    margin: 0 0 6px;
+    color: rgba(255, 253, 208, .62);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.reading-card__tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border: 1px solid rgba(184, 153, 85, .65);
+    color: var(--uc-gold);
+    font-size: 9px;
+}
+
+.reading-card__arrow {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    color: var(--uc-gold);
+    font-size: 20px;
+}
+
+/* =========================================================
+   ИЗБРАННЫЕ ТАРОЛОГИ
+   ========================================================= */
+
+.favorite-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.favorite-card {
+    position: relative;
+    min-width: 0;
+    min-height: 140px;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(184, 153, 85, .8);
+    background: rgba(13, 45, 67, .2);
+    transition: background .2s ease;
+}
+
+.favorite-card:hover {
+    background: rgba(184, 153, 85, .08);
+}
+
+.favorite-card__photo {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(184, 153, 85, .35);
+}
+
+.favorite-card__photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.favorite-card__info {
+    min-width: 0;
+}
+
+.favorite-card__info h3 {
+    margin: 0 0 5px;
+    font: 400 13px/1.35 "Alegreya", Georgia, serif;
+    overflow-wrap: anywhere;
+}
+
+.favorite-card__info p {
+    margin: 0;
+    font-size: 11px;
+}
+
+.favorite-card__info p span {
+    display: block;
+    margin-top: 3px;
+    color: var(--uc-gold);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.favorite-card__heart {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+/* =========================================================
+   ЗАПИСИ
+   ========================================================= */
+
+.booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.booking-row {
+    min-width: 0;
+    min-height: 66px;
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: 105px 65px minmax(110px, 1fr) minmax(100px, .9fr) auto;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid rgba(184, 153, 85, .8);
+}
+
+.booking-row__date {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.booking-row__date strong {
+    color: var(--uc-gold);
+    font: 700 23px/1 "Alegreya", Georgia, serif;
+}
+
+.booking-row__date span {
+    font-size: 11px;
+}
+
+.booking-row__time {
+    color: var(--uc-gold);
+    font-size: 13px;
+}
+
+.booking-row__service {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.booking-row__service strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.booking-row__service span {
+    color: rgba(255, 253, 208, .62);
+    font-size: 11px;
+}
+
+.booking-row__format {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 12px;
+}
+
+.booking-row__format img {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    object-fit: contain;
+}
+
+.booking-row__details {
+    padding: 7px 12px;
+    border: 1px solid var(--uc-gold);
+    border-radius: 18px;
+    color: var(--uc-gold) !important;
+    font-size: 11px;
+    white-space: nowrap;
+    transition: background .2s ease;
+}
+
+.booking-row__details:hover {
+    background: rgba(184, 153, 85, .12);
+}
+
+/* =========================================================
+   НАСТРОЙКИ АККАУНТА
+   ========================================================= */
+
+.user-settings {
+    padding-bottom: 22px;
+}
+
+.user-settings__links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-top: 22px;
+}
+
+.user-settings__links a {
+    color: var(--uc-white);
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.user-settings__links a:hover {
+    color: var(--uc-gold);
+}
+
+/* =========================================================
+   АДАПТИВНОСТЬ
+   ========================================================= */
+
+@media (max-width: 1100px) {
+    .user-cabinet__main {
+        width: calc(100% - 44px);
+    }
+
+    .user-cabinet__layout {
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .user-sidebar {
+        padding: 32px 18px 24px;
+    }
+
+    .user-panel {
+        padding: 18px;
+    }
+
+    .user-profile__body {
+        grid-template-columns: 115px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .user-profile__contacts {
+        gap: 12px;
+    }
+
+    .reading-cards,
+    .favorite-cards {
+        gap: 10px;
+    }
+
+    .reading-card {
+        grid-template-columns: 62px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .reading-card__image {
+        width: 62px;
+        height: 100px;
+    }
+
+    .favorite-card {
+        grid-template-columns: minmax(55px, 1fr) minmax(0, 1fr);
+        padding: 8px;
+    }
+
+    .booking-row {
+        grid-template-columns: 82px 50px minmax(90px, 1fr) minmax(90px, .8fr) auto;
+        gap: 9px;
+        padding: 8px;
+    }
+}
+
+@media (max-width: 800px) {
+    .user-cabinet__main {
+        width: calc(100% - 32px);
+        padding-top: 26px;
+    }
+
+    .user-cabinet__layout {
+        grid-template-columns: 1fr;
+    }
+
+    .user-sidebar {
+        min-height: auto;
+        padding: 14px;
+    }
+
+    .user-sidebar__nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .user-sidebar__link {
+        justify-content: center;
+        padding: 8px 6px;
+        gap: 7px;
+        font-size: 12px;
+    }
+
+    .user-sidebar__divider {
+        margin: 14px 8px;
+    }
+
+    .user-sidebar__logout {
+        max-width: 180px;
+        margin: 0 auto;
+    }
+
+    .user-cabinet__content {
+        gap: 18px;
+    }
+
+    .user-panel__edge {
+        right: -18px;
+        width: 36px;
+        height: auto;
+        max-height: 150px;
+    }
+
+    .booking-row {
+        grid-template-columns: 90px 55px minmax(0, 1fr) auto;
+    }
+
+    .booking-row__format {
+        grid-column: 3;
+    }
+
+    .booking-row__details {
+        grid-column: 4;
+        grid-row: 1 / span 2;
+    }
+}
+
+@media (max-width: 560px) {
+    .user-cabinet__main {
+        width: calc(100% - 24px);
+    }
+
+    .user-cabinet__title {
+        margin-bottom: 22px;
+    }
+
+    .user-cabinet__title h1 {
+        font-size: 30px;
+    }
+
+    .user-sidebar__nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .user-sidebar__link {
+        justify-content: flex-start;
+        padding-left: 12px;
+    }
+
+    .user-panel {
+        padding: 16px 14px;
+    }
+
+    .user-panel__heading {
+        font-size: 13px;
+        letter-spacing: .14em;
+    }
+
+    .user-panel__heading-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .user-panel__all {
+        font-size: 11px;
+    }
+
+    .user-profile__body {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+    }
+
+    .user-profile__welcome h2 {
+        font-size: 20px;
+    }
+
+    .user-profile__welcome p {
+        font-size: 12px;
+    }
+
+    .user-profile__topline {
+        align-items: stretch;
+    }
+
+    .user-profile__topline h3 {
+        flex-basis: 100%;
+    }
+
+    .user-profile__edit {
+        width: 100%;
+        font-size: 9px;
+    }
+
+    .user-profile__contacts {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .user-statistics__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 12px;
+    }
+
+    .user-statistic {
+        min-height: 110px;
+    }
+
+    .user-statistic:nth-child(3) {
+        border-left: 0;
+    }
+
+    .user-statistic:nth-child(n + 3) {
+        border-top: 1px solid rgba(184, 153, 85, .55);
+        padding-top: 14px;
+    }
+
+    .reading-cards,
+    .favorite-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .reading-card {
+        grid-template-columns: 76px minmax(0, 1fr);
+        min-height: 120px;
+    }
+
+    .reading-card__image {
+        width: 76px;
+        height: 104px;
+    }
+
+    .favorite-card {
+        grid-template-columns: 90px minmax(0, 1fr);
+        min-height: 105px;
+    }
+
+    .favorite-card__photo img {
+        max-height: 95px;
+    }
+
+    .booking-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .booking-row__date {
+        grid-column: 1;
+    }
+
+    .booking-row__time {
+        grid-column: 2;
+        justify-self: end;
+    }
+
+    .booking-row__service {
+        grid-column: 1 / -1;
+    }
+
+    .booking-row__format {
+        grid-column: 1;
+    }
+
+    .booking-row__details {
+        grid-column: 2;
+        grid-row: 4;
+        justify-self: end;
+    }
+
+    .user-settings__links {
+        gap: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .user-cabinet *,
+    .user-cabinet *::before,
+    .user-cabinet *::after {
+        transition: none !important;
+    }
+}

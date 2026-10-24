@@ -1,430 +1,414 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ru">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0D2D43">
-    <meta name="description" content="ARCANA — онлайн-гадания Таро и консультации опытных тарологов.">
-    <title>ARCANA — пространство Таро</title>
-    <link rel="stylesheet" href="{% static 'css/common.css' %}">
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-</head>
+{% block title %}ARCANA — пространство Таро{% endblock %}
 
-<body class="site-page">
-    <div class="site-page__ambient" aria-hidden="true">
-        <span class="ambient-orb ambient-orb--right ambient-orb--one"></span>
-        <span class="ambient-orb ambient-orb--left ambient-orb--two"></span>
-        <span class="ambient-orb ambient-orb--right ambient-orb--three"></span>
-        <span class="ambient-orb ambient-orb--left ambient-orb--four"></span>
-        <span class="ambient-orb ambient-orb--right ambient-orb--five"></span>
+{% block meta_description %}
+<meta name="description" content="ARCANA — онлайн-гадания Таро и консультации опытных тарологов.">
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Главный экран -->
+<section class="hero" id="home" aria-labelledby="hero-title">
+    <div class="hero__ornament hero__ornament--top-left" aria-hidden="true"></div>
+
+    <div class="hero__ornament hero__ornament--top-right" aria-hidden="true">
+        <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
     </div>
 
-    {% include 'includes/viewport-frame.html' %}
-    {% include 'includes/header.html' %}
+    <div class="hero__ornament hero__ornament--bottom-left" aria-hidden="true">
+        <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
+    </div>
 
-    <main>
-        <!-- Главный экран -->
-        <section class="hero" id="home" aria-labelledby="hero-title">
-            <div class="hero__ornament hero__ornament--top-left" aria-hidden="true"></div>
+    <div class="hero__ornament hero__ornament--bottom-right" aria-hidden="true"></div>
 
-            <div class="hero__ornament hero__ornament--top-right" aria-hidden="true">
-                <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
-            </div>
+    <div class="container hero__container">
+        <div class="hero__frame">
+            <div class="hero__frame-inner">
+                <p class="eyebrow"><span>✦</span> ARCANA <span>✦</span></p>
 
-            <div class="hero__ornament hero__ornament--bottom-left" aria-hidden="true">
-                <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
-            </div>
+                <h1 class="hero__title" id="hero-title">
+                    Ответы уже<br>
+                    существуют.<br>
+                    Осталось задать<br>
+                    правильный вопрос.
+                </h1>
 
-            <div class="hero__ornament hero__ornament--bottom-right" aria-hidden="true"></div>
+                <div class="ornamental-divider" aria-hidden="true">
+                    <span></span><b>✦</b><span></span>
+                </div>
 
-            <div class="container hero__container">
-                <div class="hero__frame">
-                    <div class="hero__frame-inner">
-                        <p class="eyebrow"><span>✦</span> ARCANA <span>✦</span></p>
+                <p class="hero__description">
+                    Получите персональное онлайн-гадание или найдите таролога для<br class="desktop-break">
+                    индивидуальной консультации.
+                </p>
 
-                        <h1 class="hero__title" id="hero-title">
-                            Ответы уже<br>
-                            существуют.<br>
-                            Осталось задать<br>
-                            правильный вопрос.
-                        </h1>
+                <div class="hero__actions">
+                    <a class="button button--filled" href="#how-it-works">
+                        <span>Получить онлайн-гадание</span>
+                    </a>
 
-                        <div class="ornamental-divider" aria-hidden="true">
-                            <span></span><b>✦</b><span></span>
-                        </div>
-
-                        <p class="hero__description">
-                            Получите персональное онлайн-гадание или найдите таролога для<br class="desktop-break">
-                            индивидуальной консультации.
-                        </p>
-
-                        <div class="hero__actions">
-                            <a class="button button--filled" href="#how-it-works">
-                                <span>Получить онлайн-гадание</span>
-                            </a>
-
-                            <a class="button button--outlined" href="#masters">
-                                <span>Найти таролога</span>
-                            </a>
-                        </div>
-                    </div>
+                    <a class="button button--outlined" href="#masters">
+                        <span>Найти таролога</span>
+                    </a>
                 </div>
             </div>
-        </section>
+        </div>
+    </div>
+</section>
 
-        <!-- ARCANA в цифрах -->
-        <section class="metrics" aria-label="ARCANA в цифрах">
-            <div class="container metrics__inner">
-                <div class="metrics__edges" aria-hidden="true">
-                    <img class="metrics__edge metrics__edge--left"
-                        src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
-                    <img class="metrics__edge metrics__edge--right"
-                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}" alt="">
+<!-- ARCANA в цифрах -->
+<section class="metrics" aria-label="ARCANA в цифрах">
+    <div class="container metrics__inner">
+        <div class="metrics__edges" aria-hidden="true">
+            <img class="metrics__edge metrics__edge--left" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}"
+                alt="">
+            <img class="metrics__edge metrics__edge--right" src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+                alt="">
+        </div>
+
+        <div class="metrics__mobile-edges" aria-hidden="true">
+            <img src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+            <img src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}" alt="">
+        </div>
+
+        <div class="metrics__grid">
+            <article class="metric-card">
+                <img class="metric-card__background" src="{% static 'img/backgrounds/metric-medallion.png' %}" alt=""
+                    aria-hidden="true">
+                <div class="metric-card__content">
+                    <strong>2500+</strong>
+                    <span>консультаций<br>проведено</span>
                 </div>
+            </article>
 
-                <div class="metrics__mobile-edges" aria-hidden="true">
-                    <img src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
-                    <img src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}" alt="">
+            <article class="metric-card">
+                <img class="metric-card__background" src="{% static 'img/backgrounds/metric-medallion.png' %}" alt=""
+                    aria-hidden="true">
+                <div class="metric-card__content">
+                    <strong>1800+</strong>
+                    <span>довольных<br>клиентов</span>
                 </div>
+            </article>
 
-                <div class="metrics__grid">
-                    <article class="metric-card">
-                        <img class="metric-card__background" src="{% static 'img/backgrounds/metric-medallion.png' %}"
-                            alt="" aria-hidden="true">
-                        <div class="metric-card__content">
-                            <strong>2500+</strong>
-                            <span>консультаций<br>проведено</span>
-                        </div>
-                    </article>
-
-                    <article class="metric-card">
-                        <img class="metric-card__background" src="{% static 'img/backgrounds/metric-medallion.png' %}"
-                            alt="" aria-hidden="true">
-                        <div class="metric-card__content">
-                            <strong>1800+</strong>
-                            <span>довольных<br>клиентов</span>
-                        </div>
-                    </article>
-
-                    <article class="metric-card">
-                        <img class="metric-card__background" src="{% static 'img/backgrounds/metric-medallion.png' %}"
-                            alt="" aria-hidden="true">
-                        <div class="metric-card__content">
-                            <strong>7</strong>
-                            <span>тарологов<br>сейчас онлайн</span>
-                        </div>
-                    </article>
+            <article class="metric-card">
+                <img class="metric-card__background" src="{% static 'img/backgrounds/metric-medallion.png' %}" alt=""
+                    aria-hidden="true">
+                <div class="metric-card__content">
+                    <strong>7</strong>
+                    <span>тарологов<br>сейчас онлайн</span>
                 </div>
-            </div>
-        </section>
+            </article>
+        </div>
+    </div>
+</section>
 
-        <!-- Преимущества и информация о платформе -->
-        <section class="about section-space" id="about">
-            <div class="container about__layout">
-                <div class="advantages">
-                    <h2 class="section-title section-title--left">
-                        Наши преимущества
-                        <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="" aria-hidden="true">
-                    </h2>
+<!-- Преимущества и информация о платформе -->
+<section class="about section-space" id="about">
+    <div class="container about__layout">
+        <div class="advantages">
+            <h2 class="section-title section-title--left">
+                Наши преимущества
+                <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="" aria-hidden="true">
+            </h2>
 
-                    <div class="advantages__list" data-accordion>
-                        <article class="advantage is-open">
-                            <button class="advantage__toggle" type="button" aria-expanded="true">
-                                <span>01. Опытные тарологи</span>
-                                <img src="{% static 'img/icons/eye-open.png' %}" alt="" aria-hidden="true">
-                            </button>
-
-                            <div class="advantage__body">
-                                <p>
-                                    Наши тарологи работают с классической системой Уэйта, Марсельским Таро,
-                                    оракулами и авторскими колодами.
-                                </p>
-                            </div>
-                        </article>
-
-                        <article class="advantage">
-                            <button class="advantage__toggle" type="button" aria-expanded="false">
-                                <span>02. Прозрачные цены</span>
-                                <img src="{% static 'img/icons/eye-closed.png' %}" alt="" aria-hidden="true">
-                            </button>
-
-                            <div class="advantage__body" hidden>
-                                <p>
-                                    Стоимость и длительность каждой консультации указаны заранее —
-                                    вы выбираете подходящий формат без скрытых платежей.
-                                </p>
-                            </div>
-                        </article>
-
-                        <article class="advantage">
-                            <button class="advantage__toggle" type="button" aria-expanded="false">
-                                <span>03. Всё приватно</span>
-                                <img src="{% static 'img/icons/eye-closed.png' %}" alt="" aria-hidden="true">
-                            </button>
-
-                            <div class="advantage__body" hidden>
-                                <p>
-                                    Личные вопросы и история консультаций остаются в вашем аккаунте
-                                    и доступны только авторизованному пользователю.
-                                </p>
-                            </div>
-                        </article>
-
-                        <article class="advantage">
-                            <button class="advantage__toggle" type="button" aria-expanded="false">
-                                <span>04. Онлайн-формат</span>
-                                <img src="{% static 'img/icons/eye-closed.png' %}" alt="" aria-hidden="true">
-                            </button>
-
-                            <div class="advantage__body" hidden>
-                                <p>
-                                    Общайтесь в чате или выберите другой доступный формат консультации,
-                                    который предлагает специалист.
-                                </p>
-                            </div>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="about-card">
-                    <div class="about-card__copy">
-                        <h2 class="about-card__title">Кто мы такие?</h2>
-
-                        <p class="about-card__lead">
-                            ARCANA — пространство, где Таро работает на вас, а не против вас.
-                        </p>
-
-                        <div class="about-card__body">
-                            <p>Мы — сообщество опытных тарологов, объединённых общей миссией.</p>
-                            <p>Наша философия — экологичный и поддерживающий подход к каждому клиенту.</p>
-                        </div>
-
-                        <a class="button button--double" href="#masters"
-                            style="--button-bg: url('{% static 'img/cards/button_special.png' %}');">
-                            <span>Найти таролога</span>
-                        </a>
-                    </div>
-
-                    <div class="about-card__portrait" aria-label="Декоративная фотография кота с картой Таро">
-                        <span class="about-card__portrait-frame" aria-hidden="true"></span>
-
-                        <img class="about-card__portrait-back" src="{% static 'img/readers/bakc_cat.png' %}" alt=""
-                            aria-hidden="true">
-
-                        <img class="about-card__portrait-main" src="{% static 'img/readers/cat-tarot.png' %}"
-                            alt="Чёрный кот рядом с картой Таро" loading="lazy">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Мастера ARCANA -->
-        <section class="masters section-space" id="masters" aria-labelledby="masters-title">
-            <div class="container">
-                <div class="section-heading">
-                    <span class="section-heading__decoration section-heading__decoration--left" aria-hidden="true">
-                        <i></i>
-                        <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                    </span>
-
-                    <div>
-                        <h2 class="section-title" id="masters-title">Мастера ARCANA</h2>
-                        <p class="section-subtitle">Выберите специалиста, которому доверите свой вопрос.</p>
-                    </div>
-
-                    <span class="section-heading__decoration section-heading__decoration--right" aria-hidden="true">
-                        <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                        <i></i>
-                    </span>
-                </div>
-
-                <div class="masters__carousel">
-                    <button class="carousel-arrow carousel-arrow--prev" type="button" aria-label="Предыдущие тарологи"
-                        data-carousel-prev>
-                        <img src="{% static 'img/icons/carousel-arrow-1.png' %}" alt="">
+            <div class="advantages__list" data-accordion>
+                <article class="advantage is-open">
+                    <button class="advantage__toggle" type="button" aria-expanded="true">
+                        <span>01. Опытные тарологи</span>
+                        <img src="{% static 'img/icons/eye-open.png' %}" alt="" aria-hidden="true">
                     </button>
 
-                    <div class="masters__grid" data-carousel-track>
-                        {% if readers %}
-                        {% for reader in readers %}
-                        <article class="reader-card">
-                            <div class="reader-card__frame">
-                                <div class="reader-card__photo-wrap">
-                                    {% if reader.photo %}
-                                    <img class="reader-card__photo" src="{{ reader.photo.url }}"
-                                        alt="Фотография таролога {{ reader.pseudonym }}">
-                                    {% else %}
-                                    <img class="reader-card__photo" src="{% static 'img/readers/cat-tarot.png' %}"
-                                        alt="Иллюстрация ARCANA">
-                                    {% endif %}
-
-                                    <button class="reader-card__favorite" type="button"
-                                        aria-label="Добавить в избранное" aria-pressed="false" data-favorite>
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path
-                                                d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <div class="reader-card__content">
-                                    <h3 class="reader-card__name">
-                                        {{ reader.pseudonym|default:'Елена Соколова' }}
-                                    </h3>
-
-                                    <p class="reader-card__tags">
-                                        <span>Ясновидение</span>
-                                        <span>Будущее</span>
-                                        <span>Карьера</span>
-                                    </p>
-
-                                    <div class="reader-card__rating">
-                                        <span class="reader-card__score">4.9</span>
-
-                                        <span class="reader-card__stars" aria-label="5 из 5 звёзд">
-                                            {% for i in '12345' %}
-                                            <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="Звезда рейтинга">
-                                            {% endfor %}
-                                        </span>
-                                    </div>
-
-                                    <div class="reader-card__meta">
-                                        <span>{{ reader.review_count|default:'207' }} отзывов</span>
-                                        <strong>от {{ reader.starting_price|default:'100' }} BYN</strong>
-                                    </div>
-
-                                    <a class="button button--card"
-                                        href="{% if reader.get_absolute_url %}{{ reader.get_absolute_url }}{% else %}#masters{% endif %}">
-                                        <span>Перейти к профилю</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                        {% endfor %}
-                        {% else %}
-                        {% for item in '1234' %}
-                        <article class="reader-card">
-                            <div class="reader-card__frame">
-                                <div class="reader-card__photo-wrap">
-                                    <img class="reader-card__photo" src="{% static 'img/readers/cat-tarot.png' %}"
-                                        alt="Декоративная фотография ARCANA">
-
-                                    <button class="reader-card__favorite" type="button"
-                                        aria-label="Добавить в избранное" aria-pressed="false" data-favorite>
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path
-                                                d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <div class="reader-card__content">
-                                    <h3 class="reader-card__name">Елена Соколова</h3>
-
-                                    <p class="reader-card__tags">
-                                        <span>Ясновидение</span>
-                                        <span>Будущее</span>
-                                        <span>Карьера</span>
-                                    </p>
-
-                                    <div class="reader-card__rating">
-                                        <span class="reader-card__score">4.9</span>
-
-                                        <span class="reader-card__stars" aria-label="5 из 5 звёзд">
-                                            {% for i in '12345' %}
-                                            <span aria-hidden="true">★</span>
-                                            {% endfor %}
-                                        </span>
-                                    </div>
-
-                                    <div class="reader-card__meta">
-                                        <span>207 отзывов</span>
-                                        <strong>от 100 BYN</strong>
-                                    </div>
-
-                                    <a class="button button--card" href="#masters">
-                                        <span>Перейти к профилю</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                        {% endfor %}
-                        {% endif %}
+                    <div class="advantage__body">
+                        <p>
+                            Наши тарологи работают с классической системой Уэйта, Марсельским Таро,
+                            оракулами и авторскими колодами.
+                        </p>
                     </div>
+                </article>
 
-                    <button class="carousel-arrow carousel-arrow--next" type="button" aria-label="Следующие тарологи"
-                        data-carousel-next>
-                        <img src="{% static 'img/icons/carousel-arrow-2.png' %}" alt="">
+                <article class="advantage">
+                    <button class="advantage__toggle" type="button" aria-expanded="false">
+                        <span>02. Прозрачные цены</span>
+                        <img src="{% static 'img/icons/eye-closed.png' %}" alt="" aria-hidden="true">
                     </button>
-                </div>
-            </div>
-        </section>
 
-        <!-- Как это работает -->
-        <section class="how section-space" id="how-it-works" aria-labelledby="how-title">
-            <div class="container">
-                <div class="section-heading">
-                    <span class="section-heading__decoration section-heading__decoration--left" aria-hidden="true">
-                        <i></i>
-                        <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                    </span>
-
-                    <div>
-                        <h2 class="section-title" id="how-title">Как это работает</h2>
+                    <div class="advantage__body" hidden>
+                        <p>
+                            Стоимость и длительность каждой консультации указаны заранее —
+                            вы выбираете подходящий формат без скрытых платежей.
+                        </p>
                     </div>
+                </article>
 
-                    <span class="section-heading__decoration section-heading__decoration--right" aria-hidden="true">
-                        <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                        <i></i>
-                    </span>
-                </div>
+                <article class="advantage">
+                    <button class="advantage__toggle" type="button" aria-expanded="false">
+                        <span>03. Всё приватно</span>
+                        <img src="{% static 'img/icons/eye-closed.png' %}" alt="" aria-hidden="true">
+                    </button>
 
-                <div class="steps-grid">
-                    <article class="step">
-                        <div class="step__number">
-                            01
-                            <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                        </div>
-                        <h3>Задайте вопрос</h3>
-                        <p>Сформулируйте то, что сейчас действительно важно.</p>
-                    </article>
+                    <div class="advantage__body" hidden>
+                        <p>
+                            Личные вопросы и история консультаций остаются в вашем аккаунте
+                            и доступны только авторизованному пользователю.
+                        </p>
+                    </div>
+                </article>
 
-                    <article class="step">
-                        <div class="step__number">
-                            02
-                            <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                        </div>
-                        <h3>Получите расклад</h3>
-                        <p>Выберите формат и откройте свою интерпретацию карт.</p>
-                    </article>
+                <article class="advantage">
+                    <button class="advantage__toggle" type="button" aria-expanded="false">
+                        <span>04. Онлайн-формат</span>
+                        <img src="{% static 'img/icons/eye-closed.png' %}" alt="" aria-hidden="true">
+                    </button>
 
-                    <article class="step">
-                        <div class="step__number">
-                            03
-                            <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                        </div>
-                        <h3>Найдите специалиста</h3>
-                        <p>Познакомьтесь с мастерами и их специализациями.</p>
-                    </article>
-
-                    <article class="step">
-                        <div class="step__number">
-                            04
-                            <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
-                        </div>
-                        <h3>Забронируйте консультацию</h3>
-                        <p>Назначьте личную встречу в удобное время.</p>
-                    </article>
-                </div>
+                    <div class="advantage__body" hidden>
+                        <p>
+                            Общайтесь в чате или выберите другой доступный формат консультации,
+                            который предлагает специалист.
+                        </p>
+                    </div>
+                </article>
             </div>
-        </section>
-    </main>
+        </div>
 
-    {% include 'includes/footer.html' %}
+        <div class="about-card">
+            <div class="about-card__copy">
+                <h2 class="about-card__title">Кто мы такие?</h2>
 
-    <script src="{% static 'js/home.js' %}" defer></script>
-</body>
+                <p class="about-card__lead">
+                    ARCANA — пространство, где Таро работает на вас, а не против вас.
+                </p>
 
-</html>
+                <div class="about-card__body">
+                    <p>Мы — сообщество опытных тарологов, объединённых общей миссией.</p>
+                    <p>Наша философия — экологичный и поддерживающий подход к каждому клиенту.</p>
+                </div>
+
+                <a class="button button--double" href="#masters"
+                    style="--button-bg: url('{% static 'img/cards/button_special.png' %}');">
+                    <span>Найти таролога</span>
+                </a>
+            </div>
+
+            <div class="about-card__portrait" aria-label="Декоративная фотография кота с картой Таро">
+                <span class="about-card__portrait-frame" aria-hidden="true"></span>
+
+                <img class="about-card__portrait-back" src="{% static 'img/readers/bakc_cat.png' %}" alt=""
+                    aria-hidden="true">
+
+                <img class="about-card__portrait-main" src="{% static 'img/readers/cat-tarot.png' %}"
+                    alt="Чёрный кот рядом с картой Таро" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Мастера ARCANA -->
+<section class="masters section-space" id="masters" aria-labelledby="masters-title">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-heading__decoration section-heading__decoration--left" aria-hidden="true">
+                <i></i>
+                <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+            </span>
+
+            <div>
+                <h2 class="section-title" id="masters-title">Мастера ARCANA</h2>
+                <p class="section-subtitle">Выберите специалиста, которому доверите свой вопрос.</p>
+            </div>
+
+            <span class="section-heading__decoration section-heading__decoration--right" aria-hidden="true">
+                <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+                <i></i>
+            </span>
+        </div>
+
+        <div class="masters__carousel">
+            <button class="carousel-arrow carousel-arrow--prev" type="button" aria-label="Предыдущие тарологи"
+                data-carousel-prev>
+                <img src="{% static 'img/icons/carousel-arrow-1.png' %}" alt="">
+            </button>
+
+            <div class="masters__grid" data-carousel-track>
+                {% if readers %}
+                {% for reader in readers %}
+                <article class="reader-card">
+                    <div class="reader-card__frame">
+                        <div class="reader-card__photo-wrap">
+                            {% if reader.photo %}
+                            <img class="reader-card__photo" src="{{ reader.photo.url }}"
+                                alt="Фотография таролога {{ reader.pseudonym }}">
+                            {% else %}
+                            <img class="reader-card__photo" src="{% static 'img/readers/cat-tarot.png' %}"
+                                alt="Иллюстрация ARCANA">
+                            {% endif %}
+
+                            <button class="reader-card__favorite" type="button" aria-label="Добавить в избранное"
+                                aria-pressed="false" data-favorite>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path
+                                        d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="reader-card__content">
+                            <h3 class="reader-card__name">
+                                {{ reader.pseudonym|default:'Елена Соколова' }}
+                            </h3>
+
+                            <p class="reader-card__tags">
+                                <span>Ясновидение</span>
+                                <span>Будущее</span>
+                                <span>Карьера</span>
+                            </p>
+
+                            <div class="reader-card__rating">
+                                <span class="reader-card__score">4.9</span>
+                                <span class="reader-card__stars" aria-label="5 из 5 звёзд">
+                                    {% for i in '12345' %}
+                                    <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="Звезда рейтинга">
+                                    {% endfor %}
+                                </span>
+                            </div>
+
+                            <div class="reader-card__meta">
+                                <span>{{ reader.review_count|default:'207' }} отзывов</span>
+                                <strong>от {{ reader.starting_price|default:'100' }} BYN</strong>
+                            </div>
+
+                            <a class="button button--card"
+                                href="{% if reader.get_absolute_url %}{{ reader.get_absolute_url }}{% else %}#masters{% endif %}">
+                                <span>Перейти к профилю</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+                {% else %}
+                {% for item in '1234' %}
+                <article class="reader-card">
+                    <div class="reader-card__frame">
+                        <div class="reader-card__photo-wrap">
+                            <img class="reader-card__photo" src="{% static 'img/readers/cat-tarot.png' %}"
+                                alt="Декоративная фотография ARCANA">
+
+                            <button class="reader-card__favorite" type="button" aria-label="Добавить в избранное"
+                                aria-pressed="false" data-favorite>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path
+                                        d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="reader-card__content">
+                            <h3 class="reader-card__name">Елена Соколова</h3>
+
+                            <p class="reader-card__tags">
+                                <span>Ясновидение</span>
+                                <span>Будущее</span>
+                                <span>Карьера</span>
+                            </p>
+
+                            <div class="reader-card__rating">
+                                <span class="reader-card__score">4.9</span>
+                                <span class="reader-card__stars" aria-label="5 из 5 звёзд">
+                                    {% for i in '12345' %}
+                                    <span aria-hidden="true">★</span>
+                                    {% endfor %}
+                                </span>
+                            </div>
+
+                            <div class="reader-card__meta">
+                                <span>207 отзывов</span>
+                                <strong>от 100 BYN</strong>
+                            </div>
+
+                            <a class="button button--card" href="#masters">
+                                <span>Перейти к профилю</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            <button class="carousel-arrow carousel-arrow--next" type="button" aria-label="Следующие тарологи"
+                data-carousel-next>
+                <img src="{% static 'img/icons/carousel-arrow-2.png' %}" alt="">
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Как это работает -->
+<section class="how section-space" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-heading__decoration section-heading__decoration--left" aria-hidden="true">
+                <i></i>
+                <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+            </span>
+
+            <div>
+                <h2 class="section-title" id="how-title">Как это работает</h2>
+            </div>
+
+            <span class="section-heading__decoration section-heading__decoration--right" aria-hidden="true">
+                <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+                <i></i>
+            </span>
+        </div>
+
+        <div class="steps-grid">
+            <article class="step">
+                <div class="step__number">
+                    01
+                    <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+                </div>
+                <h3>Задайте вопрос</h3>
+                <p>Сформулируйте то, что сейчас действительно важно.</p>
+            </article>
+
+            <article class="step">
+                <div class="step__number">
+                    02
+                    <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+                </div>
+                <h3>Получите расклад</h3>
+                <p>Выберите формат и откройте свою интерпретацию карт.</p>
+            </article>
+
+            <article class="step">
+                <div class="step__number">
+                    03
+                    <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+                </div>
+                <h3>Найдите специалиста</h3>
+                <p>Познакомьтесь с мастерами и их специализациями.</p>
+            </article>
+
+            <article class="step">
+                <div class="step__number">
+                    04
+                    <img src="{% static 'img/backgrounds/sparkle.png' %}" alt="">
+                </div>
+                <h3>Забронируйте консультацию</h3>
+                <p>Назначьте личную встречу в удобное время.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}" defer></script>
+{% endblock %}

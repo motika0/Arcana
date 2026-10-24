@@ -7,13 +7,21 @@
 
     <title>{% block title %}ARCANA — Таро и консультации{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
-
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/auth-modal.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
 
+<body class="site-page">
+    <div class="site-page__ambient" aria-hidden="true">
+        <span class="ambient-orb ambient-orb--right ambient-orb--one"></span>
+        <span class="ambient-orb ambient-orb--left ambient-orb--two"></span>
+        <span class="ambient-orb ambient-orb--right ambient-orb--three"></span>
+        <span class="ambient-orb ambient-orb--left ambient-orb--four"></span>
+        <span class="ambient-orb ambient-orb--right ambient-orb--five"></span>
+    </div>
+
+    {% include 'includes/viewport-frame.html' %}
     {% include 'includes/header.html' %}
 
     <main>
@@ -21,9 +29,11 @@
     </main>
 
     {% include 'includes/footer.html' %}
+    {% include 'includes/auth-modal.html' %}
 
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/header.js' %}"></script>
+    <script src="{% static 'js/auth-modal.js' %}"></script>
     {% block extra_js %}{% endblock %}
-
 </body>
 </html>

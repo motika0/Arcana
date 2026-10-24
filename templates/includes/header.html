@@ -1,20 +1,52 @@
 {% load static %}
+
 <header class="site-header">
     <div class="container site-header__inner">
+
         <button class="site-header__menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"
-            aria-controls="primary-navigation" data-menu-toggle><span></span><span></span><span></span></button>
-        <nav class="site-nav" id="primary-navigation" data-navigation aria-label="Основная навигация">
-            <a href="/" aria-current="page">Главная</a><a href="/tarologists/">Тарологи</a><a
-                href="/reading/">Онлайн-гадание</a>
-        </nav>
-        <a class="site-header__logo" href="/" aria-label="ARCANA — главная"><img
-                src="{% static 'img/logo/arcana-logo.png' %}" alt="ARCANA"></a>
+            aria-controls="primary-navigation" data-menu-toggle>
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="site-header__left">
+            <a class="button button--small button--outlined site-header__session" href="/accounts/"
+                aria-label="Ближайший сеанс">
+                <span>Ближайший сеанс</span>
+                <span>Незапланирован</span>
+            </a>
+
+            <nav class="site-nav" id="primary-navigation" data-navigation aria-label="Основная навигация">
+                <a href="/reading/">Онлайн-гадание</a>
+                <a href="/tarologists/">Тарологи</a>
+            </nav>
+        </div>
+
+        <a class="site-header__logo" href="/" aria-label="ARCANA — главная">
+            <img src="{% static 'img/logo/arcana-logo.png' %}" alt="ARCANA">
+        </a>
+
         <div class="site-header__actions">
-            <a class="site-header__search" href="/tarologists/?search=" aria-label="Поиск"><img
-                    src="{% static 'img/icons/search-small.png' %}" alt=""></a>
+            <form class="site-header__search-form" action="/tarologists/" method="get" data-search-form hidden>
+                <input type="search" name="search" placeholder="Поиск таролога..." aria-label="Поиск таролога"
+                    data-search-input>
+            </form>
+
+            <button class="site-header__search" type="button" aria-label="Открыть поиск" aria-expanded="false"
+                data-search-toggle>
+                <img src="{% static 'img/icons/search-small.png' %}" alt="">
+            </button>
+
             <span class="site-header__separator" aria-hidden="true"></span>
-            <a class="button button--small button--outlined" href="/accounts/login/"><span>Войти</span></a>
-            <a class="button button--small button--filled" href="/accounts/register/"><span>Регистрация</span></a>
+
+            <a class="button button--small button--outlined" href="/accounts/login/" data-auth-open="login">
+                <span>Войти</span>
+            </a>
+
+            <a class="button button--small button--filled" href="/accounts/register/" data-auth-open="register">
+                <span>Регистрация</span>
+            </a>
         </div>
     </div>
 </header>

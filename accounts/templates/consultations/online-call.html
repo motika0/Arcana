@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCANA — Онлайн-звонок</title>
+
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/online-call.css' %}">
+</head>
+
+<body class="online-call-page">
+    {% include 'includes/viewport-frame.html' %}
+
+    <main class="online-call">
+        <header class="online-call__top">
+            <div class="online-call__session-info">
+                <span class="online-call__master">Анна Морозова</span>
+
+                <img
+                    src="{% static 'img/icons/decorative-icon-2.png' %}"
+                    alt=""
+                >
+
+                <span class="online-call__service">Экспресс-расклад</span>
+
+                <div class="online-call__timer">
+                    <img src="{% static 'img/icons/connect.png' %}" alt="">
+                    <span data-call-timer>00:11:11</span>
+                </div>
+            </div>
+
+            <button
+                class="online-call__chat-toggle"
+                type="button"
+                aria-label="Открыть чат"
+                data-chat-toggle
+            >
+                <img src="{% static 'img/icons/chat_big.png' %}" alt="">
+            </button>
+        </header>
+
+        <section class="online-call__video" aria-label="Видеосвязь">
+            <img
+                class="online-call__master-video"
+                src="{% static 'img/readers/master-online.png' %}"
+                alt="Таролог на видеосвязи"
+                data-master-video
+            >
+
+            <img
+                class="online-call__self-video"
+                src="{% static 'img/readers/stream.png' %}"
+                alt="Изображение пользователя"
+                data-self-video
+            >
+        </section>
+
+        <footer class="online-call__controls">
+            <div class="online-call__media-controls">
+                <button
+                    class="online-call__icon-button"
+                    type="button"
+                    aria-label="Выключить микрофон"
+                    aria-pressed="false"
+                    data-micro-toggle
+                >
+                    <img
+                        src="{% static 'img/icons/micro_on.png' %}"
+                        alt=""
+                        data-micro-icon
+                    >
+                </button>
+
+                <button
+                    class="online-call__icon-button"
+                    type="button"
+                    aria-label="Выключить камеру"
+                    aria-pressed="false"
+                    data-video-toggle
+                >
+                    <img
+                        src="{% static 'img/icons/video_on.png' %}"
+                        alt=""
+                        data-video-icon
+                    >
+                </button>
+            </div>
+
+            <a class="online-call__leave" href="/accounts/">
+                <span>Покинуть сеанс</span>
+            </a>
+        </footer>
+    </main>
+
+    <script src="{% static 'js/online-call.js' %}"></script>
+</body>
+</html>

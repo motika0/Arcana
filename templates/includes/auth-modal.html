@@ -1,0 +1,156 @@
+
+{% load static %}
+
+<div class="auth-modal" data-auth-modal aria-hidden="true">
+    <div class="auth-modal__backdrop" data-auth-close></div>
+
+    <section class="auth-modal__window" role="dialog"
+             aria-modal="true" aria-labelledby="auth-title">
+
+        <div class="auth-modal__top">
+            <a href="/" class="auth-modal__logo" aria-label="ARCANA — главная">
+                <img src="{% static 'img/logo/arcana-logo.png' %}" alt="ARCANA">
+            </a>
+
+            <button class="auth-modal__close" type="button"
+                    data-auth-close aria-label="Закрыть окно">
+                <img src="{% static 'img/icons/x.png' %}" alt="">
+            </button>
+        </div>
+
+        <div class="auth-modal__body">
+
+            <!-- Левая декоративная часть -->
+            <div class="auth-modal__visual">
+                <div class="auth-modal__visual-content">
+                    <p class="auth-modal__eyebrow">ARCANA · МИР ТАРО</p>
+
+                    <h2 class="auth-modal__visual-title"
+                        data-visual-title>
+                        ВОЙДИ В АККАУНТ И ПОГРУЗИСЬ В МИР ТАРО
+                    </h2>
+
+                    <p class="auth-modal__visual-description"
+                       data-visual-description>
+                        Открой для себя мир символов, интуиции
+                        и новых возможностей.
+                    </p>
+
+                    <div class="auth-modal__image-placeholder">
+                        <span>МЕСТО ДЛЯ ИЛЛЮСТРАЦИИ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая часть: формы -->
+            <div class="auth-modal__form-side">
+
+                <!-- Вход -->
+                <form class="auth-form" data-auth-form="login">
+                    <p class="auth-modal__eyebrow">СНОВА РАДЫ ТЕБЯ ВИДЕТЬ</p>
+
+                    <h2 class="auth-modal__title" id="auth-title">
+                        Вход в аккаунт
+                    </h2>
+
+                    <p class="auth-modal__subtitle">
+                        Войди, чтобы продолжить своё путешествие
+                    </p>
+
+                    <label class="auth-field">
+                        <span>Номер телефона</span>
+                        <input type="tel" name="phone"
+                               placeholder="+375 (__) ___-__-__"
+                               autocomplete="tel"
+                               data-phone-input>
+                    </label>
+
+                    <label class="auth-field">
+                        <span>Пароль</span>
+                        <input type="password" name="password"
+                               placeholder="Введите пароль"
+                               autocomplete="current-password">
+                    </label>
+
+                    <label class="auth-checkbox">
+                        <input type="checkbox" name="remember">
+                        <span>Запомнить меня</span>
+                    </label>
+
+                    <button class="auth-modal__submit" type="button">
+                        ВОЙТИ В АККАУНТ
+                    </button>
+
+                    <p class="auth-modal__switch">
+                        Нет аккаунта?
+                        <button type="button" data-auth-switch="register">
+                            Зарегистрироваться
+                        </button>
+                    </p>
+                </form>
+
+                <!-- Регистрация -->
+                <form class="auth-form" data-auth-form="register" hidden>
+                    <p class="auth-modal__eyebrow">НАЧНИ СВОЙ ПУТЬ</p>
+
+                    <h2 class="auth-modal__title">
+                        Создание аккаунта
+                    </h2>
+
+                    <p class="auth-modal__subtitle">
+                        Создай аккаунт и открой для себя мир Таро
+                    </p>
+
+                    <label class="auth-field">
+                        <span>Имя</span>
+                        <input type="text" name="first_name"
+                               placeholder="Как к тебе обращаться?"
+                               autocomplete="given-name">
+                    </label>
+
+                    <label class="auth-field">
+                        <span>Номер телефона</span>
+                        <input type="tel" name="phone"
+                               placeholder="+375 (__) ___-__-__"
+                               autocomplete="tel"
+                               data-phone-input>
+                    </label>
+
+                    <label class="auth-field">
+                        <span>Пароль</span>
+                        <input type="password" name="password"
+                               placeholder="Придумай пароль"
+                               autocomplete="new-password">
+                    </label>
+
+                    <label class="auth-field">
+                        <span>Повтори пароль</span>
+                        <input type="password" name="password_confirm"
+                               placeholder="Повтори пароль"
+                               autocomplete="new-password">
+                    </label>
+
+                    <label class="auth-checkbox auth-checkbox--terms">
+                        <input type="checkbox" name="terms">
+                        <span>
+                            Я согласен(-на) с условиями использования
+                            и политикой конфиденциальности
+                        </span>
+                    </label>
+
+                    <button class="auth-modal__submit" type="button">
+                        СОЗДАТЬ АККАУНТ
+                    </button>
+
+                    <p class="auth-modal__switch">
+                        Уже есть аккаунт?
+                        <button type="button" data-auth-switch="login">
+                            Войти
+                        </button>
+                    </p>
+                </form>
+
+            </div>
+        </div>
+    </section>
+</div>

@@ -78,3 +78,29 @@ def catalog(request):
         "selected_availability": availability,
         "selected_sort": sort,
     })
+
+def profile(request):
+    return render(request, "readers/profile.html", {
+        "reviews": [],
+    })
+
+def cabinet(request):
+    # Пока заглушка — отдаём безопасный контекст, чтобы шаблон не падал
+    display_name = (
+        request.user.get_full_name() if request.user.is_authenticated else ""
+    ) or (request.user.username if request.user.is_authenticated else "Гость")
+
+    return render(request, "readers/cabinet.html", {
+        "profile": getattr(request.user, "profile", None)
+        if request.user.is_authenticated else None,
+        "display_name": display_name,
+        "specializations": [],
+        "languages": [],
+        "consultation_formats": [],
+        "services": [],
+    })
+
+
+def logout_view(request):
+    auth_logout(request)
+    return redirect("readers:catalog")   # исправлено: было redirect("home")
