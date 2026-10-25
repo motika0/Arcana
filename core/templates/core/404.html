@@ -1,84 +1,99 @@
-{% extends 'base.html' %}
-{% load static %}
+<escape>{% extends 'base.html' %}
+    {% load static %}
 
-{% block title %}404 — Страница не найдена | ARCANA{% endblock %}
+    {% block title %}404 — Страница не найдена | ARCANA{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/404.css' %}">
-{% endblock %}
+    {% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/404.css' %}">
+    {% endblock %}
 
-{% block content %}
-<section class="error-404" aria-labelledby="errorTitle">
-    <img class="error-404__ornament error-404__ornament--left" src="{% static 'img/backgrounds/corner_weil_1.png' %}"
-        alt="" aria-hidden="true">
+    {% block content %}
+    <section class="error-404" aria-labelledby="errorTitle">
 
-    <img class="error-404__ornament error-404__ornament--right" src="{% static 'img/backgrounds/corner_weil_2.png' %}"
-        alt="" aria-hidden="true">
+        <img class="error-404__ornament error-404__ornament--left"
+            src="{% static 'img/backgrounds/corner_weil_1.png' %}" alt="" aria-hidden="true">
 
-    <img class="error-404__frame error-404__frame--left" src="{% static 'img/backgrounds/corner-frame-1.png' %}" alt=""
-        aria-hidden="true">
+        <img class="error-404__ornament error-404__ornament--right"
+            src="{% static 'img/backgrounds/corner_weil_2.png' %}" alt="" aria-hidden="true">
 
-    <img class="error-404__frame error-404__frame--right" src="{% static 'img/backgrounds/corner-frame-2.png' %}" alt=""
-        aria-hidden="true">
+        <img class="error-404__frame error-404__frame--left" src="{% static 'img/backgrounds/corner-frame-1.png' %}"
+            alt="" aria-hidden="true">
 
-    <div class="error-404__composition">
-        <img class="error-404__composition-image" src="{% static 'img/backgrounds/main_composition_404.png' %}" alt=""
-            aria-hidden="true">
+        <img class="error-404__frame error-404__frame--right" src="{% static 'img/backgrounds/corner-frame-2.png' %}"
+            alt="" aria-hidden="true">
 
-        <h1 class="error-404__number" id="errorTitle" aria-label="Ошибка 404">
-            <span class="error-404__digit error-404__digit--first">4</span>
-            <span class="error-404__digit error-404__digit--zero">
-                0
-                <img class="error-404__zero-icon" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+        <h1 class="error-404__number" id="errorTitle">
+            <span class="error-404__word-title">ОШИБКА</span>
+
+            <span class="error-404__digits" aria-label="404">
+                <span>4</span>
+
+                <span class="error-404__digit--zero">0
+                    <img class="error-404__zero-icon" src="{% static 'img/icons/0-star.png' %}" alt="">
+                </span>
+
+                <span>4</span>
             </span>
-            <span class="error-404__digit error-404__digit--last">4</span>
         </h1>
 
-        <div class="error-404__sphere" data-error-sphere>
-            <div class="error-404__sphere-inner">
-                <img class="error-404__sphere-color" src="{% static 'img/backgrounds/insideOfsphere.png' %}" alt=""
-                    aria-hidden="true">
+        <div class="error-404__composition">
 
-                <div class="error-404__stars" aria-hidden="true">
-                    <img class="error-404__star error-404__star--constant"
-                        src="{% static 'img/backgrounds/const_blink.png' %}" alt="">
+            <img class="error-404__composition-image" src="{% static 'img/backgrounds/main_composition_404.png' %}"
+                alt="" aria-hidden="true">
 
-                    <img class="error-404__star error-404__star--blink"
-                        src="{% static 'img/backgrounds/first_blink.png' %}" alt="">
+            <div class="error-404__sphere" data-error-sphere>
+                <div class="error-404__sphere-inner">
 
-                    <img class="error-404__star error-404__star--blink" src="{% static 'img/backgrounds/2_blink.png' %}"
-                        alt="">
+                    <img class="error-404__sphere-color" src="{% static 'img/backgrounds/insideOfsphere.png' %}" alt=""
+                        aria-hidden="true">
 
-                    <img class="error-404__star error-404__star--blink" src="{% static 'img/backgrounds/3_blink.png' %}"
-                        alt="">
+                    <div class="error-404__stars" aria-hidden="true">
 
-                    <img class="error-404__star error-404__star--blink" src="{% static 'img/backgrounds/4_blink.png' %}"
-                        alt="">
-                </div>
+                        <img class="error-404__star error-404__star--constant"
+                            src="{% static 'img/backgrounds/const_blink.png' %}" alt="">
 
-                <div class="error-404__sphere-text" data-error-copy>
-                    <img class="error-404__word error-404__word--page" src="{% static 'img/backgrounds/stranica.png' %}"
-                        alt="Страница">
+                        <img class="error-404__star error-404__star--blink"
+                            src="{% static 'img/backgrounds/first_blink.png' %}" alt="">
 
-                    <img class="error-404__word error-404__word--not-found"
-                        src="{% static 'img/backgrounds/ne naidena.png' %}" alt="Не найдена">
+                        <img class="error-404__star error-404__star--blink"
+                            src="{% static 'img/backgrounds/2_blink.png' %}" alt="">
+
+                        <img class="error-404__star error-404__star--blink"
+                            src="{% static 'img/backgrounds/3_blink.png' %}" alt="">
+
+                        <img class="error-404__star error-404__star--blink"
+                            src="{% static 'img/backgrounds/4_blink.png' %}" alt="">
+
+                    </div>
+
+                    <div class="error-404__sphere-text" data-error-copy>
+                        <img class="error-404__word error-404__word--page"
+                            src="{% static 'img/backgrounds/stranica.png' %}" alt="Страница">
+
+                        <img class="error-404__word error-404__word--not-found"
+                            src="{% static 'img/backgrounds/ne naidena.png' %}" alt="Не найдена">
+                    </div>
+
                 </div>
             </div>
+
+            <nav class="error-404__actions" aria-label="Навигация по странице">
+
+                <a class="error-404__button" href="/">
+                    <span>Онлайн-гадание</span>
+                </a>
+
+                <button class="error-404__button" type="button" data-error-back>
+                    <span>Вернуться назад</span>
+                </button>
+
+            </nav>
+
         </div>
+    </section>
+    {% endblock %}
 
-        <nav class="error-404__actions" aria-label="Навигация по странице">
-            <a class="error-404__button" href="/">
-                <span>Онлайн-гадание</span>
-            </a>
-
-            <button class="error-404__button" type="button" data-error-back>
-                <span>Вернуться назад</span>
-            </button>
-        </nav>
-    </div>
-</section>
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'js/404.js' %}" defer></script>
-{% endblock %}
+    {% block extra_js %}
+    <script src="{% static 'js/404.js' %}" defer></script>
+    {% endblock %}
+</escape>
