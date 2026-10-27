@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
       filterToggle.textContent = isOpen ? 'Скрыть фильтры' : 'Фильтры';
     });
   }
+  
 
   // Избранное
   document.querySelectorAll('.master-card__favorite').forEach((button) => {
@@ -51,7 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-    const sortSelect = filterForm.querySelector('select[name="sort"]');
+    const sortSelect = document.querySelector(
+  '.masters-sort__control select[name="sort"]'
+);
 
     if (sortSelect) {
       sortSelect.addEventListener('change', () => {
@@ -64,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sortSelect = document.querySelector(
     '.masters-sort__control select[name="sort"]'
   );
+  
 
   const sortEye = document.querySelector('.masters-sort__eye');
 

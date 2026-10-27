@@ -1,14 +1,10 @@
+from datetime import timedelta
+
 from django.shortcuts import render, redirect
 from django.contrib.auth import logout as auth_logout
-from django.db.models import (
-    Q,
-    Count,
-    Avg,
-    Min,
-    Exists,
-    OuterRef,
-)
+from django.db.models import Q, Count, Avg, Min, Exists, OuterRef
 from django.utils import timezone
+
 from .models import (
     TarotReader,
     Specialization,
@@ -16,8 +12,6 @@ from .models import (
     ConsultationFormat,
     Schedule,
 )
-
-from datetime import timedelta
 
 # Create your views here.
 DEMO_READERS = [
@@ -53,7 +47,6 @@ from .models import (
 
 
 def catalog(request):
-    # Получаем все выбранные фильтры.
     search = request.GET.get("search", "").strip()
 
     selected_specialties = request.GET.getlist("specialty")
@@ -67,7 +60,7 @@ def catalog(request):
     selected_price = selected_prices[-1] if selected_prices else ""
     selected_sort = request.GET.get("sort", "popular").strip() or "popular"
 
-    # Базовый список тарологов с расчётом рейтинга, отзывов и минимальной цены.
+ 
     readers = (
         TarotReader.objects
         .select_related("user")
@@ -79,7 +72,7 @@ def catalog(request):
         )
     )
 
-    # Поиск по имени, фамилии, логину, услуге и специализации.
+   
     if search:
         readers = readers.filter(
             Q(user__username__icontains=search)
@@ -89,13 +82,13 @@ def catalog(request):
             | Q(specializations__name__icontains=search)
         ).distinct()
 
-    # Специализация: выбранные значения — названия из твоего HTML.
+    
     if selected_specialties:
         readers = readers.filter(
             specializations__name__in=selected_specialties
         ).distinct()
 
-    # Цена: диапазон применяется к минимальной цене услуги.
+   
     if selected_price == "0-50":
         readers = readers.filter(min_price__lte=50)
     elif selected_price == "50-100":
@@ -105,7 +98,7 @@ def catalog(request):
     elif selected_price == "150+":
         readers = readers.filter(min_price__gt=150)
 
-    # Рейтинг: несколько выбранных значений работают как ИЛИ.
+    
     rating_query = Q()
 
     for value in selected_ratings:
@@ -119,7 +112,7 @@ def catalog(request):
     if selected_ratings:
         readers = readers.filter(rating_query)
 
-    # Опыт: несколько диапазонов тоже объединяются через ИЛИ.
+    
     experience_query = Q()
 
     for value in selected_experiences:
@@ -141,19 +134,19 @@ def catalog(request):
     if selected_experiences:
         readers = readers.filter(experience_query)
 
-    # Формат консультации: формат должен быть у одной из услуг таролога.
+    
     if selected_formats:
         readers = readers.filter(
             services__formats__id__in=selected_formats
         ).distinct()
 
-    # Язык: фильтруем по языкам, связанным с тарологом.
+    
     if selected_languages:
         readers = readers.filter(
             languages__id__in=selected_languages
         ).distinct()
 
-    # Доступность по расписанию.
+  
     today = timezone.localdate()
     now = timezone.localtime().time()
 
@@ -190,22 +183,34 @@ def catalog(request):
     if selected_availabilities:
         readers = readers.filter(availability_query)
 
-    # Сортировка.
+    
+    # Сортировка
     if selected_sort == "price-low":
-        readers = readers.order_by("min_price", "user__first_name")
+        readers = readers.order_by(
+            "min_price",
+            "user__first_name",
+        )
     elif selected_sort == "price-high":
-        readers = readers.order_by("-min_price", "user__first_name")
+        readers = readers.order_by(
+            "-min_price",
+            "user__first_name",
+        )
     elif selected_sort == "rating":
         readers = readers.order_by(
-            "-average_rating", "-review_count", "user__first_name"
+            "-average_rating",
+            "-review_count",
+            "user__first_name",
         )
     elif selected_sort == "experience":
         readers = readers.order_by(
-            "-experience_years", "user__first_name"
+            "-experience_years",
+            "user__first_name",
         )
     else:
         readers = readers.order_by(
-            "-review_count", "-average_rating", "user__first_name"
+            "-review_count",
+            "-average_rating",
+            "user__first_name",
         )
 
     context = {
@@ -225,6 +230,7 @@ def catalog(request):
         "selected_languages": selected_languages,
         "selected_availabilities": selected_availabilities,
         "selected_sort": selected_sort,
+        
     }
 
     return render(request, "readers/catalog.html", context)
