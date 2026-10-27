@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 {% load static %}
 
@@ -15,50 +14,17 @@
 
 <main class="masters-page">
 
-    <!-- Заголовочный блок -->
     <section class="masters-hero" aria-labelledby="masters-title">
 
-        <img
-            class="masters-hero__corner masters-hero__corner--tl"
-            src="{% static 'img/cards/Corner_tarologists.png' %}"
-            alt=""
-        >
+        <img class="masters-hero__corner masters-hero__corner--tl" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
+        <img class="masters-hero__corner masters-hero__corner--tr" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
+        <img class="masters-hero__corner masters-hero__corner--bl" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
+        <img class="masters-hero__corner masters-hero__corner--br" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
 
-        <img
-            class="masters-hero__corner masters-hero__corner--tr"
-            src="{% static 'img/cards/Corner_tarologists.png' %}"
-            alt=""
-        >
+        <img class="masters-hero__triangle masters-hero__triangle--left" src="{% static 'img/cards/big_long_triangle.png' %}" alt="">
+        <img class="masters-hero__triangle masters-hero__triangle--right" src="{% static 'img/cards/big_long_triangle.png' %}" alt="">
 
-        <img
-            class="masters-hero__corner masters-hero__corner--bl"
-            src="{% static 'img/cards/Corner_tarologists.png' %}"
-            alt=""
-        >
-
-        <img
-            class="masters-hero__corner masters-hero__corner--br"
-            src="{% static 'img/cards/Corner_tarologists.png' %}"
-            alt=""
-        >
-
-        <img
-            class="masters-hero__triangle masters-hero__triangle--left"
-            src="{% static 'img/cards/big_long_triangle.png' %}"
-            alt=""
-        >
-
-        <img
-            class="masters-hero__triangle masters-hero__triangle--right"
-            src="{% static 'img/cards/big_long_triangle.png' %}"
-            alt=""
-        >
-
-        <img
-            class="masters-hero__frame"
-            src="{% static 'img/cards/many_lines.png' %}"
-            alt=""
-        >
+        <img class="masters-hero__frame" src="{% static 'img/cards/many_lines.png' %}" alt="">
 
         <div class="masters-hero__content">
             <p class="masters-eyebrow">ARCANA ✦ КАТАЛОГ</p>
@@ -75,7 +41,6 @@
 
     </section>
 
-    <!-- Каталог и фильтры -->
     <div class="masters-layout">
 
         <aside
@@ -84,38 +49,15 @@
             aria-label="Фильтры тарологов"
         >
 
-            <!-- Декоративные изображения слева от фильтров -->
-            <img
-                class="masters-filter-edge masters-filter-edge--1"
-                src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}"
-                alt=""
-            >
-
-            <img
-                class="masters-filter-edge masters-filter-edge--2"
-                src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}"
-                alt=""
-            >
-
-            <img
-                class="masters-filter-edge masters-filter-edge--3"
-                src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}"
-                alt=""
-            >
-
-            <img
-                class="masters-filter-edge masters-filter-edge--4"
-                src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}"
-                alt=""
-            >
+            <img class="masters-filter-edge masters-filter-edge--1" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+            <img class="masters-filter-edge masters-filter-edge--2" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+            <img class="masters-filter-edge masters-filter-edge--3" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+            <img class="masters-filter-edge masters-filter-edge--4" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
 
             <div class="masters-filters__heading">
                 <h2>Фильтры</h2>
 
-                <a
-                    href="{% url 'readers:catalog' %}"
-                    class="masters-reset"
-                >
+                <a href="{% url 'readers:catalog' %}" class="masters-reset">
                     Сбросить<br>фильтры
                 </a>
             </div>
@@ -126,142 +68,50 @@
                 id="masters-filter-form"
             >
 
-                <input
-                    type="hidden"
-                    name="search"
-                    value="{{ search }}"
-                >
+                <input type="hidden" name="search" value="{{ search }}">
 
                 <!-- Специализация -->
                 <fieldset class="filter-group">
                     <legend>Специализация</legend>
 
-                    {% for value, label in specialties %}
+                    {% for item in specializations %}
                     <label class="filter-option">
                         <input
-                            type="radio"
+                            type="checkbox"
                             name="specialty"
-                            value="{{ value }}"
-                            {% if selected_specialty == value %}checked{% endif %}
+                            value="{{ item.name }}"
+                            {% if item.name in selected_specialties %}checked{% endif %}
                         >
-                        <span>{{ label }}</span>
+                        <span>{{ item.name }}</span>
                     </label>
                     {% endfor %}
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="specialty"
-                            value="Отношения"
-                            {% if selected_specialty == 'Отношения' %}checked{% endif %}
-                        >
-                        <span>Отношения</span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="specialty"
-                            value="Карьера"
-                            {% if selected_specialty == 'Карьера' %}checked{% endif %}
-                        >
-                        <span>Карьера</span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="specialty"
-                            value="Финансы"
-                            {% if selected_specialty == 'Финансы' %}checked{% endif %}
-                        >
-                        <span>Финансы</span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="specialty"
-                            value="Самопознание"
-                            {% if selected_specialty == 'Самопознание' %}checked{% endif %}
-                        >
-                        <span>Самопознание</span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="specialty"
-                            value="Будущее"
-                            {% if selected_specialty == 'Будущее' %}checked{% endif %}
-                        >
-                        <span>Будущее</span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="specialty"
-                            value="Общие вопросы"
-                            {% if selected_specialty == 'Общие вопросы' %}checked{% endif %}
-                        >
-                        <span>Общие вопросы</span>
-                    </label>
                 </fieldset>
 
                 <!-- Стоимость -->
                 <fieldset class="filter-group">
                     <legend>Стоимость</legend>
 
-                    {% for value, label in price_options %}
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="price"
-                            value="{{ value }}"
-                            {% if selected_price == value %}checked{% endif %}
-                        >
-                        <span>{{ label }}</span>
-                    </label>
-                    {% endfor %}
-
-                    <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="price"
-                            value="0-50"
-                            {% if selected_price == '0-50' %}checked{% endif %}
-                        >
+                        <input type="radio" name="price" value="0-50"
+                            {% if selected_price == '0-50' %}checked{% endif %}>
                         <span>до 50 BYN</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="price"
-                            value="50-100"
-                            {% if selected_price == '50-100' %}checked{% endif %}
-                        >
+                        <input type="radio" name="price" value="50-100"
+                            {% if selected_price == '50-100' %}checked{% endif %}>
                         <span>50–100 BYN</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="price"
-                            value="100-150"
-                            {% if selected_price == '100-150' %}checked{% endif %}
-                        >
+                        <input type="radio" name="price" value="100-150"
+                            {% if selected_price == '100-150' %}checked{% endif %}>
                         <span>100–150 BYN</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="price"
-                            value="150+"
-                            {% if selected_price == '150+' %}checked{% endif %}
-                        >
+                        <input type="radio" name="price" value="150+"
+                            {% if selected_price == '150+' %}checked{% endif %}>
                         <span>более 150 BYN</span>
                     </label>
                 </fieldset>
@@ -271,32 +121,20 @@
                     <legend>Рейтинг</legend>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="rating"
-                            value="5"
-                            {% if selected_rating == '5' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="rating" value="5"
+                            {% if "5" in selected_ratings %}checked{% endif %}>
                         <span>★★★★★ <small>5.0</small></span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="rating"
-                            value="4.5"
-                            {% if selected_rating == '4.5' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="rating" value="4.5"
+                            {% if "4.5" in selected_ratings %}checked{% endif %}>
                         <span>★★★★☆ <small>4.5+</small></span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="rating"
-                            value="4"
-                            {% if selected_rating == '4' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="rating" value="4"
+                            {% if "4" in selected_ratings %}checked{% endif %}>
                         <span>★★★★☆ <small>4.0+</small></span>
                     </label>
                 </fieldset>
@@ -306,42 +144,26 @@
                     <legend>Опыт</legend>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="experience"
-                            value="0-1"
-                            {% if selected_experience == '0-1' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="experience" value="0-1"
+                            {% if "0-1" in selected_experiences %}checked{% endif %}>
                         <span>до 1 года</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="experience"
-                            value="1-3"
-                            {% if selected_experience == '1-3' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="experience" value="1-3"
+                            {% if "1-3" in selected_experiences %}checked{% endif %}>
                         <span>1–3 года</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="experience"
-                            value="3-5"
-                            {% if selected_experience == '3-5' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="experience" value="3-5"
+                            {% if "3-5" in selected_experiences %}checked{% endif %}>
                         <span>3–5 лет</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="experience"
-                            value="5+"
-                            {% if selected_experience == '5+' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="experience" value="5+"
+                            {% if "5+" in selected_experiences %}checked{% endif %}>
                         <span>более 5 лет</span>
                     </label>
                 </fieldset>
@@ -350,91 +172,34 @@
                 <fieldset class="filter-group">
                     <legend>Формат</legend>
 
+                    {% for item in consultation_formats %}
                     <label class="filter-option">
                         <input
                             type="checkbox"
                             name="format"
-                            value="video"
-                            {% if 'video' in selected_formats %}checked{% endif %}
+                            value="{{ item.id }}"
+                            {% if item.id|stringformat:"s" in selected_formats %}checked{% endif %}
                         >
-                        <span>
-                            <span class="filter-option__text">Видеозвонок</span>
-                            <img
-                                src="{% static 'img/icons/video.png' %}"
-                                alt=""
-                                class="filter-icon"
-                            >
-                        </span>
+                        <span>{{ item.name }}</span>
                     </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="checkbox"
-                            name="format"
-                            value="audio"
-                            {% if 'audio' in selected_formats %}checked{% endif %}
-                        >
-                        <span>
-                            <span class="filter-option__text">Аудиозвонок</span>
-                            <img
-                                src="{% static 'img/icons/audio.png' %}"
-                                alt=""
-                                class="filter-icon"
-                            >
-                        </span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="checkbox"
-                            name="format"
-                            value="chat"
-                            {% if 'chat' in selected_formats %}checked{% endif %}
-                        >
-                        <span>
-                            <span class="filter-option__text">Чат</span>
-                            <img
-                                src="{% static 'img/icons/chat.png' %}"
-                                alt=""
-                                class="filter-icon"
-                            >
-                        </span>
-                    </label>
+                    {% endfor %}
                 </fieldset>
 
                 <!-- Язык -->
                 <fieldset class="filter-group">
                     <legend>Язык</legend>
 
+                    {% for item in languages %}
                     <label class="filter-option">
                         <input
                             type="checkbox"
                             name="language"
-                            value="ru"
-                            {% if 'ru' in selected_languages %}checked{% endif %}
+                            value="{{ item.id }}"
+                            {% if item.id|stringformat:"s" in selected_languages %}checked{% endif %}
                         >
-                        <span>Русский</span>
+                        <span>{{ item.name }}</span>
                     </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="checkbox"
-                            name="language"
-                            value="be"
-                            {% if 'be' in selected_languages %}checked{% endif %}
-                        >
-                        <span>Белорусский</span>
-                    </label>
-
-                    <label class="filter-option">
-                        <input
-                            type="checkbox"
-                            name="language"
-                            value="en"
-                            {% if 'en' in selected_languages %}checked{% endif %}
-                        >
-                        <span>Английский</span>
-                    </label>
+                    {% endfor %}
                 </fieldset>
 
                 <!-- Доступность -->
@@ -442,32 +207,20 @@
                     <legend>Доступность</legend>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="availability"
-                            value="now"
-                            {% if selected_availability == 'now' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="availability" value="now"
+                            {% if "now" in selected_availabilities %}checked{% endif %}>
                         <span>Сейчас</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="availability"
-                            value="today"
-                            {% if selected_availability == 'today' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="availability" value="today"
+                            {% if "today" in selected_availabilities %}checked{% endif %}>
                         <span>Сегодня</span>
                     </label>
 
                     <label class="filter-option">
-                        <input
-                            type="radio"
-                            name="availability"
-                            value="week"
-                            {% if selected_availability == 'week' %}checked{% endif %}
-                        >
+                        <input type="checkbox" name="availability" value="week"
+                            {% if "week" in selected_availabilities %}checked{% endif %}>
                         <span>На этой неделе</span>
                     </label>
                 </fieldset>
@@ -482,26 +235,56 @@
         <!-- Результаты каталога -->
         <section class="masters-results" aria-label="Список тарологов">
 
-            <!-- Поиск -->
+            <!-- Поиск только по имени, специализации и услуге -->
             <form
                 class="masters-search"
                 method="get"
                 action="{% url 'readers:catalog' %}"
             >
-                <label
-                    class="visually-hidden"
-                    for="masters-search-input"
-                >
+                <label class="visually-hidden" for="masters-search-input">
                     Поиск таролога
                 </label>
 
-                <input id="masters-search-input" type="search" name="search" value="{{ search }}" placeholder="Имя, услуга или специализация">
+                <input
+                    id="masters-search-input"
+                    type="search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Имя, услуга или специализация"
+                >
+
+                {% for value in selected_specialties %}
+                    <input type="hidden" name="specialty" value="{{ value }}">
+                {% endfor %}
+
+                {% if selected_price %}
+                    <input type="hidden" name="price" value="{{ selected_price }}">
+                {% endif %}
+
+                {% for value in selected_ratings %}
+                    <input type="hidden" name="rating" value="{{ value }}">
+                {% endfor %}
+
+                {% for value in selected_experiences %}
+                    <input type="hidden" name="experience" value="{{ value }}">
+                {% endfor %}
+
+                {% for value in selected_availabilities %}
+                    <input type="hidden" name="availability" value="{{ value }}">
+                {% endfor %}
+
+                {% for value in selected_formats %}
+                    <input type="hidden" name="format" value="{{ value }}">
+                {% endfor %}
+
+                {% for value in selected_languages %}
+                    <input type="hidden" name="language" value="{{ value }}">
+                {% endfor %}
+
+                <input type="hidden" name="sort" value="{{ selected_sort }}">
 
                 <button type="submit" aria-label="Найти">
-                    <img
-                        src="{% static 'img/icons/search-small.png' %}"
-                        alt=""
-                    >
+                    <img src="{% static 'img/icons/search-small.png' %}" alt="">
                 </button>
             </form>
 
@@ -522,32 +305,29 @@
                             form="masters-filter-form"
                             aria-label="Сортировка"
                         >
-                            <option
-                                value="popular"
-                                {% if selected_sort == 'popular' %}selected{% endif %}
-                            >
+                            <option value="popular"
+                                {% if selected_sort == 'popular' %}selected{% endif %}>
                                 Популярные
                             </option>
 
-                            <option
-                                value="rating"
-                                {% if selected_sort == 'rating' %}selected{% endif %}
-                            >
+                            <option value="rating"
+                                {% if selected_sort == 'rating' %}selected{% endif %}>
                                 По рейтингу
                             </option>
 
-                            <option
-                                value="price-low"
-                                {% if selected_sort == 'price-low' %}selected{% endif %}
-                            >
+                            <option value="price-low"
+                                {% if selected_sort == 'price-low' %}selected{% endif %}>
                                 Сначала дешевле
                             </option>
 
-                            <option
-                                value="price-high"
-                                {% if selected_sort == 'price-high' %}selected{% endif %}
-                            >
+                            <option value="price-high"
+                                {% if selected_sort == 'price-high' %}selected{% endif %}>
                                 Сначала дороже
+                            </option>
+
+                            <option value="experience"
+                                {% if selected_sort == 'experience' %}selected{% endif %}>
+                                По опыту
                             </option>
                         </select>
 
@@ -584,11 +364,19 @@
 
                     <div class="master-card__portrait-wrap">
 
+                        {% if reader.image %}
+                        <img
+                            class="master-card__portrait"
+                            src="{{ reader.image.url }}"
+                            alt="Портрет {{ reader.user.get_full_name|default:reader.user.username }}"
+                        >
+                        {% else %}
                         <img
                             class="master-card__portrait"
                             src="{% static 'img/readers/Elena.png' %}"
-                            alt="Портрет {{ reader.name }}"
+                            alt="Портрет {{ reader.user.get_full_name|default:reader.user.username }}"
                         >
+                        {% endif %}
 
                         <span class="master-card__availability">
                             ● Недоступна
@@ -605,32 +393,44 @@
 
                     </div>
 
-                    <h3>{{ reader.name }}</h3>
+                    <h3>
+                        {{ reader.user.get_full_name|default:reader.user.username }}
+                    </h3>
 
                     <div class="master-card__tags">
-                        {% for tag in reader.specialties %}
-                        <span>{{ tag }}</span>
+                        {% for tag in reader.specializations.all %}
+                            <span>{{ tag.name }}</span>
+                        {% empty %}
+                            <span>Специализации не указаны</span>
                         {% endfor %}
                     </div>
 
                     <p class="master-card__experience">
-                        {{ reader.years_label }}
+                        {{ reader.experience_years }} лет опыта
                     </p>
 
                     <div class="master-card__rating">
-                        <span>{{ reader.rating }}</span>
+                        <span>
+                            {% if reader.average_rating %}
+                                {{ reader.average_rating|floatformat:1 }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </span>
+
                         <span class="master-card__stars">★★★★★</span>
-                        <span>({{ reader.reviews }} отзывов)</span>
+                        <span>({{ reader.review_count }} отзывов)</span>
                     </div>
 
                     <p class="master-card__price">
-                        от {{ reader.price }} BYN
+                        {% if reader.min_price != None %}
+                            от {{ reader.min_price }} BYN
+                        {% else %}
+                            Цена не указана
+                        {% endif %}
                     </p>
 
-                    <a
-                        class="master-card__link"
-                        href="#profile-{{ reader.id }}"
-                    >
+                    <a class="master-card__link" href="#profile-{{ reader.pk }}">
                         Перейти к профилю
                     </a>
 
