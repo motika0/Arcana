@@ -10,6 +10,12 @@ class TarotReader(models.Model):
     phone = models.CharField(max_length=30, blank=True)
     experience_years = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    image = models.ImageField(
+    upload_to="readers/",
+    blank=True,
+    null=True,  
+    )
 
     specializations = models.ManyToManyField(
         "Specialization",
@@ -23,6 +29,7 @@ class TarotReader(models.Model):
         related_name="readers",
         blank=True,
     )
+    
 
     class Meta:
         db_table = "tarot_readers"
