@@ -28,6 +28,7 @@
         </a>
 
         <div class="site-header__actions">
+
             <form class="site-header__search-form" action="/tarologists/" method="get" data-search-form hidden>
                 <input type="search" name="search" placeholder="Поиск таролога..." aria-label="Поиск таролога"
                     data-search-input>
@@ -40,6 +41,17 @@
 
             <span class="site-header__separator" aria-hidden="true"></span>
 
+            {% if user.is_authenticated %}
+            <a class="site-header__profile" href="/accounts/profile/" aria-label="Мой профиль">
+                <span class="site-header__profile-avatar">
+                    <img src="{% static 'img/icons/profile.png' %}" alt="">
+                </span>
+
+                <span class="site-header__profile-name">
+                    {% firstof user.nickname user.pseudonym user.first_name user.username "Пользователь" %}
+                </span>
+            </a>
+            {% else %}
             <a class="button button--small button--outlined" href="/accounts/login/" data-auth-open="login">
                 <span>Войти</span>
             </a>
@@ -47,6 +59,8 @@
             <a class="button button--small button--filled" href="/accounts/register/" data-auth-open="register">
                 <span>Регистрация</span>
             </a>
+            {% endif %}
+
         </div>
     </div>
 </header>
