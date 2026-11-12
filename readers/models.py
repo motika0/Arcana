@@ -7,14 +7,26 @@ class TarotReader(models.Model):
         on_delete=models.CASCADE,
         related_name="tarot_reader",
     )
+
+    pseudonym = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name="Псевдоним",
+    )
+
+    description = models.TextField(
+        blank=True,
+        verbose_name="О себе",
+    )
+
     phone = models.CharField(max_length=30, blank=True)
     experience_years = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    
+
     image = models.ImageField(
-    upload_to="readers/",
-    blank=True,
-    null=True,  
+        upload_to="readers/",
+        blank=True,
+        null=True,
     )
 
     specializations = models.ManyToManyField(
@@ -23,13 +35,13 @@ class TarotReader(models.Model):
         related_name="readers",
         blank=True,
     )
+
     languages = models.ManyToManyField(
         "Language",
         through="TarotReaderLanguage",
         related_name="readers",
         blank=True,
     )
-    
 
     class Meta:
         db_table = "tarot_readers"
@@ -37,7 +49,7 @@ class TarotReader(models.Model):
         verbose_name_plural = "Тарологи"
 
     def __str__(self):
-        return self.user.get_full_name() or self.user.username
+        return self.pseudonym or self.user.get_full_name() or self.user.username
 
 
 class Specialization(models.Model):

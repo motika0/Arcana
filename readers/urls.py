@@ -4,7 +4,10 @@ from . import views
 app_name = "readers"
 urlpatterns = [
     path("", views.catalog, name="catalog"),
-    path("profile/", views.profile, name="profile"),
+    path(
+        "<int:reader_id>-<slug:reader_slug>/",
+        views.profile,
+        name="profile",),
     path("cabinet/", views.cabinet, name="cabinet"),
     path("logout/", views.logout_view, name="logout"),
 ]

@@ -16,17 +16,29 @@
 
     <section class="masters-hero" aria-labelledby="masters-title">
 
-        <img class="masters-hero__corner masters-hero__corner--tl" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
-        <img class="masters-hero__corner masters-hero__corner--tr" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
-        <img class="masters-hero__corner masters-hero__corner--bl" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
-        <img class="masters-hero__corner masters-hero__corner--br" src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
+        <img class="masters-hero__corner masters-hero__corner--tl"
+             src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
 
-        <img class="masters-hero__triangle masters-hero__triangle--left" src="{% static 'img/cards/big_long_triangle.png' %}" alt="">
-        <img class="masters-hero__triangle masters-hero__triangle--right" src="{% static 'img/cards/big_long_triangle.png' %}" alt="">
+        <img class="masters-hero__corner masters-hero__corner--tr"
+             src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
 
-        <img class="masters-hero__frame" src="{% static 'img/cards/many_lines.png' %}" alt="">
+        <img class="masters-hero__corner masters-hero__corner--bl"
+             src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
+
+        <img class="masters-hero__corner masters-hero__corner--br"
+             src="{% static 'img/cards/Corner_tarologists.png' %}" alt="">
+
+        <img class="masters-hero__triangle masters-hero__triangle--left"
+             src="{% static 'img/cards/big_long_triangle.png' %}" alt="">
+
+        <img class="masters-hero__triangle masters-hero__triangle--right"
+             src="{% static 'img/cards/big_long_triangle.png' %}" alt="">
+
+        <img class="masters-hero__frame"
+             src="{% static 'img/cards/many_lines.png' %}" alt="">
 
         <div class="masters-hero__content">
+
             <p class="masters-eyebrow">ARCANA ✦ КАТАЛОГ</p>
 
             <h1 id="masters-title">
@@ -37,29 +49,40 @@
                 Выберите специалиста по направлению,
                 стоимости, рейтингу и доступности.
             </p>
+
         </div>
 
     </section>
 
     <div class="masters-layout">
 
+        <!-- Фильтры -->
         <aside
             class="masters-filters"
             id="masters-filters"
             aria-label="Фильтры тарологов"
         >
 
-            <img class="masters-filter-edge masters-filter-edge--1" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
-            <img class="masters-filter-edge masters-filter-edge--2" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
-            <img class="masters-filter-edge masters-filter-edge--3" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
-            <img class="masters-filter-edge masters-filter-edge--4" src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+            <img class="masters-filter-edge masters-filter-edge--1"
+                 src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+
+            <img class="masters-filter-edge masters-filter-edge--2"
+                 src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+
+            <img class="masters-filter-edge masters-filter-edge--3"
+                 src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
+
+            <img class="masters-filter-edge masters-filter-edge--4"
+                 src="{% static 'img/backgrounds/tarot-card-edge-2.png' %}" alt="">
 
             <div class="masters-filters__heading">
+
                 <h2>Фильтры</h2>
 
                 <a href="{% url 'readers:catalog' %}" class="masters-reset">
                     Сбросить<br>фильтры
                 </a>
+
             </div>
 
             <form
@@ -72,23 +95,31 @@
 
                 <!-- Специализация -->
                 <fieldset class="filter-group">
+
                     <legend>Специализация</legend>
 
                     {% for item in specializations %}
+
                     <label class="filter-option">
+
                         <input
                             type="checkbox"
                             name="specialty"
                             value="{{ item.name }}"
                             {% if item.name in selected_specialties %}checked{% endif %}
                         >
+
                         <span>{{ item.name }}</span>
+
                     </label>
+
                     {% endfor %}
+
                 </fieldset>
 
                 <!-- Стоимость -->
                 <fieldset class="filter-group">
+
                     <legend>Стоимость</legend>
 
                     <label class="filter-option">
@@ -114,10 +145,12 @@
                             {% if selected_price == '150+' %}checked{% endif %}>
                         <span>более 150 BYN</span>
                     </label>
+
                 </fieldset>
 
                 <!-- Рейтинг -->
                 <fieldset class="filter-group">
+
                     <legend>Рейтинг</legend>
 
                     <label class="filter-option">
@@ -137,10 +170,12 @@
                             {% if "4" in selected_ratings %}checked{% endif %}>
                         <span>★★★★☆ <small>4.0+</small></span>
                     </label>
+
                 </fieldset>
 
                 <!-- Опыт -->
                 <fieldset class="filter-group">
+
                     <legend>Опыт</legend>
 
                     <label class="filter-option">
@@ -166,44 +201,60 @@
                             {% if "5+" in selected_experiences %}checked{% endif %}>
                         <span>более 5 лет</span>
                     </label>
+
                 </fieldset>
 
                 <!-- Формат консультации -->
                 <fieldset class="filter-group">
+
                     <legend>Формат</legend>
 
                     {% for item in consultation_formats %}
+
                     <label class="filter-option">
+
                         <input
                             type="checkbox"
                             name="format"
                             value="{{ item.id }}"
                             {% if item.id|stringformat:"s" in selected_formats %}checked{% endif %}
                         >
+
                         <span>{{ item.name }}</span>
+
                     </label>
+
                     {% endfor %}
+
                 </fieldset>
 
                 <!-- Язык -->
                 <fieldset class="filter-group">
+
                     <legend>Язык</legend>
 
                     {% for item in languages %}
+
                     <label class="filter-option">
+
                         <input
                             type="checkbox"
                             name="language"
                             value="{{ item.id }}"
                             {% if item.id|stringformat:"s" in selected_languages %}checked{% endif %}
                         >
+
                         <span>{{ item.name }}</span>
+
                     </label>
+
                     {% endfor %}
+
                 </fieldset>
 
                 <!-- Доступность -->
                 <fieldset class="filter-group">
+
                     <legend>Доступность</legend>
 
                     <label class="filter-option">
@@ -223,6 +274,7 @@
                             {% if "week" in selected_availabilities %}checked{% endif %}>
                         <span>На этой неделе</span>
                     </label>
+
                 </fieldset>
 
                 <button class="masters-apply" type="submit">
@@ -230,17 +282,19 @@
                 </button>
 
             </form>
+
         </aside>
 
         <!-- Результаты каталога -->
         <section class="masters-results" aria-label="Список тарологов">
 
-            <!-- Поиск только по имени, специализации и услуге -->
+            <!-- Поиск -->
             <form
                 class="masters-search"
                 method="get"
                 action="{% url 'readers:catalog' %}"
             >
+
                 <label class="visually-hidden" for="masters-search-input">
                     Поиск таролога
                 </label>
@@ -250,7 +304,7 @@
                     type="search"
                     name="search"
                     value="{{ search }}"
-                    placeholder="Имя, услуга или специализация"
+                    placeholder="Имя, фамилия или специализация"
                 >
 
                 {% for value in selected_specialties %}
@@ -286,25 +340,32 @@
                 <button type="submit" aria-label="Найти">
                     <img src="{% static 'img/icons/search-small.png' %}" alt="">
                 </button>
+
             </form>
 
             <!-- Количество результатов и сортировка -->
             <div class="masters-results__bar">
 
                 <div class="masters-results__info">
+
                     <h2>Найдено {{ found_count }} специалистов</h2>
+
                     <p>Показываем лучших тарологов ARCANA</p>
+
                 </div>
 
                 <label class="masters-sort">
+
                     <span class="visually-hidden">Сортировка</span>
 
                     <span class="masters-sort__control">
+
                         <select
                             name="sort"
                             form="masters-filter-form"
                             aria-label="Сортировка"
                         >
+
                             <option value="popular"
                                 {% if selected_sort == 'popular' %}selected{% endif %}>
                                 Популярные
@@ -329,6 +390,7 @@
                                 {% if selected_sort == 'experience' %}selected{% endif %}>
                                 По опыту
                             </option>
+
                         </select>
 
                         <img
@@ -338,12 +400,14 @@
                             data-eye-closed="{% static 'img/icons/eye-closed_dark.png' %}"
                             alt=""
                         >
+
                     </span>
+
                 </label>
 
             </div>
 
-            <!-- Кнопка фильтров на мобильных устройствах -->
+            <!-- Мобильные фильтры -->
             <button
                 class="masters-mobile-filter"
                 type="button"
@@ -365,21 +429,25 @@
                     <div class="master-card__portrait-wrap">
 
                         {% if reader.image %}
+
                         <img
                             class="master-card__portrait"
                             src="{{ reader.image.url }}"
-                            alt="Портрет {{ reader.user.get_full_name|default:reader.user.username }}"
+                            alt="Портрет {{ reader.user.first_name }} {{ reader.user.last_name }}"
                         >
+
                         {% else %}
+
                         <img
                             class="master-card__portrait"
                             src="{% static 'img/readers/Elena.png' %}"
-                            alt="Портрет {{ reader.user.get_full_name|default:reader.user.username }}"
+                            alt="Портрет {{ reader.user.first_name }} {{ reader.user.last_name }}"
                         >
+
                         {% endif %}
 
                         <span class="master-card__availability">
-                            ● Недоступна
+                            ● Недоступность не указана
                         </span>
 
                         <button
@@ -393,23 +461,30 @@
 
                     </div>
 
+                    <!-- Имя и фамилия вместо псевдонима -->
                     <h3>
-                        {{ reader.user.get_full_name|default:reader.user.username }}
+                        {{ reader.user.first_name }}
+                        {{ reader.user.last_name }}
                     </h3>
 
+                    <!-- Специализации -->
                     <div class="master-card__tags">
+
                         {% for tag in reader.specializations.all %}
                             <span>{{ tag.name }}</span>
                         {% empty %}
                             <span>Специализации не указаны</span>
                         {% endfor %}
+
                     </div>
 
                     <p class="master-card__experience">
                         {{ reader.experience_years }} лет опыта
                     </p>
 
+                    <!-- Рейтинг -->
                     <div class="master-card__rating">
+
                         <span>
                             {% if reader.average_rating %}
                                 {{ reader.average_rating|floatformat:1 }}
@@ -419,18 +494,29 @@
                         </span>
 
                         <span class="master-card__stars">★★★★★</span>
-                        <span>({{ reader.review_count }} отзывов)</span>
+
+                        <span>
+                            ({{ reader.review_count }} отзывов)
+                        </span>
+
                     </div>
 
+                    <!-- Минимальная стоимость -->
                     <p class="master-card__price">
+
                         {% if reader.min_price != None %}
                             от {{ reader.min_price }} BYN
                         {% else %}
                             Цена не указана
                         {% endif %}
+
                     </p>
 
-                    <a class="master-card__link" href="#profile-{{ reader.pk }}">
+                    <!-- Переход на реальный профиль -->
+                    <a
+                        class="master-card__link"
+                        href="{% url 'readers:profile' reader_id=reader.id reader_slug=reader.profile_slug %}"
+                    >
                         Перейти к профилю
                     </a>
 
@@ -443,6 +529,7 @@
             {% else %}
 
             <div class="masters-empty">
+
                 <h3>Ничего не найдено</h3>
 
                 <p>
@@ -453,14 +540,17 @@
                 <a href="{% url 'readers:catalog' %}">
                     Сбросить фильтры
                 </a>
+
             </div>
 
             {% endif %}
 
         </section>
+
     </div>
 
 </main>
+
 {% endblock %}
 
 {% block extra_js %}

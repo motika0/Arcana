@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Анна Морозова — ARCANA{% endblock %}
+{% block title %}{{ reader.user.first_name }} {{ reader.user.last_name }} — ARCANA{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/profile.css' %}">
 <link rel="stylesheet" href="{% static 'css/common.css' %}">
-
-
-
 {% endblock %}
+
+{% block content %}
+
 <div class="site-background" aria-hidden="true">
     <div class="site-page__ambient" aria-hidden="true">
         <span class="ambient-orb ambient-orb--right ambient-orb--one"></span>
@@ -19,11 +19,11 @@
         <span class="ambient-orb ambient-orb--right ambient-orb--five"></span>
     </div>
 </div>
-{% block content %}
+
 {% include 'includes/viewport-frame.html' %}
+
 <main class="profile-page">
 
-    <!-- Декоративный фон профиля -->
     <div class="profile-background" aria-hidden="true">
         <span class="profile-background__orb profile-background__orb--left"></span>
         <span class="profile-background__orb profile-background__orb--right"></span>
@@ -49,16 +49,18 @@
             <span>/</span>
             <a href="{% url 'readers:catalog' %}">Тарологи</a>
             <span>/</span>
-            <span>Анна Морозова</span>
+            <span>
+                {{ reader.user.first_name }} {{ reader.user.last_name }}
+            </span>
         </nav>
 
-        <!-- Верхний блок: информация о тарологе -->
+        <!-- Основная информация о тарологе -->
         <section class="profile-hero" id="profile-top">
 
             <div class="profile-portrait deco-frame">
                 <img
                     src="{% static 'img/readers/master.png' %}"
-                    alt="Фотография таролога Анны Морозовой"
+                    alt="Фотография таролога {{ reader.user.first_name }} {{ reader.user.last_name }}"
                 >
             </div>
 
@@ -70,63 +72,90 @@
                     <span aria-hidden="true">✦</span>
                 </p>
 
-                <h1>Анна<br>Морозова</h1>
+                <h1>
+                    {{ reader.user.first_name }}<br>
+                    {{ reader.user.last_name }}
+                </h1>
 
                 <div class="profile-rating">
-                    <span>4.9</span>
-                    <span class="profile-stars" aria-label="5 звёзд">★★★★★</span>
+                    <span>
+                        {% if average_rating %}
+                            {{ average_rating|floatformat:1 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+
+                    <span class="profile-stars" aria-label="Рейтинг">
+                        {% if average_rating %}
+                            ★★★★★
+                        {% else %}
+                            ☆☆☆☆☆
+                        {% endif %}
+                    </span>
+
                     <span class="profile-rating-separator">·</span>
                     <span>Таролог</span>
                     <span class="profile-rating-separator">·</span>
-                    <span>7 лет практики</span>
+                    <span>{{ reader.experience_years }} лет практики</span>
                 </div>
 
                 <div class="profile-tags" aria-label="Специализации">
-                    <span>Отношения</span>
-                    <span>Карьера</span>
-                    <span>Самопознание</span>
-                    <span>Будущее</span>
+                    {% for specialization in reader.specializations.all %}
+                        <span>{{ specialization.name }}</span>
+                    {% empty %}
+                        <span>Специализации не указаны</span>
+                    {% endfor %}
                 </div>
 
-                <!-- Иконки форматов из каталога -->
+                <!-- Форматы консультаций -->
                 <div class="profile-formats">
-                    <span>
-                        <img src="{% static 'img/icons/video.png' %}" alt="">
-                        Видеозвонок
-                    </span>
 
-                    <span>
-                        <img src="{% static 'img/icons/audio.png' %}" alt="">
-                        Аудиозвонок
-                    </span>
+                    {% for service in reader.services.all %}
+                        {% for format in service.formats.all %}
+                            <span>
+                                {{ format.name }}
+                            </span>
+                        {% endfor %}
+                    {% empty %}
+                        <span>Форматы консультаций не указаны</span>
+                    {% endfor %}
 
-                    <span>
-                        <img src="{% static 'img/icons/chat.png' %}" alt="">
-                        Чат
-                    </span>
                 </div>
 
+                <!-- Языки -->
                 <p class="profile-languages">
-                    Русский <span>·</span>
-                    Белорусский <span>·</span>
-                    Английский
+                    {% for language in reader.languages.all %}
+                        {{ language.name }}{% if not forloop.last %} <span>·</span> {% endif %}
+                    {% empty %}
+                        Языки не указаны
+                    {% endfor %}
                 </p>
 
+                <!-- Статистика -->
                 <div class="profile-stats">
+
                     <div>
-                        <strong>1240+</strong>
-                        <span>консультаций</span>
+                        <strong>{{ reviews|length }}</strong>
+                        <span>отзывов</span>
                     </div>
 
                     <div>
-                        <strong>7</strong>
+                        <strong>{{ reader.experience_years }}</strong>
                         <span>лет опыта</span>
                     </div>
 
                     <div>
-                        <strong>128</strong>
-                        <span>отзывов</span>
+                        <strong>
+                            {% if average_rating %}
+                                {{ average_rating|floatformat:1 }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </strong>
+                        <span>средний рейтинг</span>
                     </div>
+
                 </div>
 
                 <button
@@ -150,57 +179,36 @@
 
                 <div class="booking-options">
 
+                    {% for service in reader.services.all %}
+
                     <label class="booking-option">
+
                         <input
                             type="radio"
                             name="booking-service"
-                            value="40"
-                            data-service="Экспресс-расклад"
-                            data-duration="20 минут"
+                            value="{{ service.price }}"
+                            data-service="{{ service.name }}"
+                            {% if forloop.first %}checked{% endif %}
                         >
 
                         <span class="booking-option__text">
-                            <strong>Экспресс-расклад</strong>
-                            <small>20 минут</small>
+                            <strong>{{ service.name }}</strong>
+                            {% if service.duration %}
+                                <small>{{ service.duration }} минут</small>
+                            {% endif %}
                         </span>
 
-                        <span class="booking-option__price">40 BYN</span>
-                    </label>
-
-                    <label class="booking-option">
-                        <input
-                            type="radio"
-                            name="booking-service"
-                            value="70"
-                            data-service="Индивидуальная"
-                            data-duration="60 минут"
-                            checked
-                        >
-
-                        <span class="booking-option__text">
-                            <strong>Индивидуальная</strong>
-                            <small>60 минут</small>
+                        <span class="booking-option__price">
+                            {{ service.price }} BYN
                         </span>
 
-                        <span class="booking-option__price">70 BYN</span>
                     </label>
 
-                    <label class="booking-option">
-                        <input
-                            type="radio"
-                            name="booking-service"
-                            value="100"
-                            data-service="Большой расклад"
-                            data-duration="90 минут"
-                        >
+                    {% empty %}
 
-                        <span class="booking-option__text">
-                            <strong>Большой расклад</strong>
-                            <small>90 минут</small>
-                        </span>
+                    <p>Услуги пока не добавлены.</p>
 
-                        <span class="booking-option__price">100 BYN</span>
-                    </label>
+                    {% endfor %}
 
                 </div>
 
@@ -209,15 +217,14 @@
                 </a>
 
                 <p class="booking-next">
-                    Следующий свободный слот:<br>
-                    <strong>Завтра, 15:00</strong>
+                    Выберите свободное время в расписании ниже.
                 </p>
 
             </aside>
 
         </section>
 
-        <!-- Навигация: «О специалисте» ведёт к началу профиля -->
+        <!-- Навигация по разделам -->
         <nav class="profile-tabs" aria-label="Разделы профиля">
             <a href="#profile-top">О специалисте</a>
             <a class="is-active" href="#services">Услуги</a>
@@ -238,62 +245,38 @@
 
             <div class="services-grid">
 
-                <article class="service-card deco-frame">
-                    <h3>Экспресс-расклад</h3>
-                    <p class="service-duration">20 минут</p>
-                    <p class="service-price">40 BYN</p>
+                {% for service in reader.services.all %}
 
-                    <p class="service-description">
-                        Один точный вопрос и ясный ответ карт на ближайшую перспективу.
+                <article class="service-card deco-frame">
+
+                    <h3>{{ service.name }}</h3>
+
+                    {% if service.duration %}
+                        <p class="service-duration">
+                            {{ service.duration }} минут
+                        </p>
+                    {% endif %}
+
+                    <p class="service-price">
+                        {{ service.price }} BYN
                     </p>
 
                     <button
                         class="button service-book"
                         type="button"
-                        data-service-price="40"
-                        data-service-name="Экспресс-расклад"
+                        data-service-price="{{ service.price }}"
+                        data-service-name="{{ service.name }}"
                     >
                         Забронировать
                     </button>
+
                 </article>
 
-                <article class="service-card deco-frame">
-                    <h3>Индивидуальная</h3>
-                    <p class="service-duration">60 минут</p>
-                    <p class="service-price">70 BYN</p>
+                {% empty %}
 
-                    <p class="service-description">
-                        Подробный разбор вашего вопроса и возможных вариантов развития ситуации.
-                    </p>
+                <p>Таролог пока не добавил услуги.</p>
 
-                    <button
-                        class="button service-book"
-                        type="button"
-                        data-service-price="70"
-                        data-service-name="Индивидуальная"
-                    >
-                        Забронировать
-                    </button>
-                </article>
-
-                <article class="service-card deco-frame">
-                    <h3>Большой расклад</h3>
-                    <p class="service-duration">90 минут</p>
-                    <p class="service-price">100 BYN</p>
-
-                    <p class="service-description">
-                        Подробный разбор ситуации, её причин и возможных направлений.
-                    </p>
-
-                    <button
-                        class="button service-book"
-                        type="button"
-                        data-service-price="100"
-                        data-service-name="Большой расклад"
-                    >
-                        Забронировать
-                    </button>
-                </article>
+                {% endfor %}
 
             </div>
         </section>
@@ -307,99 +290,59 @@
                 <span class="section-heading__line" aria-hidden="true"></span>
             </h2>
 
-            <p class="section-subtitle">Посмотрите на опыт других клиентов</p>
+            <p class="section-subtitle">
+                Посмотрите на опыт других клиентов
+            </p>
 
             <div class="reviews-grid">
 
                 {% for review in reviews %}
+
                 <article class="review-card deco-frame">
 
                     <div class="review-card__header">
-                        <div class="review-avatar" aria-hidden="true">Е</div>
+
+                        <div class="review-avatar" aria-hidden="true">
+                            {{ review.author|default:"К"|first|upper }}
+                        </div>
 
                         <div class="review-card__author">
-                            <h3>{{ review.author|default:"Елена Раткевич" }}</h3>
-                            <span class="profile-stars">★★★★★</span>
+                            <h3>
+                                {{ review.author|default:"Клиент" }}
+                            </h3>
+
+                            <span class="profile-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        ★
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
                         </div>
+
                     </div>
 
                     <p class="review-card__text">
-                        {{ review.text|default:"Анна очень бережно провела меня через сложный выбор. В её словах не было категоричности — только точность и ощущение опоры." }}
+                        {{ review.text }}
                     </p>
 
                     <div class="review-card__footer">
+
                         <time>
-                            {{ review.created_at|date:"d.m.Y"|default:"12.09.2026" }}
+                            {{ review.created_at|date:"d.m.Y" }}
                         </time>
-                        <span>Проверенный отзыв</span>
+
+                        <span>Отзыв клиента</span>
+
                     </div>
 
                 </article>
+
                 {% empty %}
 
-                <article class="review-card deco-frame">
-                    <div class="review-card__header">
-                        <div class="review-avatar" aria-hidden="true">Е</div>
-
-                        <div class="review-card__author">
-                            <h3>Елена Раткевич</h3>
-                            <span class="profile-stars">★★★★★</span>
-                        </div>
-                    </div>
-
-                    <p class="review-card__text">
-                        Анна очень бережно провела меня через сложный выбор.
-                        В её словах не было категоричности — только точность
-                        и ощущение опоры.
-                    </p>
-
-                    <div class="review-card__footer">
-                        <time>12.09.2026</time>
-                        <span>Проверенный отзыв</span>
-                    </div>
-                </article>
-
-                <article class="review-card deco-frame">
-                    <div class="review-card__header">
-                        <div class="review-avatar" aria-hidden="true">М</div>
-
-                        <div class="review-card__author">
-                            <h3>Мария</h3>
-                            <span class="profile-stars">★★★★★</span>
-                        </div>
-                    </div>
-
-                    <p class="review-card__text">
-                        Консультация помогла мне посмотреть на ситуацию с другой
-                        стороны и лучше понять собственные приоритеты.
-                    </p>
-
-                    <div class="review-card__footer">
-                        <time>08.09.2026</time>
-                        <span>Проверенный отзыв</span>
-                    </div>
-                </article>
-
-                <article class="review-card deco-frame">
-                    <div class="review-card__header">
-                        <div class="review-avatar" aria-hidden="true">А</div>
-
-                        <div class="review-card__author">
-                            <h3>Анастасия</h3>
-                            <span class="profile-stars">★★★★★</span>
-                        </div>
-                    </div>
-
-                    <p class="review-card__text">
-                        Понравились спокойная атмосфера и подробное объяснение
-                        расклада. Было легко сформулировать свой вопрос.
-                    </p>
-
-                    <div class="review-card__footer">
-                        <time>02.09.2026</time>
-                        <span>Проверенный отзыв</span>
-                    </div>
-                </article>
+                <p>Отзывов пока нет.</p>
 
                 {% endfor %}
 
@@ -423,16 +366,15 @@
             </h2>
 
             <p class="section-subtitle" id="schedule-subtitle">
-                Индивидуальная · 70 BYN
+                Выберите дату и время консультации
             </p>
 
             <div class="schedule-layout">
 
-                <!-- Календарь -->
                 <div class="calendar-panel deco-frame">
 
                     <div class="calendar-header">
-                        <h3 id="calendar-month">Март 2027</h3>
+                        <h3 id="calendar-month">Выберите дату</h3>
 
                         <div class="calendar-controls">
                             <button
@@ -465,19 +407,15 @@
 
                     <p class="available-label">
                         Доступное время ·
-                        <span id="selected-date-label">20 марта</span>
+                        <span id="selected-date-label">Дата не выбрана</span>
                     </p>
 
                     <div class="time-slots" id="time-slots">
-                        <button type="button" class="time-slot">10:00</button>
-                        <button type="button" class="time-slot">12:30</button>
-                        <button type="button" class="time-slot is-selected">15:00</button>
-                        <button type="button" class="time-slot">17:30</button>
+                        <p>Сначала выберите дату.</p>
                     </div>
 
                 </div>
 
-                <!-- Итог выбора -->
                 <aside class="schedule-summary deco-frame">
 
                     <div class="schedule-summary__icon" aria-hidden="true">
@@ -486,14 +424,14 @@
 
                     <p class="summary-label">Ваш выбор</p>
 
-                    <h3 id="summary-service">Индивидуальная</h3>
+                    <h3 id="summary-service">Услуга не выбрана</h3>
 
-                    <p id="summary-datetime">20 марта · 15:00</p>
+                    <p id="summary-datetime">Дата и время не выбраны</p>
 
                     <div class="summary-divider"></div>
 
                     <p class="summary-price">
-                        <span id="summary-price">70</span> BYN
+                        <span id="summary-price">—</span> BYN
                     </p>
 
                     <button
@@ -515,6 +453,7 @@
 
     </div>
 </main>
+
 {% endblock %}
 
 {% block extra_js %}
