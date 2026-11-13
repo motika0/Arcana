@@ -9,12 +9,14 @@
 .tarot-cabinet {
     --cabinet-gold: var(--color-gold, #B89955);
     --cabinet-navy: var(--color-bg, #0D2D43);
+    --cabinet-navy-2: #1C365D;
+    --cabinet-label: #9A9080;
     --cabinet-white: var(--color-white, #fff);
 
     position: relative;
     isolation: isolate;
     min-height: 100vh;
-    padding: 20px 0 28px;
+    padding: 25px 0 28px;
     color: var(--cabinet-white);
 }
 
@@ -22,7 +24,7 @@
 
 .cabinet-heading {
     width: min(var(--content-width, 1120px), calc(100% - 40px));
-    margin: 0 auto 36px;
+    margin: 0 auto 56px;
     display: grid;
     grid-template-columns: minmax(70px, 1fr) auto minmax(70px, 1fr);
     align-items: center;
@@ -40,17 +42,14 @@
 }
 
 .cabinet-heading__content p {
-    margin: 15px 0 0;
+    margin: 13px 0 0;
     color: var(--cabinet-gold);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .34em;
-    line-height: 1.7;
-    text-transform: uppercase;
+    font: 400 16px/24px "Alegreya", Georgia, serif;
 }
 
+/* «Личный» и «кабинет» всегда в две строки */
 .cabinet-heading__mobile-break {
-    display: none;
+    display: block;
 }
 
 .cabinet-heading__ornament {
@@ -149,7 +148,7 @@
     isolation: isolate;
     min-width: 0;
     border: 1px solid var(--cabinet-gold);
-    background: rgba(13, 45, 67, .24);
+    background: linear-gradient(to bottom, rgba(13, 45, 67, .5), rgba(28, 54, 93, .5));
 }
 
 .deco-card::before {
@@ -161,23 +160,26 @@
     z-index: -1;
 }
 
-/* Угловые золотые элементы */
+/* Угловые золотые элементы
+   (теперь и у кнопок «Выйти» и «Добавить ...») */
 
-.deco-card::after {
+.deco-card::after,
+.logout-button::after,
+.text-action::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 2;
     background:
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left top / 14px 1px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left top / 1px 14px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right top / 14px 1px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right top / 1px 14px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left bottom / 14px 1px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left bottom / 1px 14px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right bottom / 14px 1px no-repeat,
-        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right bottom / 1px 14px no-repeat;
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left top / var(--corner-size, 14px) 1px no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left top / 1px var(--corner-size, 14px) no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right top / var(--corner-size, 14px) 1px no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right top / 1px var(--corner-size, 14px) no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left bottom / var(--corner-size, 14px) 1px no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) left bottom / 1px var(--corner-size, 14px) no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right bottom / var(--corner-size, 14px) 1px no-repeat,
+        linear-gradient(var(--cabinet-gold), var(--cabinet-gold)) right bottom / 1px var(--corner-size, 14px) no-repeat;
 }
 
 /* ===== Карточка таролога ===== */
@@ -197,7 +199,7 @@
 .specialist-card__photo {
     display: block;
     width: 100%;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
 }
 
@@ -229,9 +231,16 @@
 }
 
 .specialist-card__stars {
-    color: var(--cabinet-gold);
-    font-size: 13px;
-    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.specialist-card__stars img {
+    display: block;
+    width: 9px;
+    height: 9px;
+    object-fit: contain;
 }
 
 .specialist-card__rating strong {
@@ -247,6 +256,9 @@
 /* ===== Выход ===== */
 
 .logout-button {
+    --corner-size: 7px;
+
+    position: relative;
     width: min(145px, 100%);
     min-height: 42px;
     margin: 18px auto 0;
@@ -289,10 +301,10 @@
 .cabinet-section__edge {
     position: absolute;
     top: 50%;
-    right: -23px;
+    right: -52px;
     z-index: 3;
-    width: 25px;
-    height: 130px;
+    width: 54px;
+    height: 179px;
     transform: translateY(-50%);
     object-fit: fill;
     pointer-events: none;
@@ -304,6 +316,12 @@
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 25px;
+}
+
+/* Горизонтальная линия под заголовком (раздел «Услуги и стоимость») */
+.cabinet-section__heading--line {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--cabinet-gold);
 }
 
 .cabinet-section__heading h2 {
@@ -336,16 +354,14 @@
 .field {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 4px;
     min-width: 0;
 }
 
 .field>span,
 .choice-group legend {
-    color: rgba(184, 153, 85, .88);
-    font: 700 11px/1.5 "Alegreya", Georgia, serif;
-    letter-spacing: .16em;
-    text-transform: uppercase;
+    color: var(--cabinet-label);
+    font: 400 12px/24px "Alegreya", Georgia, serif;
 }
 
 .field input,
@@ -391,7 +407,7 @@
 }
 
 .choice-group legend {
-    margin-bottom: 12px;
+    margin-bottom: 4px;
     padding: 0;
 }
 
@@ -442,9 +458,12 @@
     outline-offset: 2px;
 }
 
-/* ===== Небольшие кнопки действий ===== */
+/* ===== Небольшие кнопки действий (с уголками) ===== */
 
 .text-action {
+    --corner-size: 7px;
+
+    position: relative;
     min-height: 32px;
     padding: 6px 13px;
     border: 1px solid var(--cabinet-gold);
@@ -460,6 +479,11 @@
     background: rgba(184, 153, 85, .12);
 }
 
+.text-action:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
 /* ===== Услуги ===== */
 
 .service-list {
@@ -471,23 +495,23 @@
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(75px, .48fr) minmax(90px, .68fr) 34px;
     align-items: end;
-    gap: 13px;
+    gap: 4px 13px;
     padding: 10px;
     border: 1px solid rgba(184, 153, 85, .68);
 }
 
 .service-row .field {
-    gap: 6px;
-}
-
-.service-row .field>span {
-    font-size: 10px;
-    letter-spacing: .14em;
+    gap: 0;
 }
 
 .service-row .field input {
     height: 35px;
     font-size: 13px;
+}
+
+/* Широкая строка с описанием услуги */
+.service-row .service-row__description {
+    grid-column: 1 / -1;
 }
 
 .remove-service {
@@ -553,6 +577,12 @@
     background: rgba(184, 153, 85, .12);
 }
 
+.calendar__arrows button:disabled {
+    opacity: .35;
+    cursor: default;
+    background: transparent;
+}
+
 .calendar__grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -570,19 +600,31 @@
     cursor: pointer;
 }
 
+/* День без расписания — затемнён */
+.calendar-day.is-no-schedule {
+    border-color: rgba(184, 153, 85, .28);
+    color: rgba(255, 255, 255, .35);
+    background: rgba(13, 45, 67, .7);
+}
+
 .calendar-day.is-selected {
     color: var(--cabinet-navy);
     background: var(--cabinet-gold);
 }
 
-.calendar-day.is-today::before {
+/* Жёлтый квадратик: в этот день есть записи клиентов */
+.calendar-day.has-booking::before {
     content: "";
     position: absolute;
     top: 3px;
     left: 3px;
-    width: 4px;
-    height: 4px;
-    background: #82e77a;
+    width: 6px;
+    height: 6px;
+    background: var(--cabinet-gold);
+}
+
+.calendar-day.is-selected.has-booking::before {
+    background: var(--cabinet-navy);
 }
 
 .calendar-day.is-empty {
@@ -592,6 +634,10 @@
 }
 
 /* ===== Временные слоты ===== */
+
+.time-slots {
+    position: relative;
+}
 
 .time-slots h3 {
     margin: 0 0 14px;
@@ -603,44 +649,94 @@
     gap: 9px 16px;
 }
 
+.time-slots__empty {
+    margin: 0;
+    color: var(--cabinet-label);
+    font: 12px/24px "Alegreya", Georgia, serif;
+}
+
 .time-slot {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    justify-content: center;
     min-width: 0;
-    height: 34px;
-    padding-left: 8px;
+    height: 48px;
     border: 1px solid rgba(184, 153, 85, .8);
     color: var(--cabinet-gold);
-    font: 12px/1.3 "Alegreya", Georgia, serif;
+    font: 14px/1.3 "Alegreya", Georgia, serif;
 }
 
-.time-slot input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
+.time-slot.is-booked {
+    background: rgba(184, 153, 85, .12);
 }
 
-.time-slot span {
+.time-slot.is-readonly {
+    border-color: rgba(184, 153, 85, .4);
+}
+
+.time-slot__time {
     flex: 1;
-    text-align: center;
-}
-
-.time-slot input:not(:checked)+span {
-    opacity: .4;
-    text-decoration: line-through;
-}
-
-.time-slot button {
-    width: 27px;
     align-self: stretch;
+    min-width: 0;
+    padding: 0;
     border: 0;
-    border-left: 1px solid rgba(184, 153, 85, .45);
-    color: rgba(255, 255, 255, .7);
+    color: inherit;
     background: transparent;
-    font: 21px/1 Georgia, serif;
+    font: inherit;
+    text-align: center;
     cursor: pointer;
+}
+
+.time-slot__time:disabled {
+    color: inherit;
+    cursor: default;
+}
+
+/* Крестик — в правом верхнем углу, «?» — в левом верхнем */
+.time-slot__remove,
+.time-slot__info {
+    position: absolute;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.time-slot__remove {
+    right: 3px;
+    color: rgba(255, 255, 255, .7);
+    font: 18px/1 Georgia, serif;
+}
+
+.time-slot__info {
+    left: 3px;
+    color: var(--cabinet-gold);
+    font: 700 13px/1 "Alegreya", Georgia, serif;
+}
+
+.time-slot__remove:hover:not(:disabled),
+.time-slot__info:hover {
+    color: #f2d58e;
+}
+
+.time-slot__remove:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+}
+
+.time-slot__input {
+    width: calc(100% - 44px);
+    height: 30px;
+    padding: 4px 6px;
+    border: 1px solid var(--cabinet-gold);
+    color: var(--cabinet-white);
+    background: rgba(13, 45, 67, .5);
+    font: 13px "Alegreya", Georgia, serif;
 }
 
 .add-time {
@@ -651,18 +747,34 @@
     margin-top: 14px;
 }
 
-.add-time input {
-    width: 100px;
-    height: 32px;
-    padding: 4px 6px;
-    border: 1px solid var(--cabinet-gold);
-    color: var(--cabinet-white);
-    background: rgba(13, 45, 67, .5);
-    font: 13px "Alegreya", Georgia, serif;
-}
-
 .add-time .text-action {
     font-size: 11px;
+}
+
+/* ===== Окошко с информацией о записи ===== */
+
+.booking-popup {
+    position: absolute;
+    z-index: 5;
+    width: min(240px, 100%);
+    padding: 12px 14px;
+    color: var(--cabinet-white);
+    font: 12px/1.6 "Alegreya", Georgia, serif;
+}
+
+.booking-popup__item+.booking-popup__item {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(184, 153, 85, .4);
+}
+
+.booking-popup__row {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.booking-popup__row span {
+    color: var(--cabinet-label);
 }
 
 /* ===== Сохранение изменений =====
@@ -677,18 +789,17 @@
 }
 
 .cabinet-actions .button {
-    min-width: 190px;
-    min-height: 48px;
+    min-width: 200px;
+    min-height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 9px 18px;
+    padding: 6px 18px;
     border: 1px solid var(--cabinet-gold);
     border-radius: 0;
     text-align: center;
     text-transform: uppercase;
-    font: 700 14px/1.25 "Greta Deco", Georgia, serif;
-    letter-spacing: .05em;
+    font: 700 20px/1.1 "Alegreya", Georgia, serif;
     cursor: pointer;
     transition: filter .2s ease, background .2s ease;
 }
@@ -699,6 +810,8 @@
 }
 
 .cabinet-actions .button--filled {
+    min-width: 300px;
+    white-space: nowrap;
     color: var(--cabinet-navy);
     background: var(--cabinet-gold);
 }
@@ -719,6 +832,16 @@
     clip: rect(0, 0, 0, 0) !important;
     white-space: nowrap !important;
     border: 0 !important;
+}
+
+/* ===== Узкие ноутбуки: декоративная кромка меньше, чтобы не выходить за экран ===== */
+
+@media (max-width: 1240px) {
+    .cabinet-section__edge {
+        right: -18px;
+        width: 20px;
+        height: 66px;
+    }
 }
 
 /* ===== Планшеты ===== */
@@ -750,14 +873,21 @@
         gap: 24px;
     }
 
-    .cabinet-section__edge {
-        right: -18px;
-        width: 20px;
-    }
-
     .service-row {
         grid-template-columns: minmax(0, 1fr) minmax(70px, .55fr) minmax(80px, .65fr) 32px;
-        gap: 8px;
+        gap: 4px 8px;
+    }
+
+    .cabinet-actions .button {
+        font-size: 18px;
+    }
+
+    .cabinet-actions .button--outlined {
+        min-width: 170px;
+    }
+
+    .cabinet-actions .button--filled {
+        min-width: 250px;
     }
 }
 
@@ -765,14 +895,14 @@
 
 @media (max-width: 650px) {
     .tarot-cabinet {
-        padding-top: 26px;
+        padding-top: 25px;
     }
 
     .cabinet-heading {
         width: calc(100% - 28px);
         grid-template-columns: 24px minmax(0, 1fr) 24px;
         gap: 8px;
-        margin-bottom: 28px;
+        margin-bottom: 40px;
     }
 
     .cabinet-heading__content h1 {
@@ -781,13 +911,7 @@
     }
 
     .cabinet-heading__content p {
-        font-size: 9px;
-        letter-spacing: .15em;
-        line-height: 1.7;
-    }
-
-    .cabinet-heading__mobile-break {
-        display: block;
+        font-size: 13px;
     }
 
     .cabinet-heading__ornament {
@@ -864,10 +988,6 @@
         border: 0;
     }
 
-    .specialist-card__stars {
-        font-size: 10px;
-    }
-
     .specialist-card__rating strong {
         font-size: 13px;
     }
@@ -908,7 +1028,7 @@
     .cabinet-section__edge {
         right: -14px;
         width: 16px;
-        height: 100px;
+        height: 53px;
     }
 
     .form-grid--identity {
@@ -919,8 +1039,7 @@
 
     .field>span,
     .choice-group legend {
-        font-size: 10px;
-        letter-spacing: .12em;
+        font-size: 11px;
     }
 
     .field input,
@@ -942,13 +1061,8 @@
 
     .service-row {
         grid-template-columns: minmax(0, 1fr) minmax(62px, .6fr) minmax(72px, .65fr) 28px;
-        gap: 6px;
+        gap: 4px 6px;
         padding: 6px;
-    }
-
-    .service-row .field>span {
-        font-size: 8px;
-        letter-spacing: .06em;
     }
 
     .service-row .field input {
@@ -981,8 +1095,8 @@
     }
 
     .time-slot {
-        height: 32px;
-        font-size: 11px;
+        height: 44px;
+        font-size: 12px;
     }
 
     .add-time {
@@ -994,11 +1108,19 @@
     }
 
     .cabinet-actions .button {
+        min-height: 52px;
+        padding: 6px 8px;
+        font-size: 14px;
+    }
+
+    .cabinet-actions .button--outlined {
+        min-width: 0;
+        flex: 0 0 auto;
+    }
+
+    .cabinet-actions .button--filled {
         min-width: 0;
         flex: 1;
-        min-height: 44px;
-        padding: 7px;
-        font-size: 10px;
     }
 }
 
@@ -1017,10 +1139,12 @@
         grid-template-columns: minmax(0, 1fr) 27px;
     }
 
-    .service-row .field:first-child,
-    .service-row .field:nth-child(2),
-    .service-row .field:nth-child(3) {
+    .service-row .field {
         grid-column: 1;
+    }
+
+    .service-row .service-row__description {
+        grid-column: 1 / -1;
     }
 
     .service-row .remove-service {
@@ -1035,5 +1159,9 @@
 
     .cabinet-section__edge {
         display: none;
+    }
+
+    .cabinet-actions .button {
+        font-size: 12px;
     }
 }

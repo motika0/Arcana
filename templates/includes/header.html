@@ -3,24 +3,40 @@
 <header class="site-header">
     <div class="container site-header__inner">
 
-        <button class="site-header__menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"
-            aria-controls="primary-navigation" data-menu-toggle>
+        <button
+            class="site-header__menu-toggle"
+            type="button"
+            aria-label="Открыть меню"
+            aria-expanded="false"
+            aria-controls="primary-navigation"
+            data-menu-toggle
+        >
             <span></span>
             <span></span>
             <span></span>
         </button>
 
         <div class="site-header__left">
-            <a class="button button--small button--outlined site-header__session" href="/accounts/"
-                aria-label="Ближайший сеанс">
+
+            <a
+                class="button button--small button--outlined site-header__session"
+                href="/online-call/"
+                aria-label="Ближайший сеанс"
+            >
                 <span>Ближайший сеанс</span>
                 <span>Незапланирован</span>
             </a>
 
-            <nav class="site-nav" id="primary-navigation" data-navigation aria-label="Основная навигация">
+            <nav
+                class="site-nav"
+                id="primary-navigation"
+                data-navigation
+                aria-label="Основная навигация"
+            >
                 <a href="/reading/">Онлайн-гадание</a>
                 <a href="/tarologists/">Тарологи</a>
             </nav>
+
         </div>
 
         <a class="site-header__logo" href="/" aria-label="ARCANA — главная">
@@ -29,38 +45,77 @@
 
         <div class="site-header__actions">
 
-            <form class="site-header__search-form" action="/tarologists/" method="get" data-search-form hidden>
-                <input type="search" name="search" placeholder="Поиск таролога..." aria-label="Поиск таролога"
-                    data-search-input>
+            <form
+                class="site-header__search-form"
+                action="/tarologists/"
+                method="get"
+                data-search-form
+                hidden
+            >
+                <input
+                    type="search"
+                    name="search"
+                    placeholder="Поиск таролога..."
+                    aria-label="Поиск таролога"
+                    data-search-input
+                >
             </form>
 
-            <button class="site-header__search" type="button" aria-label="Открыть поиск" aria-expanded="false"
-                data-search-toggle>
+            <button
+                class="site-header__search"
+                type="button"
+                aria-label="Открыть поиск"
+                aria-expanded="false"
+                data-search-toggle
+            >
                 <img src="{% static 'img/icons/search-small.png' %}" alt="">
             </button>
 
             <span class="site-header__separator" aria-hidden="true"></span>
 
             {% if user.is_authenticated %}
-            <a class="site-header__profile" href="/accounts/profile/" aria-label="Мой профиль">
-                <span class="site-header__profile-avatar">
-                    <img src="{% static 'img/icons/profile.png' %}" alt="">
-                </span>
 
-                <span class="site-header__profile-name">
-                    {% firstof user.nickname user.pseudonym user.first_name user.username "Пользователь" %}
-                </span>
-            </a>
+                <a
+                    class="site-header__profile"
+                    href="/accounts/"
+                    aria-label="Мой аккаунт"
+                >
+
+                    <span class="site-header__profile-avatar">
+                        <img src="{% static 'img/icons/profile.png' %}" alt="">
+                    </span>
+
+                    <span class="site-header__profile-name">
+                        {% if user.first_name or user.last_name %}
+                            {{ user.first_name }} {{ user.last_name }}
+                        {% else %}
+                            {{ user.username }}
+                        {% endif %}
+                    </span>
+
+                </a>
+
             {% else %}
-            <a class="button button--small button--outlined" href="/accounts/login/" data-auth-open="login">
-                <span>Войти</span>
-            </a>
 
-            <a class="button button--small button--filled" href="/accounts/register/" data-auth-open="register">
-                <span>Регистрация</span>
-            </a>
+                <a
+                    class="button button--small button--outlined"
+                    href="/accounts/login/"
+                    data-auth-open="login"
+                >
+                    <span>Войти</span>
+                </a>
+
+                <a
+                    class="button button--small button--filled"
+                    href="/accounts/register/"
+                    data-auth-open="register"
+                >
+                    <span>Регистрация</span>
+                </a>
+
             {% endif %}
 
         </div>
+
     </div>
 </header>

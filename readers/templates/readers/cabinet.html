@@ -1,6 +1,5 @@
-
 {% extends "base.html" %}
-{% load static %}
+{% load static l10n %}
 
 {% block title %}Личный кабинет таролога — ARCANA{% endblock %}
 
@@ -36,10 +35,10 @@
             <section class="specialist-card deco-card">
 
                 <div class="specialist-card__photo-wrap">
-                    {% if profile and profile.photo %}
+                    {% if profile and profile.image %}
                         <img
                             class="specialist-card__photo"
-                            src="{{ profile.photo.url }}"
+                            src="{{ profile.image.url }}"
                             alt="Фото профиля"
                         >
                     {% else %}
@@ -57,10 +56,20 @@
 
                 <h2>{{ display_name }}</h2>
 
-                <div class="specialist-card__rating" aria-label="Рейтинг 4.9 из 5">
-                    <span class="specialist-card__stars" aria-hidden="true">★★★★★</span>
-                    <strong>4.9</strong>
-                    <span>(128 отзывов)</span>
+                <div class="specialist-card__rating" aria-label="Рейтинг {{ rating_display }} из 5">
+                    <span class="specialist-card__stars" aria-hidden="true">
+                        {% for star in rating_stars %}
+                            {% if star == "full" %}
+                                <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" width="9" height="9">
+                            {% elif star == "half" %}
+                                <img src="{% static 'img/icons/decorative-icon-2_empty_half.png' %}" alt="" width="9" height="9">
+                            {% else %}
+                                <img src="{% static 'img/icons/decorative-icon-2_empty.png' %}" alt="" width="9" height="9">
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                    <strong>{{ rating_display }}</strong>
+                    <span>({{ reviews_label }})</span>
                 </div>
 
             </section>
@@ -112,8 +121,8 @@
                             <span>Имя и фамилия/псевдоним</span>
                             <input
                                 type="text"
-                                name="pseudonym"
-                                value="{% if profile %}{{ profile.pseudonym|default:'' }}{% endif %}"
+                                name="display_name"
+                                value="{{ display_name }}"
                                 placeholder="Ваше имя или псевдоним"
                             >
                         </label>
@@ -124,7 +133,7 @@
                                 type="number"
                                 min="0"
                                 name="experience_years"
-                                value="{% if profile %}{{ profile.experience_years|default:'0' }}{% else %}0{% endif %}"
+                                value="{% if profile %}{{ profile.experience_years|unlocalize }}{% else %}0{% endif %}"
                             >
                         </label>
 
@@ -139,7 +148,7 @@
                                     <input
                                         type="checkbox"
                                         name="specializations"
-                                        value="{{ specialization.id }}"
+                                        value="{{ specialization.id|unlocalize }}"
                                         {% if profile and specialization in profile.specializations.all %}checked{% endif %}
                                     >
                                     <span>{{ specialization.name }}</span>
@@ -182,7 +191,7 @@
                                     <input
                                         type="checkbox"
                                         name="languages"
-                                        value="{{ language.id }}"
+                                        value="{{ language.id|unlocalize }}"
                                         {% if profile and language in profile.languages.all %}checked{% endif %}
                                     >
                                     <span>{{ language.name }}</span>
@@ -213,8 +222,8 @@
                                     <input
                                         type="checkbox"
                                         name="consultation_formats"
-                                        value="{{ format.id }}"
-                                        {% if profile and format in profile.consultation_formats.all %}checked{% endif %}
+                                        value="{{ format.id|unlocalize }}"
+                                        {% if format.id in selected_format_ids %}checked{% endif %}
                                     >
                                     <span>{{ format.name }}</span>
                                 </label>
@@ -248,7 +257,7 @@
                         aria-hidden="true"
                     >
 
-                    <div class="cabinet-section__heading">
+                    <div class="cabinet-section__heading cabinet-section__heading--line">
                         <h2>Услуги и стоимость</h2>
                         <button class="text-action" type="button" data-add-service>
                             + Добавить услугу
@@ -259,8 +268,9 @@
 
                         {% for service in services %}
                             <article class="service-row">
+                                <input type="hidden" name="service_id[]" value="{{ service.id|unlocalize }}">
 
-                                <label class="field">
+                                <label class="field service-row__name">
                                     <span>Название услуги</span>
                                     <input
                                         name="service_name[]"
@@ -269,25 +279,25 @@
                                     >
                                 </label>
 
-                                <label class="field">
+                                <label class="field service-row__duration">
                                     <span>Время (мин)</span>
                                     <input
                                         type="number"
                                         name="service_duration[]"
                                         min="1"
-                                        value="{{ service.duration_minutes }}"
+                                        value="{{ service.duration_minutes|unlocalize }}"
                                         required
                                     >
                                 </label>
 
-                                <label class="field">
+                                <label class="field service-row__price">
                                     <span>Цена (BYN)</span>
                                     <input
                                         type="number"
                                         name="service_price[]"
                                         min="0"
                                         step="0.01"
-                                        value="{{ service.price }}"
+                                        value="{{ service.price|unlocalize }}"
                                         required
                                     >
                                 </label>
@@ -299,64 +309,79 @@
                                     data-remove-service
                                 >×</button>
 
+                                <label class="field service-row__description">
+                                    <span>Описание услуги</span>
+                                    <input
+                                        name="service_description[]"
+                                        value="{{ service.description }}"
+                                        placeholder="Коротко опишите услугу"
+                                    >
+                                </label>
+
                             </article>
                         {% empty %}
 
                             <article class="service-row">
-                                <label class="field">
+                                <input type="hidden" name="service_id[]" value="">
+                                <label class="field service-row__name">
                                     <span>Название услуги</span>
                                     <input name="service_name[]" value="Экспресс-расклад" required>
                                 </label>
-
-                                <label class="field">
+                                <label class="field service-row__duration">
                                     <span>Время (мин)</span>
                                     <input type="number" name="service_duration[]" min="1" value="20" required>
                                 </label>
-
-                                <label class="field">
+                                <label class="field service-row__price">
                                     <span>Цена (BYN)</span>
                                     <input type="number" name="service_price[]" min="0" step="0.01" value="40" required>
                                 </label>
-
                                 <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+                                <label class="field service-row__description">
+                                    <span>Описание услуги</span>
+                                    <input name="service_description[]" value="" placeholder="Коротко опишите услугу">
+                                </label>
                             </article>
 
                             <article class="service-row">
-                                <label class="field">
+                                <input type="hidden" name="service_id[]" value="">
+                                <label class="field service-row__name">
                                     <span>Название услуги</span>
                                     <input name="service_name[]" value="Индивидуальная консультация" required>
                                 </label>
-
-                                <label class="field">
+                                <label class="field service-row__duration">
                                     <span>Время (мин)</span>
                                     <input type="number" name="service_duration[]" min="1" value="60" required>
                                 </label>
-
-                                <label class="field">
+                                <label class="field service-row__price">
                                     <span>Цена (BYN)</span>
                                     <input type="number" name="service_price[]" min="0" step="0.01" value="40" required>
                                 </label>
-
                                 <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+                                <label class="field service-row__description">
+                                    <span>Описание услуги</span>
+                                    <input name="service_description[]" value="" placeholder="Коротко опишите услугу">
+                                </label>
                             </article>
 
                             <article class="service-row">
-                                <label class="field">
+                                <input type="hidden" name="service_id[]" value="">
+                                <label class="field service-row__name">
                                     <span>Название услуги</span>
                                     <input name="service_name[]" value="Большой расклад" required>
                                 </label>
-
-                                <label class="field">
+                                <label class="field service-row__duration">
                                     <span>Время (мин)</span>
                                     <input type="number" name="service_duration[]" min="1" value="60" required>
                                 </label>
-
-                                <label class="field">
+                                <label class="field service-row__price">
                                     <span>Цена (BYN)</span>
                                     <input type="number" name="service_price[]" min="0" step="0.01" value="100" required>
                                 </label>
-
                                 <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
+                                <label class="field service-row__description">
+                                    <span>Описание услуги</span>
+                                    <input name="service_description[]" value="" placeholder="Коротко опишите услугу">
+                                </label>
                             </article>
 
                         {% endfor %}
@@ -384,7 +409,7 @@
                         <div class="calendar">
 
                             <div class="calendar__top">
-                                <h3 data-month-label>МАРТ 2027</h3>
+                                <h3 data-month-label></h3>
 
                                 <div class="calendar__arrows">
                                     <button type="button" aria-label="Предыдущий месяц" data-month-prev>‹</button>
@@ -398,60 +423,39 @@
                                 aria-label="Календарь расписания"
                             ></div>
 
-                            <input type="hidden" name="selected_date" data-selected-date>
-
                         </div>
 
                         <div class="time-slots">
 
                             <h3>
                                 Время на
-                                <span data-selected-date-label>01.03.2027</span>
+                                <span data-selected-date-label></span>
                             </h3>
 
-                            <div class="time-slots__list" data-time-list>
+                            <div class="time-slots__list" data-time-list></div>
 
-                                <label class="time-slot">
-                                    <input type="checkbox" name="available_times[]" value="15:00" checked>
-                                    <span>15:00</span>
-                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
-                                </label>
-
-                                <label class="time-slot">
-                                    <input type="checkbox" name="available_times[]" value="10:00" checked>
-                                    <span>10:00</span>
-                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
-                                </label>
-
-                                <label class="time-slot">
-                                    <input type="checkbox" name="available_times[]" value="17:30" checked>
-                                    <span>17:30</span>
-                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
-                                </label>
-
-                                <label class="time-slot">
-                                    <input type="checkbox" name="available_times[]" value="12:30" checked>
-                                    <span>12:30</span>
-                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
-                                </label>
-
-                                <label class="time-slot">
-                                    <input type="checkbox" name="available_times[]" value="12:30" checked>
-                                    <span>12:30</span>
-                                    <button type="button" aria-label="Удалить время" data-remove-time>×</button>
-                                </label>
-
-                            </div>
+                            <p class="time-slots__empty" data-time-empty hidden>
+                                На этот день время не назначено
+                            </p>
 
                             <div class="add-time">
-                                <input type="time" data-new-time aria-label="Новое время">
                                 <button class="text-action" type="button" data-add-time>
                                     + Добавить время
                                 </button>
                             </div>
 
+                            <div
+                                class="booking-popup deco-card"
+                                data-booking-popup
+                                role="dialog"
+                                aria-label="Информация о записи"
+                                hidden
+                            ></div>
+
                         </div>
                     </div>
+
+                    <input type="hidden" name="schedule_json" data-schedule-json>
                 </section>
 
                 <!-- Сохранение -->
@@ -471,26 +475,33 @@
     </div>
 </main>
 
+{{ schedule_config|json_script:"schedule-config" }}
+
 <template id="service-row-template">
     <article class="service-row">
+        <input type="hidden" name="service_id[]" value="">
 
-        <label class="field">
+        <label class="field service-row__name">
             <span>Название услуги</span>
             <input name="service_name[]" required placeholder="Название услуги">
         </label>
 
-        <label class="field">
+        <label class="field service-row__duration">
             <span>Время (мин)</span>
             <input type="number" name="service_duration[]" min="1" value="30" required>
         </label>
 
-        <label class="field">
+        <label class="field service-row__price">
             <span>Цена (BYN)</span>
             <input type="number" name="service_price[]" min="0" step="0.01" value="40" required>
         </label>
 
         <button class="remove-service" type="button" aria-label="Удалить услугу" data-remove-service>×</button>
 
+        <label class="field service-row__description">
+            <span>Описание услуги</span>
+            <input name="service_description[]" value="" placeholder="Коротко опишите услугу">
+        </label>
     </article>
 </template>
 {% endblock %}

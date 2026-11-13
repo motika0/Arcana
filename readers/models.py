@@ -1,17 +1,13 @@
+
 from django.db import models
 from django.conf import settings
+
 
 class TarotReader(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="tarot_reader",
-    )
-
-    pseudonym = models.CharField(
-        max_length=100,
-        blank=True,
-        verbose_name="Псевдоним",
     )
 
     description = models.TextField(
@@ -49,7 +45,8 @@ class TarotReader(models.Model):
         verbose_name_plural = "Тарологи"
 
     def __str__(self):
-        return self.pseudonym or self.user.get_full_name() or self.user.username
+        full_name = self.user.get_full_name().strip()
+        return full_name or self.user.username
 
 
 class Specialization(models.Model):
@@ -138,6 +135,10 @@ class Service(models.Model):
         related_name="services",
     )
     name = models.CharField(max_length=150)
+    description = models.TextField(
+        blank=True,
+        verbose_name="Описание услуги",
+    )
     duration_minutes = models.PositiveSmallIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
