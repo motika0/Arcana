@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static l10n %}
 
-{% block title %}{{ reader.user.first_name }} {{ reader.user.last_name }} — ARCANA{% endblock %}
+{% block title %}{{ display_name }} — ARCANA{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/profile.css' %}">
@@ -43,55 +43,69 @@
 
     <div class="profile-container">
 
+        {% if messages %}
+        <ul class="profile-messages" role="status">
+            {% for message in messages %}
+                <li class="profile-messages__item profile-messages__item--{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
         <!-- Хлебные крошки -->
         <nav class="profile-breadcrumbs" aria-label="Навигация">
-            <a href="{% url 'home' %}">Главная</a>
-            <span>/</span>
             <a href="{% url 'readers:catalog' %}">Тарологи</a>
             <span>/</span>
-            <span>
-                {{ reader.user.first_name }} {{ reader.user.last_name }}
-            </span>
+            <span>{{ display_name|default:reader.user.username }}</span>
         </nav>
 
         <!-- Основная информация о тарологе -->
         <section class="profile-hero" id="profile-top">
 
             <div class="profile-portrait deco-frame">
-                <img
-                    src="{% static 'img/readers/master.png' %}"
-                    alt="Фотография таролога {{ reader.user.first_name }} {{ reader.user.last_name }}"
-                >
+                {% if reader.image %}
+                    <img
+                        src="{{ reader.image.url }}"
+                        alt="Фотография таролога {{ display_name }}"
+                    >
+                {% else %}
+                    <img
+                        src="{% static 'img/readers/master.png' %}"
+                        alt="Фотография таролога {{ display_name }}"
+                    >
+                {% endif %}
             </div>
 
             <div class="profile-info">
 
                 <p class="profile-eyebrow">
-                    <span aria-hidden="true">✦</span>
+                    <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                     Мастер Таро
-                    <span aria-hidden="true">✦</span>
+                    <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 </p>
 
                 <h1>
-                    {{ reader.user.first_name }}<br>
-                    {{ reader.user.last_name }}
+                    {% if first_name_display or last_name_display %}
+                        {{ first_name_display }}{% if last_name_display %}<br>
+                        {{ last_name_display }}{% endif %}
+                    {% else %}
+                        {{ reader.user.first_name|default:reader.user.username }}{% if reader.user.last_name %}<br>
+                        {{ reader.user.last_name }}{% endif %}
+                    {% endif %}
                 </h1>
 
                 <div class="profile-rating">
-                    <span>
-                        {% if average_rating %}
-                            {{ average_rating|floatformat:1 }}
-                        {% else %}
-                            —
-                        {% endif %}
-                    </span>
+                    <span class="profile-rating__value">{{ rating_display|default:"—" }}</span>
 
-                    <span class="profile-stars" aria-label="Рейтинг">
-                        {% if average_rating %}
-                            ★★★★★
-                        {% else %}
-                            ☆☆☆☆☆
-                        {% endif %}
+                    <span class="profile-stars" aria-label="Рейтинг {{ rating_display }} из 5">
+                        {% for star in rating_stars %}
+                            {% if star == "full" %}
+                                <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" width="12" height="12">
+                            {% elif star == "half" %}
+                                <img src="{% static 'img/icons/decorative-icon-2_empty_half.png' %}" alt="" width="12" height="12">
+                            {% else %}
+                                <img src="{% static 'img/icons/decorative-icon-2_empty.png' %}" alt="" width="12" height="12">
+                            {% endif %}
+                        {% endfor %}
                     </span>
 
                     <span class="profile-rating-separator">·</span>
@@ -108,20 +122,23 @@
                     {% endfor %}
                 </div>
 
-                <!-- Форматы консультаций -->
-                <div class="profile-formats">
-
-                    {% for service in reader.services.all %}
-                        {% for format in service.formats.all %}
-                            <span>
-                                {{ format.name }}
-                            </span>
-                        {% endfor %}
+                <!-- Форматы консультаций (те, что выбраны в личном кабинете) -->
+                <ul class="profile-formats" aria-label="Форматы консультаций">
+                    {% for item in formats %}
+                        <li>
+                            {% if item.icon == "chat" %}
+                                <img class="format-icon" src="{% static 'img/icons/chat.png' %}" alt="" aria-hidden="true">
+                            {% elif item.icon == "audio" %}
+                                <img class="format-icon" src="{% static 'img/icons/audio.png' %}" alt="" aria-hidden="true">
+                            {% elif item.icon == "video" %}
+                                <img class="format-icon" src="{% static 'img/icons/video.png' %}" alt="" aria-hidden="true">
+                            {% endif %}
+                            {{ item.name }}
+                        </li>
                     {% empty %}
-                        <span>Форматы консультаций не указаны</span>
+                        <li>Форматы консультаций не указаны</li>
                     {% endfor %}
-
-                </div>
+                </ul>
 
                 <!-- Языки -->
                 <p class="profile-languages">
@@ -134,10 +151,9 @@
 
                 <!-- Статистика -->
                 <div class="profile-stats">
-
                     <div>
-                        <strong>{{ reviews|length }}</strong>
-                        <span>отзывов</span>
+                        <strong>{{ consultations_display|default:"100+" }}</strong>
+                        <span>консультаций</span>
                     </div>
 
                     <div>
@@ -146,16 +162,9 @@
                     </div>
 
                     <div>
-                        <strong>
-                            {% if average_rating %}
-                                {{ average_rating|floatformat:1 }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </strong>
-                        <span>средний рейтинг</span>
+                        <strong>{{ reader.review_count }}</strong>
+                        <span>отзывов</span>
                     </div>
-
                 </div>
 
                 <button
@@ -179,46 +188,46 @@
 
                 <div class="booking-options">
 
-                    {% for service in reader.services.all %}
+                    {% for service in services %}
 
                     <label class="booking-option">
 
                         <input
                             type="radio"
                             name="booking-service"
-                            value="{{ service.price }}"
-                            data-service="{{ service.name }}"
+                            value="{{ service.id|unlocalize }}"
                             {% if forloop.first %}checked{% endif %}
                         >
 
                         <span class="booking-option__text">
                             <strong>{{ service.name }}</strong>
-                            {% if service.duration %}
-                                <small>{{ service.duration }} минут</small>
-                            {% endif %}
+                            <small>{{ service.duration_minutes }} минут</small>
                         </span>
 
                         <span class="booking-option__price">
-                            {{ service.price }} BYN
+                            {{ service.price|floatformat:"-2" }} BYN
                         </span>
 
                     </label>
 
                     {% empty %}
 
-                    <p>Услуги пока не добавлены.</p>
+                    <p class="booking-hint">Услуги пока не добавлены.</p>
 
                     {% endfor %}
 
                 </div>
 
-                <a class="button button--gold booking-choose" href="#schedule">
-                    Выбрать дату и время
-                </a>
+                <div class="booking-panel__bottom">
+                    <a class="button button--gold booking-choose" href="#schedule">
+                        Выбрать дату и время
+                    </a>
 
-                <p class="booking-next">
-                    Выберите свободное время в расписании ниже.
-                </p>
+                    <p class="booking-next">
+                        Следующий свободный слот:
+                        <strong id="next-slot">—</strong>
+                    </p>
+                </div>
 
             </aside>
 
@@ -237,7 +246,9 @@
 
             <h2 class="section-heading">
                 <span class="section-heading__line" aria-hidden="true"></span>
+                <img class="section-heading__star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 <span class="section-heading__title">Услуги</span>
+                <img class="section-heading__star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 <span class="section-heading__line" aria-hidden="true"></span>
             </h2>
 
@@ -245,27 +256,26 @@
 
             <div class="services-grid">
 
-                {% for service in reader.services.all %}
+                {% for service in services %}
 
                 <article class="service-card deco-frame">
 
                     <h3>{{ service.name }}</h3>
 
-                    {% if service.duration %}
-                        <p class="service-duration">
-                            {{ service.duration }} минут
-                        </p>
-                    {% endif %}
-
-                    <p class="service-price">
-                        {{ service.price }} BYN
+                    <p class="service-duration">
+                        {{ service.duration_minutes }} минут
                     </p>
 
+                    <p class="service-price">
+                        {{ service.price|floatformat:"-2" }} BYN
+                    </p>
+
+                    <p class="service-description">{{ service.description }}</p>
+
                     <button
-                        class="button service-book"
+                        class="button button--corners service-book"
                         type="button"
-                        data-service-price="{{ service.price }}"
-                        data-service-name="{{ service.name }}"
+                        data-service-id="{{ service.id|unlocalize }}"
                     >
                         Забронировать
                     </button>
@@ -286,7 +296,9 @@
 
             <h2 class="section-heading">
                 <span class="section-heading__line" aria-hidden="true"></span>
+                <img class="section-heading__star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 <span class="section-heading__title">Отзывы клиентов</span>
+                <img class="section-heading__star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 <span class="section-heading__line" aria-hidden="true"></span>
             </h2>
 
@@ -294,64 +306,82 @@
                 Посмотрите на опыт других клиентов
             </p>
 
-            <div class="reviews-grid">
+            <div class="reviews-carousel">
 
-                {% for review in reviews %}
+                <button class="reviews-arrow reviews-arrow--prev" type="button" aria-label="Предыдущие отзывы" data-reviews-prev hidden>
+                    <img src="{% static 'img/icons/carousel-arrow-1.png' %}" alt="" aria-hidden="true">
+                </button>
 
-                <article class="review-card deco-frame">
+                <div class="reviews-track" data-reviews-track>
 
-                    <div class="review-card__header">
+                    {% for review in reviews %}
 
-                        <div class="review-avatar" aria-hidden="true">
-                            {{ review.author|default:"К"|first|upper }}
+                    <article class="review-card deco-frame">
+
+                        <div class="review-card__header">
+
+                            <div class="review-avatar" aria-hidden="true">
+                                {{ review.user.username|first|upper }}
+                            </div>
+
+                            <div class="review-card__author">
+                                <h3>{{ review.user.get_full_name|default:review.user.username }}</h3>
+
+                                <span class="review-card__rating" aria-label="Оценка {{ review.rating }} из 5">
+                                    <span>{{ review.rating }}.0</span>
+                                    <span class="profile-stars" aria-hidden="true">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" width="12" height="12">
+                                            {% else %}
+                                                <img src="{% static 'img/icons/decorative-icon-2_empty.png' %}" alt="" width="12" height="12">
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </span>
+                            </div>
+
                         </div>
 
-                        <div class="review-card__author">
-                            <h3>
-                                {{ review.author|default:"Клиент" }}
-                            </h3>
+                        <p class="review-card__text">{{ review.comment }}</p>
 
-                            <span class="profile-stars">
-                                {% for i in "12345" %}
-                                    {% if forloop.counter <= review.rating %}
-                                        ★
-                                    {% else %}
-                                        ☆
-                                    {% endif %}
-                                {% endfor %}
-                            </span>
+                        <div class="review-card__footer">
+                            <time datetime="{{ review.created_at|date:'Y-m-d' }}">{{ review.created_at|date:"j E Y" }}</time>
+                            <button class="review-card__more" type="button" data-review-more>Смотреть всё</button>
                         </div>
 
-                    </div>
+                    </article>
 
-                    <p class="review-card__text">
-                        {{ review.text }}
-                    </p>
+                    {% empty %}
 
-                    <div class="review-card__footer">
+                    <p class="reviews-empty">Отзывов пока нет.</p>
 
-                        <time>
-                            {{ review.created_at|date:"d.m.Y" }}
-                        </time>
+                    {% endfor %}
 
-                        <span>Отзыв клиента</span>
+                </div>
 
-                    </div>
-
-                </article>
-
-                {% empty %}
-
-                <p>Отзывов пока нет.</p>
-
-                {% endfor %}
+                <button class="reviews-arrow reviews-arrow--next" type="button" aria-label="Следующие отзывы" data-reviews-next hidden>
+                    <img src="{% static 'img/icons/carousel-arrow-2.png' %}" alt="" aria-hidden="true">
+                </button>
 
             </div>
 
+            <!-- Кнопка видна всегда, но доступна только тем, кто был на сеансе
+                 (и не самому тарологу) -->
             <div class="reviews-actions">
-                <button class="button" type="button" id="leave-review">
+                <button
+                    class="button button--corners"
+                    type="button"
+                    data-review-open
+                    data-master-name="{{ display_name }}"
+                    {% if not can_review %}disabled{% endif %}
+                >
                     Оставить отзыв
                 </button>
+
+                {% if review_note %}
+                    <p class="reviews-note">{{ review_note }}</p>
+                {% endif %}
             </div>
 
         </section>
@@ -361,7 +391,9 @@
 
             <h2 class="section-heading">
                 <span class="section-heading__line" aria-hidden="true"></span>
+                <img class="section-heading__star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 <span class="section-heading__title">Расписание</span>
+                <img class="section-heading__star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                 <span class="section-heading__line" aria-hidden="true"></span>
             </h2>
 
@@ -374,52 +406,35 @@
                 <div class="calendar-panel deco-frame">
 
                     <div class="calendar-header">
-                        <h3 id="calendar-month">Выберите дату</h3>
+                        <h3 id="calendar-month"></h3>
 
                         <div class="calendar-controls">
-                            <button
-                                type="button"
-                                id="calendar-prev"
-                                aria-label="Предыдущий месяц"
-                            >‹</button>
-
-                            <button
-                                type="button"
-                                id="calendar-next"
-                                aria-label="Следующий месяц"
-                            >›</button>
+                            <button type="button" id="calendar-prev" aria-label="Предыдущая неделя">‹</button>
+                            <button type="button" id="calendar-next" aria-label="Следующая неделя">›</button>
                         </div>
                     </div>
 
-                    <div class="calendar-weekdays" aria-hidden="true">
-                        <span>Пн</span>
-                        <span>Вт</span>
-                        <span>Ср</span>
-                        <span>Чт</span>
-                        <span>Пт</span>
-                        <span>Сб</span>
-                        <span>Вс</span>
-                    </div>
-
-                    <div class="calendar-grid" id="calendar-days"></div>
+                    <div class="calendar-week" id="calendar-days"></div>
 
                     <div class="calendar-divider"></div>
 
                     <p class="available-label">
                         Доступное время ·
-                        <span id="selected-date-label">Дата не выбрана</span>
+                        <span id="selected-date-label">дата не выбрана</span>
                     </p>
 
-                    <div class="time-slots" id="time-slots">
-                        <p>Сначала выберите дату.</p>
-                    </div>
+                    <div class="time-slots" id="time-slots"></div>
 
                 </div>
 
                 <aside class="schedule-summary deco-frame">
 
                     <div class="schedule-summary__icon" aria-hidden="true">
-                        <span>▦</span>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                            <path d="M8 3v4M16 3v4M3 10h18"/>
+                            <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-linecap="round" stroke-width="2"/>
+                        </svg>
                     </div>
 
                     <p class="summary-label">Ваш выбор</p>
@@ -431,7 +446,8 @@
                     <div class="summary-divider"></div>
 
                     <p class="summary-price">
-                        <span id="summary-price">—</span> BYN
+                        <span id="summary-price">—</span>
+                        <span class="summary-price__currency">BYN</span>
                     </p>
 
                     <button
@@ -442,8 +458,10 @@
                         Подтвердить выбор
                     </button>
 
+                    <p class="booking-status" id="booking-status" role="status"></p>
+
                     <p class="booking-payment-note">
-                        Оплата происходит во время сеанса
+                        *оплата происходит во время сеанса
                     </p>
 
                 </aside>
@@ -452,7 +470,41 @@
         </section>
 
     </div>
+
+    <div hidden id="booking-csrf">{% csrf_token %}</div>
 </main>
+
+{% if can_review %}
+<dialog class="review-dialog" data-review-dialog>
+    <div class="review-dialog__inner deco-frame">
+        <form class="review-form" method="post" action="{% url 'readers:review' reader.id %}">
+            {% csrf_token %}
+
+            <h3>Отзыв о мастере <span data-review-master>{{ display_name }}</span></h3>
+
+            <fieldset class="review-rating">
+                <legend class="visually-hidden">Оценка</legend>
+                {% for value in "54321" %}
+                    <input type="radio" id="review-rating-{{ value }}" name="rating" value="{{ value }}" {% if forloop.first %}required{% endif %}>
+                    <label for="review-rating-{{ value }}" aria-label="{{ value }} из 5">★</label>
+                {% endfor %}
+            </fieldset>
+
+            <label class="review-form__field">
+                <span>Ваш отзыв</span>
+                <textarea name="comment" rows="4" maxlength="2000" placeholder="Расскажите, как прошёл сеанс"></textarea>
+            </label>
+
+            <div class="review-form__actions">
+                <button class="button button--corners" type="button" data-review-close>Отмена</button>
+                <button class="button button--gold button--corners" type="submit">Отправить</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endif %}
+
+{{ profile_data|json_script:"profile-data" }}
 
 {% endblock %}
 

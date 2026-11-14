@@ -10,4 +10,6 @@ urlpatterns = [
         name="profile",),
     path("cabinet/", views.cabinet, name="cabinet"),
     path("logout/", views.logout_view, name="logout"),
+    path("<int:reader_id>/book/", views.book, name="book"),
+path("<int:reader_id>/review/", views.review, name="review"),
 ]

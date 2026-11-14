@@ -2,6 +2,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const page = document.querySelector(".profile-page");
     if (!page) return;
 
+    const dataElement = document.getElementById("profile-data");
+    const data = dataElement
+        ? JSON.parse(dataElement.textContent)
+        : { today: "", services: [], slots: {} };
+
     // ------------------------------------------------------
     // Избранное — пока только визуальное состояние
     // ------------------------------------------------------
@@ -11,15 +16,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const favoriteLabel = page.querySelector(".profile-favorite__label");
 
     favoriteButton?.addEventListener("click", () => {
-        const active = favoriteButton.getAttribute("aria-pressed") === "true";
-        const nextActive = !active;
+        const nextActive = favoriteButton.getAttribute("aria-pressed") !== "true";
 
         favoriteButton.setAttribute("aria-pressed", String(nextActive));
-
-        if (favoriteIcon) {
-            favoriteIcon.textContent = nextActive ? "♥" : "♡";
-        }
-
+        if (favoriteIcon) favoriteIcon.textContent = nextActive ? "♥" : "♡";
         if (favoriteLabel) {
             favoriteLabel.textContent = nextActive
                 ? "Добавлено в избранное"
@@ -28,7 +28,42 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ------------------------------------------------------
-    // Выбор услуги и обновление итоговой карточки
+    // Вспомогательные функции для дат
+    // ------------------------------------------------------
+
+    const MONTHS_BACK = 1; // 0 — не показывать прошлые месяцы совсем
+
+    const monthNames = [
+        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    ];
+    const monthGenitive = [
+        "января", "февраля", "марта", "апреля", "мая", "июня",
+        "июля", "августа", "сентября", "октября", "ноября", "декабря"
+    ];
+    const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const iso = (date) =>
+        `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const parseIso = (value) => {
+        const [y, m, d] = value.split("-").map(Number);
+        return new Date(y, m - 1, d);
+    };
+    const addDays = (date, days) =>
+        new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+    const weekStart = (date) => addDays(date, -((date.getDay() + 6) % 7));
+    const formatDay = (date) => `${date.getDate()} ${monthGenitive[date.getMonth()]}`;
+
+    const today = data.today ? parseIso(data.today) : new Date();
+    const todayIso = iso(today);
+    const minDate = new Date(today.getFullYear(), today.getMonth() - MONTHS_BACK, 1);
+
+    const slots = data.slots || {};
+    const slotsOf = (key) => slots[key] || [];
+
+    // ------------------------------------------------------
+    // Выбор услуги
     // ------------------------------------------------------
 
     const serviceRadios = [
@@ -39,59 +74,36 @@ document.addEventListener("DOMContentLoaded", () => {
     const summaryPrice = page.querySelector("#summary-price");
     const scheduleSubtitle = page.querySelector("#schedule-subtitle");
 
-    function selectService(name, price, duration = "") {
-        if (summaryService) {
-            summaryService.textContent = name;
-        }
+    let selectedService = null;
 
-        if (summaryPrice) {
-            summaryPrice.textContent = price;
-        }
+    function selectService(id) {
+        const service = (data.services || []).find(
+            (item) => String(item.id) === String(id)
+        );
+        if (!service) return;
 
+        selectedService = service;
+
+        if (summaryService) summaryService.textContent = service.name;
+        if (summaryPrice) summaryPrice.textContent = service.price;
         if (scheduleSubtitle) {
-            scheduleSubtitle.textContent =
-                `${name} · ${price} BYN${duration ? ` · ${duration}` : ""}`;
+            scheduleSubtitle.textContent = `${service.name} ${service.price} BYN`;
         }
 
         serviceRadios.forEach((radio) => {
-            radio.checked = radio.dataset.service === name;
+            radio.checked = String(radio.value) === String(service.id);
         });
     }
 
     serviceRadios.forEach((radio) => {
         radio.addEventListener("change", () => {
-            if (!radio.checked) return;
-
-            selectService(
-                radio.dataset.service,
-                radio.value,
-                radio.dataset.duration
-            );
+            if (radio.checked) selectService(radio.value);
         });
     });
 
-    // Кнопки «Забронировать» в карточках услуг
     page.querySelectorAll(".service-book").forEach((button) => {
         button.addEventListener("click", () => {
-            const name = button.dataset.serviceName;
-            const price = button.dataset.servicePrice;
-
-            const matchingRadio = serviceRadios.find(
-                (radio) => radio.value === price
-            );
-
-            if (matchingRadio) {
-                matchingRadio.checked = true;
-
-                selectService(
-                    matchingRadio.dataset.service,
-                    matchingRadio.value,
-                    matchingRadio.dataset.duration
-                );
-            } else {
-                selectService(name, price);
-            }
-
+            selectService(button.dataset.serviceId);
             page.querySelector("#schedule")?.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
@@ -100,164 +112,351 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ------------------------------------------------------
-    // Календарь
+    // Календарь-неделя и свободное время
     // ------------------------------------------------------
 
     const monthLabel = page.querySelector("#calendar-month");
     const daysContainer = page.querySelector("#calendar-days");
     const selectedDateLabel = page.querySelector("#selected-date-label");
     const summaryDateTime = page.querySelector("#summary-datetime");
-    const timeSlots = page.querySelector("#time-slots");
-
+    const timeSlotsContainer = page.querySelector("#time-slots");
+    const nextSlotLabel = page.querySelector("#next-slot");
     const prevButton = page.querySelector("#calendar-prev");
     const nextButton = page.querySelector("#calendar-next");
 
-    const monthNames = [
-        "Январь",
-        "Февраль",
-        "Март",
-        "Апрель",
-        "Май",
-        "Июнь",
-        "Июль",
-        "Август",
-        "Сентябрь",
-        "Октябрь",
-        "Ноябрь",
-        "Декабрь"
-    ];
+    const firstFreeDay = Object.keys(slots)
+        .filter((key) => key >= todayIso && slotsOf(key).length)
+        .sort()[0];
 
-    const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+    let selectedDate = firstFreeDay ? parseIso(firstFreeDay) : today;
+    let selectedTime = null;
+    let shownWeek = weekStart(selectedDate);
 
-    let displayedMonth = new Date(2027, 2, 1);
-    let selectedDate = new Date(2027, 2, 20);
-    let selectedTime = "15:00";
+    function describeNextSlot() {
+        if (!nextSlotLabel) return;
 
-    function formatDate(date) {
-        return `${date.getDate()} ${monthNames[date.getMonth()].toLowerCase()}`;
+        const key = Object.keys(slots)
+            .filter((day) => day >= todayIso && slotsOf(day).length)
+            .sort()[0];
+
+        if (!key) {
+            nextSlotLabel.textContent = "Свободного времени пока нет";
+            return;
+        }
+
+        const date = parseIso(key);
+        const time = [...slotsOf(key)].sort()[0];
+        let dayLabel = formatDay(date);
+
+        if (key === todayIso) dayLabel = "Сегодня";
+        else if (key === iso(addDays(today, 1))) dayLabel = "Завтра";
+
+        nextSlotLabel.textContent = `${dayLabel}, ${time}`;
     }
 
     function updateSummary() {
         if (selectedDateLabel) {
-            selectedDateLabel.textContent = formatDate(selectedDate);
+            selectedDateLabel.textContent = formatDay(selectedDate);
         }
 
         if (summaryDateTime) {
-            summaryDateTime.textContent =
-                `${formatDate(selectedDate)} · ${selectedTime}`;
+            summaryDateTime.textContent = selectedTime
+                ? `${formatDay(selectedDate)} · ${selectedTime}`
+                : "Дата и время не выбраны";
         }
+    }
+
+    function renderTimes() {
+        if (!timeSlotsContainer) return;
+
+        const key = iso(selectedDate);
+        const times = [...slotsOf(key)].sort();
+
+        timeSlotsContainer.replaceChildren();
+
+        if (!times.length) {
+            const empty = document.createElement("p");
+            empty.className = "time-slots__empty";
+            empty.textContent = "На этот день нет свободного времени.";
+            timeSlotsContainer.append(empty);
+            return;
+        }
+
+        times.forEach((time) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "time-slot";
+            button.textContent = time;
+
+            const active = time === selectedTime;
+            button.classList.toggle("is-selected", active);
+            button.setAttribute("aria-pressed", String(active));
+
+            button.addEventListener("click", () => {
+                selectedTime = time;
+                renderTimes();
+                updateSummary();
+            });
+
+            timeSlotsContainer.append(button);
+        });
     }
 
     function renderCalendar() {
         if (!monthLabel || !daysContainer) return;
 
-        const year = displayedMonth.getFullYear();
-        const month = displayedMonth.getMonth();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const middle = addDays(shownWeek, 3);
+        monthLabel.textContent = `${monthNames[middle.getMonth()]} ${middle.getFullYear()}`;
 
-        monthLabel.textContent = `${monthNames[month]} ${year}`;
         daysContainer.replaceChildren();
 
-        // Первый день месяца: понедельник = 0.
-        const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+        for (let i = 0; i < 7; i++) {
+            const date = addDays(shownWeek, i);
+            const key = iso(date);
+            const hasSlots = slotsOf(key).length > 0;
 
-        // Заполняем свободные ячейки перед первым числом.
-        const previousMonthDays = new Date(year, month, 0).getDate();
-
-        for (let i = 0; i < firstWeekday; i++) {
-            const day = previousMonthDays - firstWeekday + i + 1;
-            const placeholder = document.createElement("span");
-
-            placeholder.className = "calendar-day is-muted";
-            placeholder.setAttribute("aria-hidden", "true");
-            placeholder.textContent = String(day);
-
-            daysContainer.append(placeholder);
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-            const date = new Date(year, month, day);
             const button = document.createElement("button");
-
             button.type = "button";
             button.className = "calendar-day";
+            button.setAttribute("aria-label", formatDay(date));
 
-            if (date.toDateString() === selectedDate.toDateString()) {
+            const weekday = document.createElement("span");
+            weekday.className = "calendar-day__weekday";
+            weekday.textContent = weekdays[i];
+
+            const number = document.createElement("span");
+            number.className = "calendar-day__number";
+            number.textContent = String(date.getDate());
+
+            button.append(weekday, number);
+
+            if (hasSlots) button.classList.add("has-slots");
+            else button.classList.add("is-empty-day");
+
+            if (key === iso(selectedDate)) {
                 button.classList.add("is-selected");
                 button.setAttribute("aria-pressed", "true");
             } else {
                 button.setAttribute("aria-pressed", "false");
             }
 
-            const number = document.createElement("b");
-            number.textContent = String(day);
-
-            button.append(number);
+            // Прошедшие дни нельзя выбрать
+            if (key < todayIso || date < minDate) {
+                button.disabled = true;
+                button.classList.add("is-empty-day");
+            }
 
             button.addEventListener("click", () => {
-                selectedDate = new Date(year, month, day);
-                renderCalendar();
-                updateSummary();
+                selectedDate = date;
+                selectedTime = null;
+                renderAll();
             });
 
             daysContainer.append(button);
         }
 
-        // После последнего числа оставляем сетку кратной семи.
-        const totalCells = firstWeekday + daysInMonth;
-        const trailingCells = (7 - (totalCells % 7)) % 7;
-
-        for (let i = 1; i <= trailingCells; i++) {
-            const placeholder = document.createElement("span");
-
-            placeholder.className = "calendar-day is-muted";
-            placeholder.setAttribute("aria-hidden", "true");
-            placeholder.textContent = String(i);
-
-            daysContainer.append(placeholder);
+        if (prevButton) {
+            prevButton.disabled = addDays(shownWeek, -1) < minDate;
         }
     }
 
-    prevButton?.addEventListener("click", () => {
-        displayedMonth = new Date(
-            displayedMonth.getFullYear(),
-            displayedMonth.getMonth() - 1,
-            1
-        );
+    function renderAll() {
+        renderCalendar();
+        renderTimes();
+        updateSummary();
+        describeNextSlot();
+    }
 
+    prevButton?.addEventListener("click", () => {
+        const previous = addDays(shownWeek, -7);
+        if (addDays(previous, 6) < minDate) return;
+        shownWeek = previous;
         renderCalendar();
     });
 
     nextButton?.addEventListener("click", () => {
-        displayedMonth = new Date(
-            displayedMonth.getFullYear(),
-            displayedMonth.getMonth() + 1,
-            1
-        );
-
+        shownWeek = addDays(shownWeek, 7);
         renderCalendar();
     });
 
+    // ------------------------------------------------------
+    // Подтверждение записи
+    // ------------------------------------------------------
 
-    function selectTime(time) {
-        selectedTime = time;
+    const confirmButton = page.querySelector("#confirm-booking");
+    const statusElement = page.querySelector("#booking-status");
+    const csrfInput = page.querySelector("#booking-csrf input[name='csrfmiddlewaretoken']");
 
-        timeSlots?.querySelectorAll(".time-slot").forEach((button) => {
-            const active = button.textContent.trim() === time;
+    const setStatus = (text) => {
+        if (statusElement) statusElement.textContent = text;
+    };
 
-            button.classList.toggle("is-selected", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-
-        updateSummary();
+    if (data.is_owner && confirmButton) {
+        confirmButton.disabled = true;
+        setStatus("Вы не можете записаться к самому себе.");
     }
 
-    timeSlots?.querySelectorAll(".time-slot").forEach((button) => {
+    confirmButton?.addEventListener("click", async () => {
+        if (data.is_owner) {
+            setStatus("Вы не можете записаться к самому себе.");
+            return;
+        }
+
+        if (!data.authenticated) {
+            setStatus("Войдите в аккаунт, чтобы записаться.");
+            return;
+        }
+
+        if (!selectedService || !selectedTime) {
+            setStatus("Выберите услугу, дату и время.");
+            return;
+        }
+
+        const key = iso(selectedDate);
+        const time = selectedTime;
+        const body = new FormData();
+
+        body.append("service_id", selectedService.id);
+        body.append("date", key);
+        body.append("time", time);
+
+        confirmButton.disabled = true;
+        setStatus("Оформляем запись…");
+
+        try {
+            const response = await fetch(data.book_url, {
+                method: "POST",
+                body,
+                credentials: "same-origin",
+                headers: {
+                    "X-CSRFToken": csrfInput ? csrfInput.value : "",
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (response.ok && result.ok) {
+                slots[key] = slotsOf(key).filter((item) => item !== time);
+                selectedTime = null;
+                setStatus(result.message || "Запись создана.");
+                renderAll();
+            } else {
+                if (response.status === 409) {
+                    slots[key] = slotsOf(key).filter((item) => item !== time);
+                    selectedTime = null;
+                    renderAll();
+                }
+                setStatus(result.error || "Не удалось оформить запись.");
+            }
+        } catch (error) {
+            setStatus("Ошибка соединения. Попробуйте ещё раз.");
+        } finally {
+            confirmButton.disabled = Boolean(data.is_owner);
+        }
+    });
+
+    // ------------------------------------------------------
+    // Отзывы: карусель и «Смотреть всё»
+    // ------------------------------------------------------
+
+    const track = page.querySelector("[data-reviews-track]");
+    const reviewsPrev = page.querySelector("[data-reviews-prev]");
+    const reviewsNext = page.querySelector("[data-reviews-next]");
+
+    function reviewsStep() {
+        const card = track?.querySelector(".review-card");
+        if (!card) return 300;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 22;
+        return card.getBoundingClientRect().width + gap;
+    }
+
+    function updateReviewArrows() {
+        if (!track) return;
+
+        const overflow = track.scrollWidth - track.clientWidth > 2;
+
+        [reviewsPrev, reviewsNext].forEach((arrow) => {
+            if (arrow) arrow.hidden = !overflow;
+        });
+
+        if (reviewsPrev) reviewsPrev.disabled = track.scrollLeft <= 2;
+        if (reviewsNext) {
+            reviewsNext.disabled =
+                track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+        }
+    }
+
+    reviewsPrev?.addEventListener("click", () => {
+        track.scrollBy({ left: -reviewsStep(), behavior: "smooth" });
+    });
+
+    reviewsNext?.addEventListener("click", () => {
+        track.scrollBy({ left: reviewsStep(), behavior: "smooth" });
+    });
+
+    track?.addEventListener("scroll", updateReviewArrows, { passive: true });
+
+    function updateReviewMoreButtons() {
+        page.querySelectorAll(".review-card").forEach((card) => {
+            const text = card.querySelector(".review-card__text");
+            const more = card.querySelector("[data-review-more]");
+            if (!text || !more) return;
+
+            if (text.classList.contains("is-expanded")) return;
+            more.hidden = text.scrollHeight <= text.clientHeight + 1;
+        });
+    }
+
+    page.querySelectorAll("[data-review-more]").forEach((button) => {
         button.addEventListener("click", () => {
-            selectTime(button.textContent.trim());
+            const text = button.closest(".review-card")?.querySelector(".review-card__text");
+            if (!text) return;
+
+            const expanded = text.classList.toggle("is-expanded");
+            button.textContent = expanded ? "Свернуть" : "Смотреть всё";
         });
     });
 
+    function refreshReviews() {
+        updateReviewArrows();
+        updateReviewMoreButtons();
+    }
+
+    window.addEventListener("resize", refreshReviews);
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(refreshReviews);
+    }
+
+    // ------------------------------------------------------
+    // Окно отзыва
+    // ------------------------------------------------------
+
+    const reviewDialog = document.querySelector("[data-review-dialog]");
+    const reviewMaster = reviewDialog?.querySelector("[data-review-master]");
+
+    page.querySelectorAll("[data-review-open]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!reviewDialog) return;
+            if (reviewMaster && button.dataset.masterName) {
+                reviewMaster.textContent = button.dataset.masterName;
+            }
+            reviewDialog.showModal();
+        });
+    });
+
+    reviewDialog?.querySelector("[data-review-close]")?.addEventListener("click", () => {
+        reviewDialog.close();
+    });
+
+    reviewDialog?.addEventListener("click", (event) => {
+        if (event.target === reviewDialog) reviewDialog.close();
+    });
+
+    // ------------------------------------------------------
+    // Вкладки
+    // ------------------------------------------------------
 
     const tabs = [...page.querySelectorAll(".profile-tabs a")];
 
@@ -265,17 +464,21 @@ document.addEventListener("DOMContentLoaded", () => {
         tab.addEventListener("click", () => {
             tabs.forEach((item) => item.classList.remove("is-active"));
 
-            if (
-                tab.getAttribute("href") === "#services" ||
-                tab.getAttribute("href") === "#reviews" ||
-                tab.getAttribute("href") === "#schedule"
-            ) {
+            if (["#services", "#reviews", "#schedule"].includes(tab.getAttribute("href"))) {
                 tab.classList.add("is-active");
             }
         });
     });
 
+    // ------------------------------------------------------
+    // Старт
+    // ------------------------------------------------------
 
-    renderCalendar();
-    selectTime(selectedTime);
+    if (serviceRadios.length) {
+        const checked = serviceRadios.find((radio) => radio.checked) || serviceRadios[0];
+        selectService(checked.value);
+    }
+
+    renderAll();
+    refreshReviews();
 });

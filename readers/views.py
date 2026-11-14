@@ -8,9 +8,12 @@ from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q, Count, Avg, Min, Exists, OuterRef
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
+from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
 
@@ -22,6 +25,7 @@ from .models import (
     Service,
     Schedule,
     Booking,
+    Review,
 )
 
 
@@ -34,6 +38,12 @@ TRANSLIT_MAP = {
     "ш": "sh", "щ": "shch", "ъ": "", "ы": "y", "ь": "",
     "э": "e", "ю": "yu", "я": "ya",
 }
+
+BLOCKING_STATUSES = [
+    Booking.STATUS_PENDING,
+    Booking.STATUS_CONFIRMED,
+    Booking.STATUS_COMPLETED,
+]
 
 
 def transliterate(value):
@@ -51,6 +61,17 @@ def get_reader_name(reader):
 def get_reader_slug(reader):
     reader_slug = slugify(transliterate(get_reader_name(reader)))
     return reader_slug or str(reader.user_id)
+
+
+def get_name_parts(reader):
+    user = reader.user
+    first = user.first_name.strip()
+    last = user.last_name.strip()
+
+    if not first and not last:
+        first = user.username
+
+    return first, last
 
 
 def build_rating_stars(rating):
@@ -95,6 +116,42 @@ def build_reviews_label(count):
         word = "отзывов"
 
     return f"{count} {word}"
+
+
+def get_format_icon(name):
+    lowered = name.lower()
+
+    for keyword, icon in (
+        ("чат", "chat"),
+        ("аудио", "audio"),
+        ("видео", "video"),
+    ):
+        if keyword in lowered:
+            return icon
+
+    return ""
+
+
+def format_consultations_count(real_count):
+    """
+    100 стартовых + реальные консультации, с округлением вверх:
+    5 -> 110+, 50 -> 200+.
+    """
+    if real_count < 50:
+        step = 10
+    elif real_count < 500:
+        step = 100
+    else:
+        step = 1000
+
+    total = 100 + real_count
+    rounded = -(-total // step) * step
+
+    return f"{rounded:,}".replace(",", "\u00a0") + "+"
+
+
+def price_label(price):
+    return format(price.normalize(), "f")
 
 
 def build_schedule_data(reader, today):
@@ -205,6 +262,77 @@ def build_schedule_data(reader, today):
         day_slots.sort(key=lambda slot: slot["time"])
 
     return data
+
+
+def build_free_slots(reader, today, now):
+    """Свободное время таролога: {"2027-03-20": ["10:00", "15:00"]}."""
+    schedules = reader.schedules.filter(
+        is_active=True,
+        date__gte=today,
+    ).order_by("date", "start_time")
+
+    bookings_by_date = defaultdict(list)
+
+    for booking in Booking.objects.filter(
+        tarot_reader=reader,
+        booking_date__gte=today,
+        status__in=BLOCKING_STATUSES,
+    ):
+        bookings_by_date[booking.booking_date].append(booking)
+
+    slots = {}
+
+    for schedule in schedules:
+        if schedule.date == today and schedule.start_time <= now:
+            continue
+
+        busy = any(
+            booking.start_time < schedule.end_time
+            and booking.end_time > schedule.start_time
+            for booking in bookings_by_date.get(schedule.date, [])
+        )
+
+        if busy:
+            continue
+
+        day = slots.setdefault(schedule.date.isoformat(), [])
+        label = schedule.start_time.strftime("%H:%M")
+
+        if label not in day:
+            day.append(label)
+
+    return slots
+
+
+def get_review_booking(user, reader):
+    """
+    Бронь, по которой пользователь может оставить отзыв:
+    сеанс уже прошёл, отзыва ещё нет, и это не собственный профиль таролога.
+    """
+    if not user.is_authenticated or reader.user_id == user.id:
+        return None
+
+    today = timezone.localdate()
+    now = timezone.localtime().time()
+
+    finished = (
+        Q(status=Booking.STATUS_COMPLETED)
+        | Q(status=Booking.STATUS_CONFIRMED, booking_date__lt=today)
+        | Q(
+            status=Booking.STATUS_CONFIRMED,
+            booking_date=today,
+            end_time__lte=now,
+        )
+    )
+
+    return (
+        Booking.objects
+        .filter(user=user, tarot_reader=reader)
+        .filter(finished)
+        .filter(review__isnull=True)
+        .order_by("booking_date", "start_time")
+        .first()
+    )
 
 
 def sync_day_schedule(reader, date_value, times):
@@ -490,15 +618,236 @@ def profile(request, reader_id, reader_slug):
             reader_slug=correct_slug,
         )
 
+    today = timezone.localdate()
+    now = timezone.localtime().time()
+
+    services = list(reader.services.all())
+
+    formats = (
+        ConsultationFormat.objects
+        .filter(services__tarot_reader=reader)
+        .distinct()
+        .order_by("name")
+    )
+    format_items = [
+        {"name": item.name, "icon": get_format_icon(item.name)}
+        for item in formats
+    ]
+
+    real_consultations = Booking.objects.filter(
+        tarot_reader=reader,
+        status=Booking.STATUS_COMPLETED,
+    ).count()
+
+    average_rating = reader.average_rating or 0
+    is_owner = (
+        request.user.is_authenticated
+        and reader.user_id == request.user.id
+    )
+    review_booking = get_review_booking(request.user, reader)
+
+    if is_owner:
+        review_note = "Вы не можете оставить отзыв самому себе."
+    elif not request.user.is_authenticated:
+        review_note = "Войдите в аккаунт, чтобы оставить отзыв после сеанса."
+    elif review_booking is None:
+        review_note = "Оставить отзыв можно после проведённого сеанса."
+    else:
+        review_note = ""
+
+    first_name, last_name = get_name_parts(reader)
+
+    profile_data = {
+        "today": today.isoformat(),
+        "book_url": reverse("readers:book", args=[reader.id]),
+        "authenticated": request.user.is_authenticated,
+        "is_owner": is_owner,
+        "services": [
+            {
+                "id": service.id,
+                "name": service.name,
+                "price": price_label(service.price),
+                "duration": service.duration_minutes,
+            }
+            for service in services
+        ],
+        "slots": build_free_slots(reader, today, now),
+    }
+
     return render(
         request,
         "readers/profile.html",
         {
             "reader": reader,
-            "reviews": reader.reviews.select_related("user").all(),
             "display_name": get_reader_name(reader),
+            "first_name_display": first_name,
+            "last_name_display": last_name,
+            "services": services,
+            "formats": format_items,
+            "reviews": reader.reviews.select_related("user").all(),
+            "rating_stars": build_rating_stars(average_rating),
+            "rating_display": f"{float(average_rating):.1f}" if average_rating else "—",
+            "consultations_display": format_consultations_count(real_consultations),
+            "is_owner": is_owner,
+            "can_review": review_booking is not None,
+            "review_note": review_note,
+            "profile_data": profile_data,
         },
     )
+
+
+@require_POST
+def book(request, reader_id):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"ok": False, "error": "Войдите в аккаунт, чтобы записаться."},
+            status=401,
+        )
+
+    reader = get_object_or_404(
+        TarotReader.objects.select_related("user"),
+        pk=reader_id,
+    )
+
+    if reader.user_id == request.user.id:
+        return JsonResponse(
+            {"ok": False, "error": "Нельзя записаться к самому себе."},
+            status=403,
+        )
+
+    try:
+        service = reader.services.filter(
+            pk=int(request.POST.get("service_id", ""))
+        ).first()
+        date_value = datetime.strptime(
+            request.POST.get("date", ""), "%Y-%m-%d"
+        ).date()
+        start_value = datetime.strptime(
+            request.POST.get("time", ""), "%H:%M"
+        ).time()
+    except (TypeError, ValueError):
+        return JsonResponse(
+            {"ok": False, "error": "Некорректные данные записи."},
+            status=400,
+        )
+
+    if service is None:
+        return JsonResponse(
+            {"ok": False, "error": "Услуга не найдена."},
+            status=400,
+        )
+
+    today = timezone.localdate()
+    now = timezone.localtime().time()
+
+    if date_value < today or (date_value == today and start_value <= now):
+        return JsonResponse(
+            {"ok": False, "error": "Это время уже прошло."},
+            status=400,
+        )
+
+    with transaction.atomic():
+        slot = (
+            Schedule.objects
+            .select_for_update()
+            .filter(
+                tarot_reader=reader,
+                date=date_value,
+                start_time=start_value,
+                is_active=True,
+            )
+            .first()
+        )
+
+        if slot is None:
+            return JsonResponse(
+                {"ok": False, "error": "Это время недоступно."},
+                status=400,
+            )
+
+        busy = Booking.objects.filter(
+            tarot_reader=reader,
+            booking_date=date_value,
+            status__in=BLOCKING_STATUSES,
+            start_time__lt=slot.end_time,
+            end_time__gt=slot.start_time,
+        ).exists()
+
+        if busy:
+            return JsonResponse(
+                {"ok": False, "error": "Это время уже занято."},
+                status=409,
+            )
+
+        Booking.objects.create(
+            user=request.user,
+            tarot_reader=reader,
+            service=service,
+            booking_date=date_value,
+            start_time=slot.start_time,
+            end_time=slot.end_time,
+            status=Booking.STATUS_PENDING,
+        )
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "message": "Запись создана. Таролог подтвердит её в ближайшее время.",
+        }
+    )
+
+
+@require_POST
+def review(request, reader_id):
+    reader = get_object_or_404(
+        TarotReader.objects.select_related("user"),
+        pk=reader_id,
+    )
+
+    profile_url = reverse(
+        "readers:profile",
+        kwargs={
+            "reader_id": reader.id,
+            "reader_slug": get_reader_slug(reader),
+        },
+    ) + "#reviews"
+
+    if not request.user.is_authenticated:
+        messages.error(request, "Войдите в аккаунт, чтобы оставить отзыв.")
+        return redirect(profile_url)
+
+    if reader.user_id == request.user.id:
+        messages.error(request, "Нельзя оставить отзыв самому себе.")
+        return redirect(profile_url)
+
+    booking = get_review_booking(request.user, reader)
+
+    if booking is None:
+        messages.error(
+            request,
+            "Оставить отзыв можно только после проведённого сеанса.",
+        )
+        return redirect(profile_url)
+
+    try:
+        rating = int(request.POST.get("rating", ""))
+    except (TypeError, ValueError):
+        rating = 0
+
+    if not 1 <= rating <= 5:
+        messages.error(request, "Поставьте оценку от 1 до 5.")
+        return redirect(profile_url)
+
+    Review.objects.create(
+        user=request.user,
+        tarot_reader=reader,
+        booking=booking,
+        rating=rating,
+        comment=request.POST.get("comment", "").strip()[:2000],
+    )
+
+    messages.success(request, "Спасибо! Ваш отзыв опубликован.")
+    return redirect(profile_url)
 
 
 @login_required

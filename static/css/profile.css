@@ -8,6 +8,7 @@
     --profile-gold-border: rgba(184, 153, 85, .75);
     --profile-cream: #e9dfc6;
     --profile-muted: rgba(233, 223, 198, .66);
+    --profile-label: #9A9080;
     --profile-navy: #14324b;
 
     position: relative;
@@ -24,7 +25,8 @@
 }
 
 .profile-page button,
-.profile-page input {
+.profile-page input,
+.profile-page textarea {
     font: inherit;
 }
 
@@ -43,6 +45,18 @@
     z-index: 2;
     width: min(1120px, calc(100% - 48px));
     margin-inline: auto;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
 }
 
 /* ==========================================================
@@ -124,8 +138,28 @@
 }
 
 /* ==========================================================
-   Хлебные крошки
+   Сообщения и хлебные крошки
    ========================================================== */
+
+.profile-messages {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.profile-messages__item {
+    padding: 9px 12px;
+    border: 1px solid var(--profile-gold-border);
+    color: var(--profile-cream);
+    background: rgba(20, 50, 75, .55);
+    font-size: 12px;
+}
+
+.profile-messages__item--error {
+    border-color: #c46f6f;
+}
 
 .profile-breadcrumbs {
     display: flex;
@@ -139,26 +173,28 @@
 }
 
 .profile-breadcrumbs a {
+    color: var(--profile-gold);
     transition: color .2s ease;
 }
 
 .profile-breadcrumbs a:hover {
-    color: var(--profile-gold);
+    color: var(--profile-cream);
 }
 
 .profile-breadcrumbs span:last-child {
-    color: var(--profile-gold);
+    color: var(--profile-cream);
 }
 
 /* ==========================================================
    Универсальные декоративные рамки — четыре угла
+   Заливка: градиент 0D2D43 → 1C365D, оба цвета с прозрачностью 50%
    ========================================================== */
 
 .deco-frame {
     position: relative;
     min-width: 0;
     border: 1px solid var(--profile-gold-border);
-    background: rgba(9, 37, 58, .24);
+    background: linear-gradient(to bottom, rgba(13, 45, 67, .5), rgba(28, 54, 93, .5));
 }
 
 .deco-frame::before,
@@ -198,21 +234,22 @@
 }
 
 /* ==========================================================
-   Верхний блок
+   Верхний блок: фото, информация и панель бронирования
+   одной высоты (строка не меньше высоты фото в макете — 480px)
    ========================================================== */
 
 .profile-hero {
     display: grid;
     grid-template-columns:
-        minmax(0, 1.12fr)
-        minmax(0, .9fr)
-        minmax(0, .65fr);
-    align-items: start;
-    gap: clamp(18px, 2.2vw, 28px);
+        minmax(0, 449fr)
+        minmax(0, 361fr)
+        minmax(0, 255fr);
+    grid-template-rows: minmax(480px, auto);
+    align-items: stretch;
+    gap: 28px;
 }
 
 .profile-portrait {
-    aspect-ratio: 1 / 1.08;
     min-width: 0;
     padding: 4px;
     overflow: hidden;
@@ -227,36 +264,39 @@
 }
 
 .profile-info {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    padding-top: 0;
 }
 
 .profile-eyebrow {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     width: fit-content;
     margin: 0 0 15px;
     padding-bottom: 7px;
     border-bottom: 1px solid rgba(184, 153, 85, .65);
     color: #f0e4c4;
     font-family: "Alegreya", Georgia, serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
 
-.profile-eyebrow span {
-    color: var(--profile-gold);
-    font-size: 17px;
+.profile-eyebrow img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
 }
 
 .profile-info h1 {
-    margin: 0 0 15px;
+    margin: 0 0 23px;
     color: var(--profile-gold);
     font-family: "Greta Deco", "Alegreya", Georgia, serif;
-    font-size: clamp(30px, 3.1vw, 43px);
+    font-size: 48px;
     font-weight: 400;
     line-height: 1;
     text-transform: uppercase;
@@ -268,14 +308,27 @@
     align-items: center;
     gap: 6px;
     margin-bottom: 20px;
-    font-size: 11px;
-    line-height: 1.5;
+    font-size: 12px;
+    line-height: 20px;
+}
+
+.profile-rating__value {
+    font-size: 14px;
 }
 
 .profile-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     color: var(--profile-gold);
-    letter-spacing: 1px;
     white-space: nowrap;
+}
+
+.profile-stars img {
+    display: block;
+    width: 12px;
+    height: 12px;
+    object-fit: contain;
 }
 
 .profile-rating-separator {
@@ -285,59 +338,64 @@
 .profile-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 14px;
+    gap: 7px;
+    margin-bottom: 18px;
 }
 
 .profile-tags span {
-    padding: 5px 7px;
-    border: 1px solid rgba(184, 153, 85, .65);
+    padding: 7px 8px;
+    border: 1px solid rgba(184, 153, 85, .75);
     color: #d3b36d;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.25;
 }
 
+/* Форматы: цвет текста 9A9080, иконки — основного жёлтого цвета */
 .profile-formats {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px 12px;
-    margin-bottom: 11px;
-    color: #d7c7a4;
-    font-size: 11px;
+    gap: 8px 18px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    color: var(--profile-label);
+    font-size: 13px;
+    line-height: 16px;
 }
 
-.profile-formats span {
+.profile-formats li {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
 }
 
-.profile-formats img {
+.format-icon {
     display: block;
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
     object-fit: contain;
 }
 
 .profile-languages {
-    margin: 0 0 17px;
-    color: var(--profile-muted);
-    font-size: 11px;
-    line-height: 1.6;
+    margin: 0 0 20px;
+    color: var(--profile-label);
+    font-size: 13px;
+    line-height: 16px;
 }
 
 .profile-languages span {
     padding: 0 4px;
-    color: var(--profile-gold);
+    color: var(--profile-label);
 }
 
+/* Метрики: значения 32px, линия только сверху */
 .profile-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-bottom: 17px;
-    padding: 9px 0;
-    border-top: 1px solid rgba(184, 153, 85, .45);
-    border-bottom: 1px solid rgba(184, 153, 85, .45);
+    margin-bottom: 20px;
+    padding: 16px 0 0;
+    border-top: 1px solid rgba(184, 153, 85, .55);
 }
 
 .profile-stats > div {
@@ -356,31 +414,35 @@
 .profile-stats strong {
     color: var(--profile-gold);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 23px;
+    font-size: 32px;
     line-height: 1.1;
+    white-space: nowrap;
 }
 
 .profile-stats span {
-    color: var(--profile-muted);
-    font-size: 9px;
+    color: var(--profile-label);
+    font-size: 12px;
     line-height: 1.4;
 }
 
+/* Кнопка «в избранное» — на уровне нижней границы фото */
 .profile-favorite {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    min-height: 36px;
+    max-width: 289px;
+    min-height: 37px;
+    margin-top: auto;
     padding: 8px 10px;
     border: 1px solid var(--profile-gold);
     background: transparent;
     color: var(--profile-gold);
     cursor: pointer;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: .5px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     transition: background .2s ease, color .2s ease;
 }
@@ -401,8 +463,10 @@
    ========================================================== */
 
 .booking-panel {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    padding: 17px 12px 13px;
+    padding: 22px 12px 18px 14px;
     text-align: center;
 }
 
@@ -410,29 +474,36 @@
     margin: 0;
     color: var(--profile-gold);
     font-family: "Greta Deco", "Alegreya", Georgia, serif;
-    font-size: 17px;
+    font-size: 20px;
     font-weight: 400;
     line-height: 1.25;
     text-transform: uppercase;
 }
 
 .booking-divider {
-    width: 40px;
+    width: 64px;
     height: 1px;
-    margin: 10px auto 16px;
+    margin: 12px auto 18px;
     background: var(--profile-gold);
 }
 
 .booking-hint {
     margin: 0 0 12px;
-    color: var(--profile-muted);
-    font-size: 11px;
+    color: var(--profile-label);
+    font-size: 12px;
     text-align: left;
 }
 
 .booking-options {
     display: grid;
-    gap: 5px;
+    flex: 0 0 auto;
+    grid-auto-rows: minmax(61px, auto);
+    gap: 8px;
+    max-height: 199px; /* ровно три услуги, дальше — прокрутка */
+    padding-right: 7px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--profile-gold) transparent;
 }
 
 .booking-option {
@@ -441,12 +512,25 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    min-height: 61px;
     padding: 9px 8px;
     border: 1px solid rgba(184, 153, 85, .65);
     background: rgba(9, 37, 58, .22);
     cursor: pointer;
     text-align: left;
     transition: background .2s ease, border-color .2s ease;
+}
+
+.booking-options::-webkit-scrollbar {
+    width: 4px;
+}
+
+.booking-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.booking-options::-webkit-scrollbar-thumb {
+    background: var(--profile-gold);
 }
 
 .booking-option:hover,
@@ -481,22 +565,28 @@
 .booking-option__text strong {
     color: var(--profile-cream);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .booking-option__text small {
-    color: rgba(233, 223, 198, .6);
-    font-size: 9px;
+    color: var(--profile-label);
+    font-size: 10px;
 }
 
 .booking-option__price {
     flex: 0 0 auto;
     color: var(--profile-gold);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 12px;
+    font-size: 15px;
     white-space: nowrap;
+}
+
+.booking-panel__bottom {
+    margin-top: auto;
+    padding-top: 16px;
 }
 
 /* ==========================================================
@@ -527,6 +617,11 @@
     color: var(--profile-navy);
 }
 
+.button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 .button--gold {
     background: var(--profile-gold);
     color: var(--profile-navy);
@@ -538,26 +633,49 @@
 
 .button--navy {
     width: 100%;
+    min-height: 58px;
     background: var(--profile-navy);
     color: var(--profile-gold);
+    font-size: 16px;
+}
+
+/* Кнопка с уголками во всех четырёх углах */
+.button--corners {
+    position: relative;
+}
+
+.button--corners::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--profile-gold), var(--profile-gold)) left top / 8px 2px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) left top / 2px 8px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) right top / 8px 2px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) right top / 2px 8px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) left bottom / 8px 2px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) left bottom / 2px 8px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) right bottom / 8px 2px no-repeat,
+        linear-gradient(var(--profile-gold), var(--profile-gold)) right bottom / 2px 8px no-repeat;
 }
 
 .booking-choose {
     width: 100%;
-    margin-top: 19px;
     padding-inline: 6px;
-    font-size: 10px;
-    letter-spacing: .4px;
+    font-size: 11px;
+    letter-spacing: .6px;
 }
 
 .booking-next {
-    margin: 15px 0 0;
-    color: rgba(233, 223, 198, .6);
-    font-size: 10px;
+    margin: 14px 0 0;
+    color: var(--profile-label);
+    font-size: 11px;
     line-height: 1.6;
 }
 
 .booking-next strong {
+    display: block;
     color: var(--profile-cream);
     font-weight: 400;
 }
@@ -569,18 +687,19 @@
 .profile-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 30px;
+    gap: 0 50px;
     margin-top: 70px;
+    padding-inline: 10px;
     border-bottom: 1px solid rgba(184, 153, 85, .3);
 }
 
 .profile-tabs a {
     position: relative;
-    padding: 12px 0;
-    color: rgba(233, 223, 198, .66);
-    font-size: 12px;
+    padding: 14px 0;
+    color: rgba(197, 164, 92, .8);
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: .6px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     transition: color .2s ease;
 }
@@ -601,7 +720,7 @@
 }
 
 /* ==========================================================
-   Общие заголовки секций
+   Общие заголовки секций: линия — звезда — заголовок — звезда — линия
    ========================================================== */
 
 .profile-section {
@@ -610,16 +729,16 @@
 }
 
 .section-heading {
-    display: grid;
-    grid-template-columns: minmax(18px, 1fr) auto minmax(18px, 1fr);
+    display: flex;
     align-items: center;
-    gap: clamp(10px, 2vw, 22px);
+    justify-content: center;
+    gap: 26px;
     margin: 0;
     color: #f2e8cb;
     font-family: "Greta Deco", "Alegreya", Georgia, serif;
-    font-size: clamp(25px, 3vw, 36px);
+    font-size: clamp(28px, 4.2vw, 48px);
     font-weight: 400;
-    letter-spacing: clamp(2px, .4vw, 5px);
+    letter-spacing: 2px;
     line-height: 1.25;
     text-align: center;
     text-transform: uppercase;
@@ -627,52 +746,32 @@
 
 .section-heading__title {
     min-width: 0;
+    margin-inline: 22px;
+}
+
+.section-heading__star {
+    display: block;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
+    object-fit: contain;
 }
 
 .section-heading__line {
-    position: relative;
+    flex: 0 1 100px;
     height: 1px;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(184, 153, 85, .8)
-    );
-}
-
-.section-heading__line:first-child::after,
-.section-heading__line:last-child::after {
-    content: "✦";
-    position: absolute;
-    top: 50%;
-    color: var(--profile-gold);
-    font-family: Georgia, serif;
-    font-size: 16px;
-    line-height: 1;
-}
-
-.section-heading__line:first-child::after {
-    right: -2px;
-    transform: translate(50%, -50%);
+    background: linear-gradient(90deg, transparent, rgba(184, 153, 85, .8));
 }
 
 .section-heading__line:last-child {
-    background: linear-gradient(
-        90deg,
-        rgba(184, 153, 85, .8),
-        transparent
-    );
-}
-
-.section-heading__line:last-child::after {
-    left: -2px;
-    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, rgba(184, 153, 85, .8), transparent);
 }
 
 .section-subtitle {
-    margin: 12px 0 30px;
+    margin: 14px 0 34px;
     color: rgba(197, 164, 92, .85);
-    font-size: 11px;
-    letter-spacing: 4px;
+    font-size: 14px;
+    letter-spacing: 5px;
     line-height: 1.7;
     text-align: center;
     text-transform: uppercase;
@@ -685,7 +784,7 @@
 .services-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 33px;
 }
 
 .service-card {
@@ -693,66 +792,84 @@
     flex-direction: column;
     align-items: stretch;
     min-width: 0;
-    padding: 23px 21px 19px;
+    padding: 30px 28px 26px;
 }
 
 .service-card h3 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     color: var(--profile-cream);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 19px;
+    font-size: 22px;
     font-weight: 400;
-    line-height: 1.35;
+    line-height: 1.3;
     text-transform: uppercase;
 }
 
 .service-duration {
     margin: 0;
-    color: rgba(233, 223, 198, .58);
-    font-size: 10px;
+    color: var(--profile-label);
+    font-size: 12px;
 }
 
 .service-price {
-    margin: 17px 0 10px;
+    margin: 20px 0 14px;
     color: var(--profile-gold);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 23px;
-    font-weight: 700;
+    font-size: 28px;
+    font-weight: 400;
 }
 
 .service-description {
     flex: 1;
-    margin: 0 0 18px;
-    color: rgba(233, 223, 198, .7);
-    font-size: 12px;
-    line-height: 1.7;
+    margin: 0 0 22px;
+    color: var(--profile-label);
+    font-size: 14px;
+    line-height: 24px;
 }
 
 .service-book {
     width: 100%;
+    min-height: 56px;
+    font-size: 16px;
 }
 
 /* ==========================================================
-   Отзывы
+   Отзывы (карусель)
    ========================================================== */
 
-.reviews-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.reviews-carousel {
+    position: relative;
+}
+
+.reviews-track {
+    display: flex;
     gap: 22px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.reviews-track::-webkit-scrollbar {
+    display: none;
+}
+
+.reviews-empty {
+    margin: 0 auto;
 }
 
 .review-card {
     display: flex;
+    flex: 0 0 calc((100% - 44px) / 3);
     flex-direction: column;
     min-width: 0;
-    padding: 17px;
+    padding: 24px 24px 18px;
+    scroll-snap-align: start;
 }
 
 .review-card__header {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .review-avatar {
@@ -777,53 +894,242 @@
     margin: 0 0 4px;
     color: var(--profile-cream);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.3;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.2;
     text-transform: uppercase;
 }
 
-.review-card__header .profile-stars {
-    font-size: 11px;
+.review-card__rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--profile-cream);
+    font-size: 12px;
+    line-height: 14px;
 }
 
 .review-card__text {
+    display: -webkit-box;
     flex: 1;
-    margin: 15px 0 17px;
-    color: rgba(233, 223, 198, .78);
-    font-size: 12px;
-    line-height: 1.75;
+    margin: 18px 0 16px;
+    overflow: hidden;
+    color: var(--profile-muted);
+    font-size: 14px;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.review-card__text.is-expanded {
+    display: block;
+    -webkit-line-clamp: unset;
 }
 
 .review-card__footer {
     display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
-    color: rgba(197, 164, 92, .8);
-    font-size: 9px;
+    color: var(--profile-label);
+    font-size: 11px;
+}
+
+.review-card__more {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--profile-label);
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.review-card__more:hover {
+    color: var(--profile-gold);
+}
+
+.review-card__more[hidden] {
+    display: block;
+    visibility: hidden;
+}
+
+/* Стрелки карусели — вне карточек, как в макете */
+.reviews-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    transform: translateY(-50%);
+    transition: opacity .2s ease;
+}
+
+.reviews-arrow img {
+    display: block;
+    width: 66px;
+    height: auto;
+}
+
+.reviews-arrow--prev {
+    right: calc(100% + 18px);
+}
+
+.reviews-arrow--next {
+    left: calc(100% + 18px);
+}
+
+.reviews-arrow:hover:not(:disabled) {
+    opacity: .75;
+}
+
+.reviews-arrow:disabled {
+    opacity: .3;
+    cursor: default;
+}
+
+.reviews-arrow[hidden] {
+    display: none;
 }
 
 .reviews-actions {
     display: flex;
-    justify-content: center;
-    margin-top: 27px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 40px;
+}
+
+.reviews-actions .button {
+    min-width: 230px;
+    min-height: 56px;
+    font-size: 16px;
+}
+
+.reviews-actions .button:disabled,
+.reviews-actions .button:disabled:hover {
+    background: transparent;
+    color: var(--profile-gold);
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.reviews-note {
+    margin: 0;
+    color: var(--profile-label);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Окно отзыва */
+
+.review-dialog {
+    width: min(440px, calc(100% - 32px));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--profile-cream);
+}
+
+.review-dialog::backdrop {
+    background: rgba(5, 20, 32, .72);
+}
+
+.review-dialog__inner {
+    padding: 26px 24px 22px;
+    background: linear-gradient(to bottom, #0d2d43, #1c365d);
+}
+
+.review-form {
+    display: grid;
+    gap: 16px;
+}
+
+.review-form h3 {
+    margin: 0;
+    color: var(--profile-gold);
+    font-family: "Greta Deco", "Alegreya", Georgia, serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.review-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.review-rating input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.review-rating label {
+    color: rgba(184, 153, 85, .35);
+    cursor: pointer;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.review-rating input:checked ~ label,
+.review-rating label:hover,
+.review-rating label:hover ~ label {
+    color: var(--profile-gold);
+}
+
+.review-rating input:focus-visible + label {
+    outline: 1px solid var(--profile-gold);
+}
+
+.review-form__field {
+    display: grid;
+    gap: 6px;
+    color: var(--profile-label);
+    font-size: 12px;
+}
+
+.review-form__field textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid rgba(184, 153, 85, .8);
+    border-radius: 0;
+    outline: none;
+    background: rgba(13, 45, 67, .42);
+    color: var(--profile-cream);
+    resize: vertical;
+}
+
+.review-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
 }
 
 /* ==========================================================
-   Расписание и календарь
+   Расписание: недельная полоса и время (по макету)
    ========================================================== */
 
 .schedule-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(260px, .9fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 640fr) minmax(0, 449fr);
+    gap: 32px;
     align-items: stretch;
 }
 
 .calendar-panel {
     min-width: 0;
-    padding: 22px;
+    padding: 28px 33px 33px;
 }
 
 .calendar-header {
@@ -831,27 +1137,28 @@
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-    margin-bottom: 17px;
+    margin-bottom: 28px;
 }
 
 .calendar-header h3 {
     margin: 0;
     color: var(--profile-cream);
     font-family: "Alegreya", Georgia, serif;
-    font-size: 19px;
+    font-size: 24px;
     font-weight: 400;
     letter-spacing: 1px;
+    line-height: 28px;
     text-transform: uppercase;
 }
 
 .calendar-controls {
     display: flex;
-    gap: 6px;
+    gap: 8px;
 }
 
 .calendar-controls button {
-    width: 30px;
-    height: 30px;
+    width: 33px;
+    height: 33px;
     border: 1px solid var(--profile-gold);
     background: transparent;
     color: var(--profile-gold);
@@ -860,101 +1167,139 @@
     line-height: 1;
 }
 
-.calendar-controls button:hover {
+.calendar-controls button:hover:not(:disabled) {
     background: var(--profile-gold);
     color: var(--profile-navy);
 }
 
-.calendar-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 5px;
-    margin-bottom: 6px;
-    color: rgba(233, 223, 198, .55);
-    font-size: 10px;
-    text-align: center;
-    text-transform: uppercase;
+.calendar-controls button:disabled {
+    opacity: .35;
+    cursor: default;
 }
 
-.calendar-grid {
+.calendar-week {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 5px;
+    gap: 8px;
 }
 
 .calendar-day {
+    position: relative;
     display: flex;
     min-width: 0;
-    min-height: 58px;
+    min-height: 75px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 5px 2px;
-    border: 1px solid rgba(184, 153, 85, .55);
-    background: rgba(20, 50, 75, .45);
+    padding: 6px 2px 12px;
+    border: 1px solid rgba(184, 153, 85, .7);
+    background: rgba(13, 45, 67, .35);
     color: var(--profile-cream);
     cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
 }
 
-.calendar-day:hover,
+.calendar-day__weekday {
+    color: var(--profile-cream);
+    font-size: 13px;
+    line-height: 13px;
+    text-transform: uppercase;
+}
+
+.calendar-day__number {
+    font-family: "Alegreya", Georgia, serif;
+    font-size: 28px;
+    line-height: 28px;
+}
+
+/* Маркер: в этот день есть свободное время */
+.calendar-day.has-slots::after {
+    content: "";
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    transform: translateX(-50%);
+    background: var(--profile-gold);
+}
+
+/* День без свободного времени или прошедший — затемнён */
+.calendar-day.is-empty-day {
+    border-color: rgba(184, 153, 85, .3);
+    background: rgba(9, 37, 58, .3);
+    color: rgba(233, 223, 198, .35);
+}
+
+.calendar-day.is-empty-day .calendar-day__weekday {
+    color: rgba(233, 223, 198, .35);
+}
+
+.calendar-day:hover:not(:disabled),
 .calendar-day.is-selected {
     border-color: var(--profile-gold);
     background: rgba(184, 153, 85, .22);
 }
 
-.calendar-day.is-muted {
-    color: rgba(233, 223, 198, .36);
+.calendar-day.is-selected {
+    color: var(--profile-cream);
+}
+
+.calendar-day.is-selected .calendar-day__weekday {
+    color: var(--profile-cream);
 }
 
 .calendar-day:disabled {
-    cursor: default;
-    opacity: .35;
-}
-
-.calendar-day b {
-    font-size: 12px;
-    font-weight: 400;
+    cursor: not-allowed;
 }
 
 .calendar-divider {
     height: 1px;
-    margin: 21px 0 15px;
+    margin: 26px 0 0;
     background: rgba(184, 153, 85, .65);
 }
 
 .available-label {
-    margin: 0 0 12px;
-    color: rgba(233, 223, 198, .65);
-    font-size: 11px;
+    margin: 22px 0 16px;
+    color: var(--profile-label);
+    font-size: 14px;
+    line-height: 16px;
 }
 
 .time-slots {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
+    gap: 12px;
+}
+
+.time-slots__empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--profile-label);
+    font-size: 12px;
 }
 
 .time-slot {
     min-width: 0;
-    padding: 10px 5px;
-    border: 1px solid rgba(184, 153, 85, .65);
-    background: transparent;
+    min-height: 38px;
+    padding: 8px 5px;
+    border: 1px solid rgba(184, 153, 85, .8);
+    background: rgba(9, 37, 58, .4);
     color: var(--profile-cream);
     cursor: pointer;
-    font-size: 11px;
+    font-size: 14px;
+    line-height: 16px;
 }
 
 .time-slot:hover,
 .time-slot.is-selected {
     border-color: var(--profile-gold);
-    background: rgba(184, 153, 85, .25);
+    background: rgba(184, 153, 85, .22);
 }
 
-.time-slot:disabled {
-    opacity: .35;
-    cursor: not-allowed;
-    text-decoration: line-through;
+.time-slot.is-selected {
+    color: var(--profile-gold);
 }
 
 /* Итог выбора — золотая карточка с четырьмя углами */
@@ -964,7 +1309,7 @@
     flex-direction: column;
     align-items: stretch;
     min-width: 0;
-    padding: 22px;
+    padding: 28px 29px 24px;
     border: 1px solid var(--profile-gold);
     background: #b89955;
     color: var(--profile-navy);
@@ -972,136 +1317,190 @@
 
 .schedule-summary::before,
 .schedule-summary::after {
-    border-color: var(--profile-navy);
     opacity: .55;
+    filter: brightness(0) saturate(100%) invert(15%) sepia(40%) saturate(900%) hue-rotate(176deg);
 }
 
 .schedule-summary__icon {
-    margin-bottom: 18px;
-    font-size: 21px;
+    margin-bottom: 20px;
+    color: var(--profile-navy);
+    line-height: 0;
 }
 
 .summary-label {
-    margin: 0 0 5px;
-    font-size: 11px;
+    margin: 0 0 8px;
+    font-size: 12px;
     letter-spacing: 1px;
+    line-height: 15px;
     text-transform: uppercase;
 }
 
 .schedule-summary h3 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     font-family: "Alegreya", Georgia, serif;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 28px;
     text-transform: uppercase;
 }
 
-.schedule-summary > p:not(.summary-label):not(.summary-price):not(.booking-payment-note) {
+.schedule-summary > p:not(.summary-label):not(.summary-price):not(.booking-payment-note):not(.booking-status) {
     margin: 0;
-    font-size: 11px;
+    font-size: 14px;
+    line-height: 16px;
 }
 
 .summary-divider {
+    width: 83%;
     height: 1px;
-    margin: 22px 0 15px;
+    margin: 22px 0 16px;
     background: rgba(20, 50, 75, .55);
 }
 
 .summary-price {
-    margin: 0 0 15px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0 0 18px;
     font-family: "Alegreya", Georgia, serif;
-    font-size: 22px;
-    font-weight: 700;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.summary-price #summary-price {
+    font-size: 32px;
+}
+
+.summary-price__currency {
+    font-size: 16px;
 }
 
 .schedule-summary .button {
     margin-top: auto;
     padding-inline: 8px;
-    font-size: 11px;
+}
+
+.booking-status {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.booking-status:empty {
+    display: none;
 }
 
 .booking-payment-note {
-    margin: 12px 0 0;
+    margin: 10px 0 0;
     color: rgba(20, 50, 75, .85);
-    font-size: 11px;
-    line-height: 1.5;
-    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: left;
 }
 
 /* ==========================================================
    Адаптивность
    ========================================================== */
 
+/* Стрелки карусели уходят под карточки, когда по бокам не хватает места */
+@media (max-width: 1300px) {
+    .reviews-carousel {
+        padding-bottom: 56px;
+    }
+
+    .reviews-arrow {
+        top: auto;
+        bottom: 0;
+        transform: none;
+    }
+
+    .reviews-arrow--prev {
+        right: auto;
+        left: calc(50% - 96px);
+    }
+
+    .reviews-arrow--next {
+        right: calc(50% - 96px);
+        left: auto;
+    }
+
+    .reviews-actions {
+        margin-top: 24px;
+    }
+}
+
 @media (max-width: 1000px) {
     .profile-hero {
         grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+        grid-template-rows: auto;
         gap: 22px;
+    }
+
+    .profile-portrait {
+        aspect-ratio: 1 / 1;
+        align-self: start;
+    }
+
+    .profile-info h1 {
+        font-size: clamp(34px, 5vw, 48px);
+    }
+
+    .profile-favorite {
+        margin-top: 18px;
     }
 
     .booking-panel {
         grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        gap: 10px 18px;
-        align-items: start;
         text-align: left;
-    }
-
-    .booking-panel h2,
-    .booking-divider,
-    .booking-hint,
-    .booking-options,
-    .booking-choose,
-    .booking-next {
-        grid-column: 1 / -1;
     }
 
     .booking-panel h2 {
         text-align: center;
     }
 
-    .booking-divider {
-        margin: 0 auto 6px;
-    }
-
-    .booking-hint {
-        margin-bottom: 0;
-    }
-
     .booking-options {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-height: none;
+        padding-right: 0;
+        overflow: visible;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     }
 
-    .booking-option {
-        flex-wrap: wrap;
-        align-items: flex-start;
-    }
-
-    .booking-option__price {
-        margin-left: 0;
-    }
-
-    .booking-choose {
-        margin-top: 5px;
-    }
-
-    .booking-next {
-        margin-top: 0;
+    .booking-panel__bottom {
         text-align: center;
     }
 
     .profile-tabs {
+        gap: 0 30px;
         margin-top: 50px;
     }
 
-    .services-grid,
-    .reviews-grid {
+    .services-grid {
         gap: 18px;
     }
 
     .service-card {
-        padding: 21px 17px 17px;
+        padding: 24px 20px 20px;
+    }
+
+    .service-card h3 {
+        font-size: 18px;
+    }
+
+    .review-card {
+        flex-basis: calc((100% - 22px) / 2);
+    }
+
+    .schedule-layout {
+        gap: 20px;
+    }
+
+    .calendar-panel {
+        padding: 24px 22px 26px;
+    }
+
+    .calendar-day__number {
+        font-size: 22px;
     }
 }
 
@@ -1150,7 +1549,6 @@
 
     .profile-portrait {
         width: min(100%, 420px);
-        aspect-ratio: 1 / 1;
         margin-inline: auto;
     }
 
@@ -1159,54 +1557,20 @@
     }
 
     .profile-info h1 {
+        margin-bottom: 18px;
         font-size: clamp(34px, 9vw, 45px);
     }
 
-    .profile-eyebrow {
-        margin-bottom: 13px;
-    }
-
     .profile-stats strong {
-        font-size: 22px;
+        font-size: 26px;
     }
 
     .booking-panel {
-        display: block;
         padding: 20px 16px;
-    }
-
-    .booking-panel h2 {
-        text-align: center;
-    }
-
-    .booking-divider {
-        margin: 10px auto 16px;
-    }
-
-    .booking-hint {
-        margin-bottom: 12px;
     }
 
     .booking-options {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .booking-option {
-        align-items: center;
-        flex-wrap: nowrap;
-        padding: 11px;
-    }
-
-    .booking-option__price {
-        margin-left: auto;
-    }
-
-    .booking-choose {
-        margin-top: 17px;
-    }
-
-    .booking-next {
-        margin-top: 15px;
     }
 
     .profile-tabs {
@@ -1214,10 +1578,12 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0 18px;
         margin-top: 38px;
+        padding-inline: 0;
     }
 
     .profile-tabs a {
-        font-size: 10px;
+        font-size: 11px;
+        letter-spacing: 1px;
         text-align: center;
     }
 
@@ -1227,23 +1593,31 @@
 
     .section-heading {
         gap: 10px;
-        font-size: clamp(21px, 6vw, 30px);
-        letter-spacing: 2px;
+        font-size: clamp(22px, 6.4vw, 30px);
+        letter-spacing: 1px;
     }
 
-    .section-heading__line:first-child::after,
-    .section-heading__line:last-child::after {
-        font-size: 12px;
+    .section-heading__title {
+        margin-inline: 4px;
+    }
+
+    .section-heading__star {
+        width: 15px;
+        height: 15px;
+    }
+
+    .section-heading__line {
+        flex: 1 1 14px;
+        max-width: 100px;
     }
 
     .section-subtitle {
         margin: 10px 0 24px;
-        font-size: 9px;
+        font-size: 10px;
         letter-spacing: 2px;
     }
 
-    .services-grid,
-    .reviews-grid {
+    .services-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
     }
@@ -1253,7 +1627,8 @@
     }
 
     .review-card {
-        padding: 18px;
+        flex-basis: 100%;
+        padding: 20px 18px 16px;
     }
 
     .schedule-layout {
@@ -1263,32 +1638,54 @@
 
     .calendar-panel,
     .schedule-summary {
-        padding: 17px;
+        padding: 18px 14px;
+    }
+
+    .calendar-header {
+        margin-bottom: 18px;
     }
 
     .calendar-header h3 {
-        font-size: 16px;
+        font-size: 18px;
     }
 
-    .calendar-grid,
-    .calendar-weekdays {
+    .calendar-week {
         gap: 4px;
     }
 
     .calendar-day {
-        min-height: 50px;
+        min-height: 58px;
+        padding: 4px 1px 10px;
+    }
+
+    .calendar-day__weekday {
+        font-size: 10px;
+    }
+
+    .calendar-day__number {
+        font-size: 18px;
+        line-height: 20px;
+    }
+
+    .calendar-day.has-slots::after {
+        bottom: 8px;
     }
 
     .time-slots {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .schedule-summary__icon {
-        margin-bottom: 12px;
+        gap: 8px;
     }
 
     .summary-divider {
         margin: 18px 0 12px;
+    }
+
+    .schedule-summary h3 {
+        font-size: 20px;
+    }
+
+    .summary-price #summary-price {
+        font-size: 28px;
     }
 }
 
