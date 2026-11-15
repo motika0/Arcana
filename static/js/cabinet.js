@@ -32,8 +32,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!configElement || !calendarGrid || !timeList || !monthLabel) return;
 
   const form = scheduleInput ? scheduleInput.closest("form") : null;
+  const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
   const timeBlock = timeList.closest(".time-slots");
   const config = JSON.parse(configElement.textContent);
+
+  const JOIN_MINUTES = 30;   // кнопка «Создать сеанс»
+  const CANCEL_MINUTES = 60; // отмена — не позднее чем за час
+
+  // Часы сервера: не зависим от часов компьютера пользователя
+  const clockOffset = config.now ? Date.parse(config.now) - Date.now() : 0;
+  const nowMs = () => Date.now() + clockOffset;
+  const minutesTo = (isoString) => (Date.parse(isoString) - nowMs()) / 60000;
 
   const monthNames = ["ЯНВАРЬ","ФЕВРАЛЬ","МАРТ","АПРЕЛЬ","МАЙ","ИЮНЬ","ИЮЛЬ","АВГУСТ","СЕНТЯБРЬ","ОКТЯБРЬ","НОЯБРЬ","ДЕКАБРЬ"];
   const pad = (n) => String(n).padStart(2, "0");
@@ -62,8 +71,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const isEditable = (key) => key >= todayIso;
 
   const slotsOf = (key) => schedule[key] || [];
+  const activeBookings = (slot) => (slot.bookings || []).filter((booking) => !booking.cancelled);
   const hasTimes = (key) => slotsOf(key).some((slot) => slot.time);
-  const hasBookings = (key) => slotsOf(key).some((slot) => slot.bookings && slot.bookings.length);
+  const hasBookings = (key) => slotsOf(key).some((slot) => activeBookings(slot).length);
 
   function sortSlots(key) {
     slotsOf(key).sort((a, b) => a.time.localeCompare(b.time));
@@ -132,13 +142,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let inputToFocus = null;
 
     slots.forEach((slot, index) => {
-      const booked = Boolean(slot.bookings && slot.bookings.length);
+      const booked = activeBookings(slot).length > 0;
+      const hasInfo = (slot.bookings || []).length > 0;
       const cell = document.createElement("div");
       cell.className = "time-slot";
       if (booked) cell.classList.add("is-booked");
       if (!editable) cell.classList.add("is-readonly");
 
-      if (booked) {
+      if (hasInfo) {
         const info = document.createElement("button");
         info.type = "button";
         info.className = "time-slot__info";
@@ -231,6 +242,177 @@ document.addEventListener("DOMContentLoaded", () => {
     popupButton = null;
   }
 
+  function addRow(container, label, value) {
+    const row = document.createElement("p");
+    row.className = "booking-popup__row";
+    const labelEl = document.createElement("span");
+    labelEl.textContent = `${label}: `;
+    row.append(labelEl, document.createTextNode(value));
+    container.append(row);
+  }
+
+  // Отменённая запись помечается во всех копиях расписания,
+  // чтобы кнопка «Сбросить изменения» не возвращала её обратно
+  function markCancelled(id, reason) {
+    [schedule, initialSchedule].forEach((source) => {
+      Object.values(source).forEach((slots) => {
+        slots.forEach((slot) => {
+          (slot.bookings || []).forEach((booking) => {
+            if (booking.id === id) {
+              booking.cancelled = true;
+              booking.status = "cancelled";
+              booking.reason = reason;
+            }
+          });
+        });
+      });
+    });
+  }
+
+  function renderCancelForm(item, booking) {
+    item.replaceChildren();
+
+    const cancelForm = document.createElement("form");
+    cancelForm.className = "booking-popup__form";
+
+    const label = document.createElement("label");
+    label.textContent = "Причина отмены";
+
+    const textarea = document.createElement("textarea");
+    textarea.name = "reason";
+    textarea.rows = 3;
+    textarea.maxLength = 1000;
+    textarea.required = true;
+    textarea.placeholder = "Укажите причину — клиент её увидит";
+    label.append(textarea);
+
+    const error = document.createElement("p");
+    error.className = "booking-popup__error";
+    error.setAttribute("role", "alert");
+
+    const actions = document.createElement("div");
+    actions.className = "booking-popup__actions";
+
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "booking-popup__button";
+    back.textContent = "Назад";
+    back.addEventListener("click", () => renderBookingItem(item, booking));
+
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "booking-popup__button booking-popup__button--primary";
+    submit.textContent = "Отменить запись";
+
+    actions.append(back, submit);
+    cancelForm.append(label, error, actions);
+
+    cancelForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const reason = textarea.value.trim();
+      if (!reason) {
+        error.textContent = "Укажите причину отмены.";
+        return;
+      }
+
+      submit.disabled = true;
+      error.textContent = "";
+
+      const body = new FormData();
+      body.append("reason", reason);
+
+      try {
+        const response = await fetch(booking.cancel_url, {
+          method: "POST",
+          body,
+          credentials: "same-origin",
+          headers: {
+            "X-CSRFToken": csrfInput ? csrfInput.value : "",
+            "X-Requested-With": "XMLHttpRequest"
+          }
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.ok) {
+          markCancelled(booking.id, reason);
+          const fresh = findBooking(booking.id) || booking;
+          renderBookingItem(item, fresh);
+          renderAll();
+        } else {
+          error.textContent = result.error || "Не удалось отменить запись.";
+          submit.disabled = false;
+        }
+      } catch (err) {
+        error.textContent = "Ошибка соединения. Попробуйте ещё раз.";
+        submit.disabled = false;
+      }
+    });
+
+    item.append(cancelForm);
+    textarea.focus();
+  }
+
+  function findBooking(id) {
+    for (const slots of Object.values(schedule)) {
+      for (const slot of slots) {
+        const found = (slot.bookings || []).find((booking) => booking.id === id);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  function renderBookingItem(item, booking) {
+    item.replaceChildren();
+
+    addRow(item, "Клиент", booking.name);
+    addRow(item, "Услуга", booking.service);
+    addRow(item, "Цена", booking.price);
+
+    if (booking.cancelled) {
+      addRow(item, "Статус", "Запись отменена");
+      if (booking.reason) addRow(item, "Причина", booking.reason);
+      return;
+    }
+
+    if (!["pending", "confirmed"].includes(booking.status)) return;
+
+    const actions = document.createElement("div");
+    actions.className = "booking-popup__actions";
+
+    const untilStart = minutesTo(booking.start);
+    const untilEnd = minutesTo(booking.end);
+
+    // За 30 минут до начала появляется кнопка создания сеанса
+    if (untilStart <= JOIN_MINUTES && untilEnd > 0) {
+      const join = document.createElement("a");
+      join.className = "booking-popup__button booking-popup__button--primary";
+      join.href = booking.room_url;
+      join.textContent = "Создать сеанс";
+      actions.append(join);
+    }
+
+    // Отменить можно не позднее чем за час
+    if (untilStart >= CANCEL_MINUTES) {
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "booking-popup__button";
+      cancel.textContent = "Отменить запись";
+      cancel.addEventListener("click", () => renderCancelForm(item, booking));
+      actions.append(cancel);
+    }
+
+    if (actions.children.length) item.append(actions);
+
+    if (untilStart < CANCEL_MINUTES && untilStart > 0) {
+      const note = document.createElement("p");
+      note.className = "booking-popup__note";
+      note.textContent = "Отмена недоступна менее чем за час до сеанса.";
+      item.append(note);
+    }
+  }
+
   function openPopup(button, slot) {
     if (!popup || !timeBlock) return;
     popup.replaceChildren();
@@ -238,21 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
     (slot.bookings || []).forEach((booking) => {
       const item = document.createElement("div");
       item.className = "booking-popup__item";
-
-      [
-        ["Клиент", booking.name],
-        ["Услуга", booking.service],
-        ["Цена", booking.price],
-        ["Телефон", booking.phone || "не указан"],
-      ].forEach(([label, value]) => {
-        const row = document.createElement("p");
-        row.className = "booking-popup__row";
-        const labelEl = document.createElement("span");
-        labelEl.textContent = `${label}: `;
-        row.append(labelEl, document.createTextNode(value));
-        item.append(row);
-      });
-
+      renderBookingItem(item, booking);
       popup.append(item);
     });
 

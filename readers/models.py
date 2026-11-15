@@ -260,6 +260,17 @@ class Booking(models.Model):
         choices=STATUS_CHOICES,
         default=STATUS_PENDING,
     )
+    cancel_reason = models.TextField(
+        blank=True,
+        verbose_name="Причина отмены",
+    )
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="cancelled_bookings",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

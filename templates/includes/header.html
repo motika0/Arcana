@@ -18,14 +18,24 @@
 
         <div class="site-header__left">
 
-            <a
-                class="button button--small button--outlined site-header__session"
-                href="/online-call/"
-                aria-label="Ближайший сеанс"
-            >
-                <span>Ближайший сеанс</span>
-                <span>Незапланирован</span>
-            </a>
+           {% if next_session_url %}
+    <a
+        class="button button--small button--outlined site-header__session"
+        href="{{ next_session_url }}"
+        aria-label="Ближайший сеанс: {{ next_session_text }}"
+    >
+        <span>Ближайший сеанс</span>
+        <span>{{ next_session_text }}</span>
+    </a>
+{% else %}
+    <span
+        class="button button--small button--outlined site-header__session"
+        aria-label="Ближайший сеанс не запланирован"
+    >
+        <span>Ближайший сеанс</span>
+        <span>Незапланирован</span>
+    </span>
+{% endif %}
 
             <nav
                 class="site-nav"

@@ -12,17 +12,17 @@
     <link rel="stylesheet" href="{% static 'css/online-call.css' %}">
 </head>
 
-<body class="online-call-page">
+<body class="online-call-page" data-session-start="{{ session_start }}">
     {% include 'includes/viewport-frame.html' %}
 
     <main class="online-call">
         <header class="online-call__top">
             <div class="online-call__session-info">
-                <span class="online-call__master">Анна Морозова</span>
+                <span class="online-call__master">{{ partner_name }}</span>
 
                 <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
 
-                <span class="online-call__service">Экспресс-расклад</span>
+                <span class="online-call__service">{{ service_name }}</span>
 
                 <div class="online-call__timer">
                     <img src="{% static 'img/icons/connect.png' %}" alt="">
@@ -38,10 +38,10 @@
 
         <section class="online-call__video" aria-label="Видеосвязь">
             <img class="online-call__master-video" src="{% static 'img/readers/master-online.png' %}"
-                alt="Таролог на видеосвязи" data-master-video>
+                alt="Собеседник на видеосвязи" data-master-video>
 
             <img class="online-call__self-video" src="{% static 'img/readers/stream.png' %}"
-                alt="Изображение пользователя" data-self-video>
+                alt="Ваше изображение" data-self-video>
         </section>
 
         <footer class="online-call__controls">
@@ -57,7 +57,7 @@
                 </button>
             </div>
 
-            <a class="online-call__leave" href="/accounts/">
+            <a class="online-call__leave" href="{{ leave_url }}">
                 <span>Покинуть сеанс</span>
             </a>
         </footer>
@@ -68,7 +68,7 @@
             <header class="online-call__chat-heading">
                 <div>
                     <span class="online-call__chat-title">Чат консультации</span>
-                    <span class="online-call__chat-master">Анна Морозова</span>
+                    <span class="online-call__chat-master">{{ partner_name }}</span>
                 </div>
 
                 <button class="online-call__chat-close" type="button" aria-label="Закрыть чат" data-chat-close>
@@ -78,7 +78,7 @@
 
             <div class="online-call__messages" data-chat-messages aria-live="polite">
                 <div class="online-call__message online-call__message--master">
-                    <span class="online-call__message-author">Анна Морозова</span>
+                    <span class="online-call__message-author">{{ partner_name }}</span>
                     <p>Здравствуйте! Если появятся вопросы по раскладу, можете написать сюда.</p>
                 </div>
             </div>

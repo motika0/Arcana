@@ -756,7 +756,7 @@
 .booking-popup {
     position: absolute;
     z-index: 5;
-    width: min(240px, 100%);
+    width: min(270px, 100%);
     padding: 12px 14px;
     color: var(--cabinet-white);
     font: 12px/1.6 "Alegreya", Georgia, serif;
@@ -775,6 +775,87 @@
 
 .booking-popup__row span {
     color: var(--cabinet-label);
+}
+
+.booking-popup__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.booking-popup__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid var(--cabinet-gold);
+    color: var(--cabinet-gold);
+    background: transparent;
+    font: 12px/1.3 "Alegreya", Georgia, serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.booking-popup__button:hover:not(:disabled) {
+    background: rgba(184, 153, 85, .15);
+}
+
+.booking-popup__button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.booking-popup__button--primary {
+    color: var(--cabinet-navy);
+    background: var(--cabinet-gold);
+}
+
+.booking-popup__button--primary:hover:not(:disabled) {
+    background: #d1b66f;
+}
+
+.booking-popup__note {
+    margin: 8px 0 0;
+    color: var(--cabinet-label);
+    font: 12px/1.5 "Alegreya", Georgia, serif;
+}
+
+/* Мини-форма причины отмены — как форма отзыва, но без оценки */
+.booking-popup__form {
+    display: grid;
+    gap: 8px;
+}
+
+.booking-popup__form label {
+    display: grid;
+    gap: 4px;
+    color: var(--cabinet-label);
+    font: 12px/24px "Alegreya", Georgia, serif;
+}
+
+.booking-popup__form textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid rgba(184, 153, 85, .88);
+    border-radius: 0;
+    outline: none;
+    color: var(--cabinet-white);
+    background: rgba(13, 45, 67, .42);
+    font: 13px/1.4 "Alegreya", Georgia, serif;
+    resize: vertical;
+}
+
+.booking-popup__error {
+    margin: 0;
+    color: #e49a9a;
+    font: 12px/1.4 "Alegreya", Georgia, serif;
+}
+
+.booking-popup__error:empty {
+    display: none;
 }
 
 /* ===== Сохранение изменений =====

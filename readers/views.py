@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
+from django.core.exceptions import PermissionDenied
 
 from accounts.models import Profile
 
@@ -157,7 +158,7 @@ def price_label(price):
 def build_schedule_data(reader, today):
     """
     Расписание таролога начиная с первого дня предыдущего месяца.
-    Для каждого времени — список записей клиентов (если они есть).
+    Для каждого времени — список записей клиентов (в том числе отменённых).
     """
     first_visible = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
 
@@ -175,17 +176,11 @@ def build_schedule_data(reader, today):
                 Booking.STATUS_PENDING,
                 Booking.STATUS_CONFIRMED,
                 Booking.STATUS_COMPLETED,
+                Booking.STATUS_CANCELLED,
             ],
         )
         .select_related("user", "service")
     )
-
-    profiles = {
-        profile.user_id: profile
-        for profile in Profile.objects.filter(
-            user_id__in={booking.user_id for booking in bookings}
-        )
-    }
 
     bookings_by_date = defaultdict(list)
 
@@ -194,19 +189,25 @@ def build_schedule_data(reader, today):
 
     def booking_payload(booking):
         user = booking.user
-        profile = profiles.get(booking.user_id)
-
-        phone = (
-            getattr(profile, "phone", "")
-            or getattr(user, "phone", "")
-            or ""
+        start = timezone.make_aware(
+            datetime.combine(booking.booking_date, booking.start_time)
+        )
+        end = timezone.make_aware(
+            datetime.combine(booking.booking_date, booking.end_time)
         )
 
         return {
+            "id": booking.pk,
             "name": user.get_full_name().strip() or user.username,
             "service": booking.service.name,
             "price": f"{format(booking.service.price, '.2f')} BYN",
-            "phone": str(phone),
+            "status": booking.status,
+            "cancelled": booking.status == Booking.STATUS_CANCELLED,
+            "reason": booking.cancel_reason,
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+           "room_url": reverse("accounts:online_call", args=[booking.pk]),
+            "cancel_url": reverse("readers:cancel_booking", args=[booking.pk]),
         }
 
     data = {}
@@ -233,10 +234,12 @@ def build_schedule_data(reader, today):
 
         day_slots.append(slot)
 
-    # Записи, для которых нет активной ячейки расписания,
-    # тоже должны быть видны таролог у.
+    # Активные записи без ячейки расписания тоже должны быть видны таролог у.
     for booking in bookings:
-        if booking.pk in matched_booking_ids:
+        if (
+            booking.pk in matched_booking_ids
+            or booking.status == Booking.STATUS_CANCELLED
+        ):
             continue
 
         key = booking.booking_date.isoformat()
@@ -1097,6 +1100,7 @@ def cabinet(request):
         "reviews_label": build_reviews_label(reader.review_count),
         "schedule_config": {
             "today": today.isoformat(),
+            "now": timezone.localtime().isoformat(),
             "schedule": build_schedule_data(reader, today),
         },
         "today": today,
@@ -1113,3 +1117,61 @@ def cabinet(request):
 def logout_view(request):
     auth_logout(request)
     return redirect("readers:catalog")
+@require_POST
+def cancel_booking(request, booking_id):
+    """Таролог отменяет запись с указанием причины (не позднее чем за 1 час)."""
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"ok": False, "error": "Войдите в аккаунт."},
+            status=401,
+        )
+
+    booking = get_object_or_404(
+        Booking.objects.select_related("tarot_reader__user"),
+        pk=booking_id,
+    )
+
+    if booking.tarot_reader.user_id != request.user.id:
+        return JsonResponse(
+            {"ok": False, "error": "Нет доступа к этой записи."},
+            status=403,
+        )
+
+    if booking.status not in (
+        Booking.STATUS_PENDING,
+        Booking.STATUS_CONFIRMED,
+    ):
+        return JsonResponse(
+            {"ok": False, "error": "Эта запись уже неактивна."},
+            status=400,
+        )
+
+    start = timezone.make_aware(
+        datetime.combine(booking.booking_date, booking.start_time)
+    )
+
+    if start - timezone.now() < timedelta(hours=1):
+        return JsonResponse(
+            {
+                "ok": False,
+                "error": "Отменить запись можно не позднее чем за 1 час до начала.",
+            },
+            status=400,
+        )
+
+    reason = request.POST.get("reason", "").strip()[:1000]
+
+    if not reason:
+        return JsonResponse(
+            {"ok": False, "error": "Укажите причину отмены."},
+            status=400,
+        )
+
+    booking.status = Booking.STATUS_CANCELLED
+    booking.cancel_reason = reason
+    booking.cancelled_by = request.user
+    booking.save(update_fields=["status", "cancel_reason", "cancelled_by"])
+
+    return JsonResponse({"ok": True})
+
+

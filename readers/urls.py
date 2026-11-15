@@ -4,6 +4,7 @@ from . import views
 app_name = "readers"
 urlpatterns = [
     path("", views.catalog, name="catalog"),
+path("booking/<int:booking_id>/cancel/", views.cancel_booking, name="cancel_booking"),
     path(
         "<int:reader_id>-<slug:reader_slug>/",
         views.profile,
