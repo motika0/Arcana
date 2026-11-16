@@ -7,23 +7,61 @@ document.addEventListener("DOMContentLoaded", () => {
         ? JSON.parse(dataElement.textContent)
         : { today: "", services: [], slots: {} };
 
-    // ------------------------------------------------------
-    // Избранное — пока только визуальное состояние
+       // ------------------------------------------------------
+    // Избранное
     // ------------------------------------------------------
 
     const favoriteButton = page.querySelector(".profile-favorite");
     const favoriteIcon = page.querySelector(".profile-favorite__icon");
     const favoriteLabel = page.querySelector(".profile-favorite__label");
+    const favoriteCsrf = page.querySelector("#booking-csrf input[name='csrfmiddlewaretoken']");
 
-    favoriteButton?.addEventListener("click", () => {
-        const nextActive = favoriteButton.getAttribute("aria-pressed") !== "true";
-
-        favoriteButton.setAttribute("aria-pressed", String(nextActive));
-        if (favoriteIcon) favoriteIcon.textContent = nextActive ? "♥" : "♡";
+    function renderFavorite(active) {
+        if (!favoriteButton) return;
+        favoriteButton.setAttribute("aria-pressed", String(active));
+        if (favoriteIcon) favoriteIcon.textContent = active ? "♥" : "♡";
         if (favoriteLabel) {
-            favoriteLabel.textContent = nextActive
+            favoriteLabel.textContent = active
                 ? "Добавлено в избранное"
                 : "Добавить в избранное";
+        }
+    }
+
+    renderFavorite(Boolean(data.is_favorite));
+
+    favoriteButton?.addEventListener("click", async () => {
+        if (!data.authenticated) {
+            window.location.href = "/?auth=login";
+            return;
+        }
+
+        if (data.is_owner) {
+            alert("Нельзя добавить в избранное самого себя.");
+            return;
+        }
+
+        favoriteButton.disabled = true;
+
+        try {
+            const response = await fetch(data.favorite_url, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "X-CSRFToken": favoriteCsrf ? favoriteCsrf.value : "",
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+            const result = await response.json().catch(() => ({}));
+
+            if (response.ok && result.ok) {
+                renderFavorite(result.favorited);
+            } else {
+                alert(result.error || "Не удалось изменить избранное.");
+            }
+        } catch (error) {
+            alert("Ошибка соединения. Попробуйте ещё раз.");
+        } finally {
+            favoriteButton.disabled = false;
         }
     });
 

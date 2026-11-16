@@ -1,12 +1,11 @@
-
 {% extends "base.html" %}
 {% load static %}
 
 {% block title %}Личный кабинет — ARCANA{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/account.css' %}">
- <link rel="stylesheet" href="{% static 'css/common.css' %}">
+<link rel="stylesheet" href="{% static 'css/account.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/common.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -21,12 +20,11 @@
         <span class="ambient-orb ambient-orb--right ambient-orb--five"></span>
     </div>
 
-
     <main class="user-cabinet__main">
 
         <!-- Заголовок страницы -->
         <header class="user-cabinet__title">
-            <h1>Личный кабинет</h1>
+            <h1>Личный<br class="user-cabinet__break"> кабинет</h1>
             <div class="user-cabinet__title-ornament" aria-hidden="true">
                 <span></span>
                 <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
@@ -57,7 +55,7 @@
                     </a>
 
                     <a class="user-sidebar__link" href="#user-favorites">
-                        <img src="{% static 'img/icons/utility-icon-3.png' %}" alt="">
+                        <img src="{% static 'img/icons/like.png' %}" alt="">
                         <span>Избранное</span>
                     </a>
 
@@ -89,6 +87,11 @@
             <!-- Правая колонка -->
             <div class="user-cabinet__content">
 
+                <header class="user-welcome">
+                    <h2>Добро пожаловать, {{ request.user.first_name|default:request.user.username }}</h2>
+                    <p>Продолжи свой путь или вернись к предыдущим гаданиям</p>
+                </header>
+
                 <!-- Профиль пользователя -->
                 <section class="user-panel user-profile deco-frame" id="user-profile">
 
@@ -99,91 +102,114 @@
                         aria-hidden="true"
                     >
 
-                    <div class="user-profile__welcome">
-                        <h2>Добро пожаловать, {{ request.user.first_name|default:"Павел" }}</h2>
-                        <p>Продолжи свой путь или вернись к предыдущим гаданиям</p>
-                    </div>
-
-                    <div class="user-profile__body">
-
-                        <div class="user-profile__photo-column">
-                            <div class="user-profile__photo-frame">
-                                <img
-                                    src="{% static 'img/readers/pavel.png' %}"
-                                    alt="Фото пользователя"
-                                    class="user-profile__photo"
-                                >
-                            </div>
-
-                            <label class="user-profile__photo-edit" for="user-photo">
-                                Изменить фото
-                            </label>
-                        </div>
-
-                        <div class="user-profile__details">
-
-                            <div class="user-profile__topline">
-                                <h3>{{ request.user.first_name|default:"Павел" }}</h3>
-
-                                <button
-                                    class="user-profile__edit"
-                                    type="button"
-                                    data-edit-profile
-                                >
-                                    <span>Редактировать профиль</span>
-                                    <span class="user-profile__edit-pencil" aria-hidden="true">↗</span>
-                                </button>
-                            </div>
-
-                            <p class="user-profile__joined">
-                                На платформе с сентября 2026
-                            </p>
-
-                            <div class="user-profile__contacts">
-
-                                <label class="user-contact">
-                                    <span>
-                                        <span class="user-contact__icon" aria-hidden="true">♧</span>
-                                        Телефон
-                                    </span>
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        value="{{ request.user.profile.phone|default:'+375336587234' }}"
-                                        readonly
-                                    >
-                                </label>
-
-                                <label class="user-contact">
-                                    <span>
-                                        <span class="user-contact__icon" aria-hidden="true">✉</span>
-                                        Mail
-                                    </span>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value="{{ request.user.email|default:'pavel_krotov_igor@mail.com' }}"
-                                        readonly
-                                    >
-                                </label>
-
-                            </div>
-                        </div>
-
-                    </div>
-
                     <form
-                        class="user-profile__hidden-form"
+                        class="user-profile__form"
                         method="post"
                         enctype="multipart/form-data"
+                        action="{% url 'accounts:profile_update' %}"
                         data-profile-form
+                        novalidate
                     >
                         {% csrf_token %}
-                        <input type="file" id="user-photo" name="photo" accept="image/*">
-                        <input type="text" name="first_name" value="{{ request.user.first_name|default:'Павел' }}">
-                        <input type="tel" name="profile_phone" value="{{ request.user.profile.phone|default:'+375336587234' }}">
-                        <input type="email" name="profile_email" value="{{ request.user.email|default:'pavel_krotov_igor@mail.com' }}">
-                        <button type="submit">Сохранить</button>
+
+                        <div class="user-profile__body">
+
+                            <div class="user-profile__photo-column">
+                                <div class="user-profile__photo-frame">
+                                    <div class="user-profile__photo-box">
+                                        <img
+                                            src="{% if photo_url %}{{ photo_url }}{% else %}{% static 'img/readers/pavel.png' %}{% endif %}"
+                                            alt="Фото пользователя"
+                                            class="user-profile__photo"
+                                        >
+                                    </div>
+
+                                    <label class="user-profile__photo-edit" for="user-photo">
+                                        Изменить фото
+                                    </label>
+
+                                    <input
+                                        class="user-profile__file"
+                                        type="file"
+                                        id="user-photo"
+                                        name="photo"
+                                        accept="image/*"
+                                    >
+
+                                    <img class="user-profile__star user-profile__star--top" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
+                                    <img class="user-profile__star user-profile__star--right" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
+                                    <img class="user-profile__star user-profile__star--bottom" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
+                                    <img class="user-profile__star user-profile__star--left" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
+                                </div>
+                            </div>
+
+                            <div class="user-profile__details">
+
+                                <div class="user-profile__topline">
+                                    <input
+                                        class="user-profile__name"
+                                        type="text"
+                                        name="first_name"
+                                        value="{{ request.user.first_name }}"
+                                        maxlength="150"
+                                        aria-label="Имя"
+                                        placeholder="Ваше имя"
+                                        data-profile-field
+                                        readonly
+                                    >
+
+                                    <button
+                                        class="user-profile__edit"
+                                        type="button"
+                                        data-edit-profile
+                                        style="--edit-bg: url('{% static 'img/cards/button_special_2.png' %}');"
+                                    >
+                                        <span data-edit-label>Редактировать профиль</span>
+                                    </button>
+                                </div>
+
+                                <p class="user-profile__joined">
+                                    На платформе с {{ request.user.date_joined|date:"E Y" }}
+                                </p>
+
+                                <div class="user-profile__contacts">
+
+                                    <label class="user-contact">
+                                        <span class="user-contact__label">
+                                            <img class="user-contact__icon" src="{% static 'img/icons/call.png' %}" alt="">
+                                            Телефон
+                                        </span>
+                                        <input
+                                            type="tel"
+                                            name="phone"
+                                            value="{{ phone_value }}"
+                                            data-profile-field
+                                            readonly
+                                        >
+                                    </label>
+
+                                    <label class="user-contact">
+                                        <span class="user-contact__label">
+                                            <span class="user-contact__icon user-contact__icon--text" aria-hidden="true">✉</span>
+                                            Mail
+                                        </span>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            value="{{ request.user.email }}"
+                                            placeholder="Не указан"
+                                            data-profile-field
+                                            readonly
+                                        >
+                                    </label>
+
+                                </div>
+
+                                <p class="user-form-status" data-profile-status role="status"></p>
+                            </div>
+
+                        </div>
+
                     </form>
 
                 </section>
@@ -199,40 +225,40 @@
                     >
 
                     <h2 class="user-panel__heading">
-                        <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                        <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                         Ваша статистика
                     </h2>
 
                     <div class="user-statistics__grid">
 
                         <article class="user-statistic">
-                            <img src="{% static 'img/icons/gadanya.png' %}" alt="">
+                            <img src="{% static 'img/icons/gad.png' %}" alt="">
                             <strong>{{ readings_count|default:"12" }}</strong>
                             <span>Проведенных гаданий</span>
                         </article>
 
                         <article class="user-statistic">
-                            <img src="{% static 'img/icons/utility-icon-3.png' %}" alt="">
-                            <strong>{{ favorites_count|default:"3" }}</strong>
+                            <img src="{% static 'img/icons/like_big.png' %}" alt="">
+                            <strong data-favorites-count>{{ favorites_count }}</strong>
                             <span>Избранных таролога</span>
                         </article>
 
                         <article class="user-statistic">
-                            <img src="{% static 'img/icons/calendar.png' %}" alt="">
-                            <strong>{{ upcoming_bookings_count|default:"2" }}</strong>
+                            <img src="{% static 'img/icons/bron.png' %}" alt="">
+                            <strong>{{ upcoming_bookings_count }}</strong>
                             <span>Предстоящие записи</span>
                         </article>
 
                         <article class="user-statistic">
                             <img src="{% static 'img/icons/empty_star.png' %}" alt="">
-                            <strong>{{ reviews_count|default:"5" }}</strong>
+                            <strong>{{ reviews_count }}</strong>
                             <span>Оставленных отзывов</span>
                         </article>
 
                     </div>
                 </section>
 
-                <!-- История гаданий -->
+                <!-- История гаданий (пока без изменений) -->
                 <section class="user-panel user-readings deco-frame" id="user-readings">
 
                     <img
@@ -244,7 +270,7 @@
 
                     <div class="user-panel__heading-row">
                         <h2 class="user-panel__heading">
-                            <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                            <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                             Ваши гадания
                         </h2>
                         <a class="user-panel__all" href="/reading/">
@@ -309,67 +335,80 @@
 
                     <div class="user-panel__heading-row">
                         <h2 class="user-panel__heading">
-                            <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                            <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                             Избранные тарологи
                         </h2>
-                        <a class="user-panel__all" href="/tarologists/">
-                            Все избранные <span aria-hidden="true">→</span>
-                        </a>
+
+                        <button
+                            class="user-panel__all"
+                            type="button"
+                            aria-expanded="false"
+                            data-list-toggle="favorites"
+                            data-collapsed-label="Все избранные"
+                            data-expanded-label="Свернуть"
+                            {% if favorites_count <= 3 %}hidden{% endif %}
+                        >
+                            <span data-toggle-label>Все избранные</span> <span aria-hidden="true">→</span>
+                        </button>
                     </div>
 
-                    <div class="favorite-cards">
+                    <div class="favorite-cards" data-list="favorites">
 
-                        {% for favorite in favorite_readers %}
-                        <a class="favorite-card" href="{{ favorite.get_absolute_url|default:'/tarologists/' }}">
+                        {% for item in favorite_readers %}
+                        <article
+                            class="favorite-card"
+                            data-list-item
+                            data-remove-url="{{ item.toggle_url }}"
+                        >
+                            <a class="favorite-card__link" href="{{ item.url }}" aria-label="Открыть профиль: {{ item.name }}"></a>
 
                             <div class="favorite-card__photo">
                                 <img
-                                    src="{% if favorite.photo %}{{ favorite.photo.url }}{% else %}{% static 'img/readers/master.png' %}{% endif %}"
-                                    alt="{{ favorite.pseudonym|default:'Таролог' }}"
+                                    src="{% if item.photo %}{{ item.photo }}{% else %}{% static 'img/readers/master.png' %}{% endif %}"
+                                    alt="{{ item.name }}"
                                 >
                             </div>
 
                             <div class="favorite-card__info">
-                                <h3>{{ favorite.pseudonym|default:"Анна Морозова" }}</h3>
-                                <p>4.9 <span aria-label="5 звёзд">★★★★★</span></p>
+                                <h3>{{ item.name }}</h3>
+                                <p class="favorite-card__rating">
+                                    <span>{{ item.rating }}</span>
+                                    <span class="user-stars" aria-hidden="true">
+                                        {% for star in item.stars %}
+                                            {% if star == "full" %}
+                                                <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+                                            {% elif star == "half" %}
+                                                <img src="{% static 'img/icons/decorative-icon-2_empty_half.png' %}" alt="">
+                                            {% else %}
+                                                <img src="{% static 'img/icons/decorative-icon-2_empty.png' %}" alt="">
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </p>
                             </div>
 
-                            <img
+                            <button
                                 class="favorite-card__heart"
-                                src="{% static 'img/icons/fill_heart.png' %}"
-                                alt="В избранном"
+                                type="button"
+                                aria-label="Убрать из избранного"
+                                data-favorite-remove
                             >
-
-                        </a>
-                        {% empty %}
-
-                        {% for item in "123" %}
-                        <a class="favorite-card" href="/tarologists/">
-
-                            <div class="favorite-card__photo">
-                                <img src="{% static 'img/readers/master.png' %}" alt="Анна Морозова">
-                            </div>
-
-                            <div class="favorite-card__info">
-                                <h3>Анна Морозова</h3>
-                                <p>4.9 <span aria-label="5 звёзд">★★★★★</span></p>
-                            </div>
-
-                            <img
-                                class="favorite-card__heart"
-                                src="{% static 'img/icons/fill_heart.png' %}"
-                                alt="В избранном"
-                            >
-
-                        </a>
-                        {% endfor %}
-
+                                <img src="{% static 'img/icons/fill_heart.png' %}" alt="">
+                            </button>
+                        </article>
                         {% endfor %}
 
                     </div>
+
+                    <p class="user-panel__empty" data-list-empty="favorites" {% if favorites_count %}hidden{% endif %}>
+                        У вас пока нет избранных тарологов.
+                        <a href="/tarologists/">Перейти в каталог</a>
+                    </p>
+
+                    <p class="user-form-status" data-favorites-status role="status"></p>
                 </section>
 
-                <!-- Предстоящие записи -->
+                <!-- Записи -->
                 <section class="user-panel user-bookings deco-frame" id="user-bookings">
 
                     <img
@@ -381,79 +420,79 @@
 
                     <div class="user-panel__heading-row">
                         <h2 class="user-panel__heading">
-                            <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                            <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                             Ваши записи
                         </h2>
-                        <a class="user-panel__all" href="/tarologists/">
-                            Все записи <span aria-hidden="true">→</span>
-                        </a>
+
+                        <button
+                            class="user-panel__all"
+                            type="button"
+                            aria-expanded="false"
+                            data-list-toggle="bookings"
+                            data-collapsed-label="Все записи"
+                            data-expanded-label="Свернуть"
+                            {% if upcoming_bookings|length <= 3 %}hidden{% endif %}
+                        >
+                            <span data-toggle-label>Все записи</span> <span aria-hidden="true">→</span>
+                        </button>
                     </div>
 
-                    <div class="booking-list">
+                    <div class="booking-list" data-list="bookings">
 
-                        {% for booking in upcoming_bookings %}
-                        <article class="booking-row">
+                        {% for item in upcoming_bookings %}
+                        <article class="booking-row booking-row--{{ item.kind }}" data-list-item>
 
                             <div class="booking-row__date">
-                                <strong>{{ booking.date|date:"j"|default:"12" }}</strong>
-                                <span>{{ booking.date|date:"F Y"|default:"октября 2026" }}</span>
+                                <strong>{{ item.booking.booking_date|date:"j" }}</strong>
+                                <span>{{ item.booking.booking_date|date:"E Y" }}</span>
                             </div>
 
                             <time class="booking-row__time">
-                                {{ booking.time|default:"16:00" }}
+                                {{ item.booking.start_time|time:"H:i" }}
                             </time>
 
                             <div class="booking-row__service">
-                                <strong>{{ booking.service.name|default:"Индивидуальная" }}</strong>
-                                <span>{{ booking.reader.pseudonym|default:"Анна Морозова" }}</span>
+                                <strong>{{ item.booking.service.name }}</strong>
+                                <a class="booking-row__reader" href="{{ item.reader_url }}">{{ item.reader_name }}</a>
                             </div>
 
                             <div class="booking-row__format">
-                                <img src="{% static 'img/icons/video.png' %}" alt="">
-                                <span>Видеозвонок</span>
+                                {% if item.format_icon == "chat" %}
+                                    <img src="{% static 'img/icons/chat.png' %}" alt="">
+                                {% elif item.format_icon == "audio" %}
+                                    <img src="{% static 'img/icons/audio.png' %}" alt="">
+                                {% else %}
+                                    <img src="{% static 'img/icons/video.png' %}" alt="">
+                                {% endif %}
+                                <span>{{ item.format_name }}</span>
                             </div>
 
-                            <a class="booking-row__details" href="{{ booking.get_absolute_url|default:'/tarologists/' }}">
-                                Подробнее
-                            </a>
+                            {% if item.join_url %}
+                                <a class="booking-row__status booking-row__status--live" href="{{ item.join_url }}">{{ item.label }}</a>
+                            {% else %}
+                                <span class="booking-row__status booking-row__status--{{ item.kind }}">{{ item.label }}</span>
+                            {% endif %}
+
+                            {% if item.reason %}
+                                <p class="booking-row__reason">Причина отмены: {{ item.reason }}</p>
+                            {% endif %}
 
                         </article>
-                        {% empty %}
-
-                        {% for item in "123" %}
-                        <article class="booking-row">
-
-                            <div class="booking-row__date">
-                                <strong>12</strong>
-                                <span>октября 2026</span>
-                            </div>
-
-                            <time class="booking-row__time">16:00</time>
-
-                            <div class="booking-row__service">
-                                <strong>Индивидуальная</strong>
-                                <span>Анна Морозова</span>
-                            </div>
-
-                            <div class="booking-row__format">
-                                <img src="{% static 'img/icons/video.png' %}" alt="">
-                                <span>Видеозвонок</span>
-                            </div>
-
-                            <a class="booking-row__details" href="/tarologists/">
-                                Подробнее
-                            </a>
-
-                        </article>
-                        {% endfor %}
-
                         {% endfor %}
 
                     </div>
+
+                    {% if not upcoming_bookings %}
+                    <p class="user-panel__empty">
+                        У вас пока нет предстоящих записей.
+                        <a href="/tarologists/">Выбрать таролога</a>
+                    </p>
+                    {% endif %}
+
                 </section>
 
                 <!-- Настройки аккаунта -->
-                <section class="user-panel user-settings deco-frame" id="user-settings">
+                <section class="user-panel user-settings deco-frame" id="user-settings" data-settings>
 
                     <img
                         class="user-panel__edge"
@@ -463,14 +502,63 @@
                     >
 
                     <h2 class="user-panel__heading">
-                        <span class="user-panel__heading-star" aria-hidden="true">✦</span>
+                        <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
                         Настройки аккаунта
                     </h2>
 
                     <div class="user-settings__links">
-                        <a href="/accounts/password_change/">Изменить пароль</a>
-                        <a href="/accounts/delete/">Удалить аккаунт</a>
+                        <button class="user-settings__toggle" type="button" aria-expanded="false" data-settings-mode="password">
+                            Изменить пароль
+                        </button>
+                        <button class="user-settings__toggle" type="button" aria-expanded="false" data-settings-mode="delete">
+                            Удалить аккаунт
+                        </button>
                     </div>
+
+                    <form
+                        class="user-settings__form"
+                        method="post"
+                        action="{% url 'accounts:password_change' %}"
+                        data-settings-panel="password"
+                        data-settings-form
+                        hidden
+                    >
+                        <label>
+                            <span>Введите прошлый пароль</span>
+                            <input type="password" name="old_password" autocomplete="current-password" required>
+                        </label>
+
+                        <label>
+                            <span>Введите новый пароль</span>
+                            <input type="password" name="new_password" autocomplete="new-password" required>
+                        </label>
+
+                        <button class="user-settings__submit" type="submit">Сохранить</button>
+                        <p class="user-form-status" data-form-status role="status"></p>
+                    </form>
+
+                    <form
+                        class="user-settings__form"
+                        method="post"
+                        action="{% url 'accounts:account_delete' %}"
+                        data-settings-panel="delete"
+                        data-settings-form
+                        data-confirm-fields="password,password_confirm"
+                        hidden
+                    >
+                        <label>
+                            <span>Введите пароль для удаления</span>
+                            <input type="password" name="password" autocomplete="current-password" required>
+                        </label>
+
+                        <label>
+                            <span>Подтвердите пароль</span>
+                            <input type="password" name="password_confirm" autocomplete="current-password" required>
+                        </label>
+
+                        <button class="user-settings__submit user-settings__submit--danger" type="submit">Подтвердить удаление</button>
+                        <p class="user-form-status" data-form-status role="status"></p>
+                    </form>
 
                 </section>
 
@@ -479,10 +567,9 @@
 
     </main>
 
-
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/user-cabinet.js' %}" defer></script>
+<script src="{% static 'js/user-cabinet.js' %}?v=4" defer></script>
 {% endblock %}

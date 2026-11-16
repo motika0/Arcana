@@ -1,4 +1,3 @@
-
 @font-face {
     font-family: "Greta Deco";
     src: url("../fonts/greta-deco.ttf") format("truetype");
@@ -15,7 +14,8 @@
     --uc-bg-light: #1C365D;
     --uc-white: #FFFDD0;
     --uc-text: #FFFFFF;
-    --uc-border: rgba(184, 153, 85, .88);
+    --uc-label: #9A9080;
+    --uc-edge-w: 54px; /* ширина боковой картинки tarot-card-edge-3 */
 
     position: relative;
     isolation: isolate;
@@ -30,13 +30,13 @@
     box-sizing: border-box;
 }
 
-.user-cabinet a {
+/* :where() обнуляет специфичность — сброс не перебивает стили компонентов */
+.user-cabinet :where(a) {
     color: inherit;
     text-decoration: none;
 }
 
-.user-cabinet button,
-.user-cabinet input {
+.user-cabinet :where(button, input) {
     font: inherit;
 }
 
@@ -62,6 +62,10 @@
     font: 400 clamp(32px, 3vw, 46px)/1.15 "Greta Deco", Georgia, serif;
     letter-spacing: .13em;
     text-transform: uppercase;
+}
+
+.user-cabinet__break {
+    display: block;
 }
 
 .user-cabinet__title-ornament {
@@ -161,12 +165,15 @@
     transition: color .2s ease, background .2s ease;
 }
 
+/* Все иконки приводятся к одному цвету независимо от цвета исходной PNG */
 .user-sidebar__link img {
     width: 20px;
     height: 20px;
     flex: 0 0 20px;
     object-fit: contain;
-    opacity: .9;
+    opacity: .85;
+    filter: brightness(0) invert(1);
+    transition: filter .2s ease, opacity .2s ease;
 }
 
 .user-sidebar__link:hover {
@@ -174,13 +181,13 @@
 }
 
 .user-sidebar__link.is-active {
-    min-height: 42px;
     color: var(--uc-white);
     background: var(--uc-gold);
     clip-path: polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%);
 }
 
 .user-sidebar__link.is-active img {
+    opacity: 1;
     filter: brightness(0) saturate(100%) invert(15%) sepia(24%) saturate(1367%) hue-rotate(158deg);
 }
 
@@ -220,7 +227,7 @@
     justify-content: center;
     gap: 10px;
     border: 1px solid var(--uc-gold);
-    color: var(--uc-gold) !important;
+    color: var(--uc-gold);
     font: 400 12px "Greta Deco", Georgia, serif;
     letter-spacing: .12em;
     text-transform: uppercase;
@@ -248,23 +255,42 @@
     min-width: 0;
 }
 
+.user-welcome {
+    margin: 0 0 -4px;
+}
+
+.user-welcome h2 {
+    margin: 0 0 6px;
+    color: var(--uc-gold);
+    font: 700 24px/1.25 "Alegreya", Georgia, serif;
+    letter-spacing: .12em;
+}
+
+.user-welcome p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, .9);
+}
+
 .user-panel {
     position: relative;
     min-width: 0;
     padding: 22px 24px;
 }
 
+/* Боковая картинка: снаружи рамки, касается её грани, не пересекает */
 .user-panel__edge {
     position: absolute;
     top: 50%;
-    right: -24px;
-    width: 54px;
-    height: 179px;
+    left: calc(100% + 1px);
+    z-index: 1;
+    width: var(--uc-edge-w);
+    height: auto;
+    aspect-ratio: 54 / 179;
     max-width: none;
     transform: translateY(-50%);
     object-fit: contain;
     pointer-events: none;
-    z-index: 2;
 }
 
 .user-panel__heading {
@@ -279,8 +305,11 @@
 }
 
 .user-panel__heading-star {
-    font: 20px/1 Georgia, serif;
-    letter-spacing: 0;
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    object-fit: contain;
 }
 
 .user-panel__heading-row {
@@ -291,17 +320,75 @@
     margin-bottom: 18px;
 }
 
-.user-panel__all {
+.user-cabinet .user-panel__all {
     flex: 0 0 auto;
-    color: var(--uc-gold) !important;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--uc-gold);
     font-size: 12px;
-    text-decoration: underline !important;
+    text-decoration: underline;
     text-underline-offset: 4px;
+    cursor: pointer;
 }
 
-.user-panel__all span {
+.user-cabinet .user-panel__all[hidden] {
+    display: none;
+}
+
+.user-panel__all span:last-child {
     font-size: 18px;
     text-decoration: none;
+    display: inline-block;
+}
+
+.user-panel__empty {
+    margin: 0;
+    color: var(--uc-label);
+    font-size: 13px;
+}
+
+.user-panel__empty[hidden] {
+    display: none;
+}
+
+.user-panel__empty a {
+    color: var(--uc-gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Статус действия (сохранено / ошибка) */
+.user-form-status {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--uc-white);
+}
+
+.user-form-status:empty {
+    display: none;
+}
+
+.user-form-status.is-error {
+    color: #e49a9a;
+}
+
+/* Тонкая золотая прокрутка списков */
+.favorite-cards.is-expanded,
+.booking-list.is-expanded {
+    scrollbar-width: thin;
+    scrollbar-color: var(--uc-gold) transparent;
+}
+
+.favorite-cards.is-expanded::-webkit-scrollbar,
+.booking-list.is-expanded::-webkit-scrollbar {
+    width: 4px;
+}
+
+.favorite-cards.is-expanded::-webkit-scrollbar-thumb,
+.booking-list.is-expanded::-webkit-scrollbar-thumb {
+    background: var(--uc-gold);
 }
 
 /* =========================================================
@@ -309,61 +396,118 @@
    ========================================================= */
 
 .user-profile {
-    padding: 20px 24px 22px;
+    padding: 22px 24px 24px;
 }
 
-.user-profile__welcome {
-    margin: 0 0 20px;
-}
-
-.user-profile__welcome h2 {
-    margin: 0 0 5px;
-    color: var(--uc-gold);
-    font: 700 clamp(20px, 1.8vw, 26px)/1.25 "Alegreya", Georgia, serif;
-    letter-spacing: .12em;
-}
-
-.user-profile__welcome p {
+.user-profile__form {
     margin: 0;
-    font-size: 14px;
-    color: rgba(255, 255, 255, .9);
 }
 
 .user-profile__body {
     display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
-    gap: 22px;
-    align-items: center;
+    grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
 }
 
 .user-profile__photo-column {
     min-width: 0;
 }
 
+/* Квадратная рамка: фото сверху, кнопка «Изменить фото» снизу на сплошном фоне,
+   четыре звезды стоят по серединам сторон */
 .user-profile__photo-frame {
-    padding: 4px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 1 / 1;
     border: 1px solid var(--uc-gold);
+    background: var(--uc-bg);
+}
+
+.user-profile__photo-frame:focus-within {
+    outline: 2px solid var(--uc-gold);
+    outline-offset: 3px;
+}
+
+.user-profile__photo-box {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .user-profile__photo {
     display: block;
     width: 100%;
-    aspect-ratio: 3 / 4;
+    height: 100%;
     object-fit: cover;
     object-position: center;
 }
 
 .user-profile__photo-edit {
-    min-height: 27px;
-    padding: 4px;
+    flex: 0 0 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--uc-gold);
-    border-top: 0;
+    padding: 0 6px;
+    border-top: 1px solid var(--uc-gold);
     color: var(--uc-gold);
-    font-size: 12px;
+    background: var(--uc-bg);
+    font-size: 13px;
+    line-height: 1;
+    text-align: center;
     cursor: pointer;
+    transition: background .2s ease;
+}
+
+.user-profile__photo-edit:hover {
+    background: #123a56;
+}
+
+/* Системное поле выбора файла скрыто, работает через label */
+.user-profile__file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.user-profile__star {
+    position: absolute;
+    z-index: 3;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.user-profile__star--top {
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.user-profile__star--bottom {
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.user-profile__star--left {
+    top: 50%;
+    left: -10px;
+    transform: translateY(-50%);
+}
+
+.user-profile__star--right {
+    top: 50%;
+    right: -10px;
+    transform: translateY(-50%);
 }
 
 .user-profile__details {
@@ -375,130 +519,144 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 12px 24px;
 }
 
-.user-profile__topline h3 {
-    min-width: 120px;
-    flex: 1;
+.user-cabinet .user-profile__name {
+    -webkit-appearance: none;
+    appearance: none;
+    width: min(260px, 100%);
+    min-width: 0;
+    height: 38px;
     margin: 0;
-    padding: 6px 10px;
-    border: 1px solid rgba(184, 153, 85, .7);
+    padding: 6px 12px;
+    border: 1px solid rgba(184, 153, 85, .85);
+    border-radius: 0;
+    outline: none;
     color: var(--uc-gold);
-    font: 400 13px "Greta Deco", Georgia, serif;
+    background: rgba(13, 45, 67, .45);
+    font: 400 13px/1.2 "Greta Deco", Georgia, serif;
     letter-spacing: .12em;
 }
 
-.user-profile__edit {
+.user-cabinet .user-profile__name::placeholder {
+    color: rgba(184, 153, 85, .5);
+}
+
+/* Кнопка «Редактировать профиль»: фон — картинка button_special_2 */
+.user-cabinet .user-profile__edit {
+    -webkit-appearance: none;
+    appearance: none;
     position: relative;
-    min-height: 38px;
+    flex: 0 0 auto;
+    width: 260px;
     max-width: 100%;
-    padding: 7px 16px;
-    border: 1px solid var(--uc-gold);
-    border-radius: 24px;
+    height: 48px;
+    margin: 0;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 0;
+    background: var(--edit-bg, none) center / 100% 100% no-repeat;
     color: var(--uc-gold);
-    background: transparent;
-    font: 400 10px "Greta Deco", Georgia, serif;
-    letter-spacing: .08em;
+    font: 400 11px/1 "Greta Deco", Georgia, serif;
+    letter-spacing: .14em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
+    transition: filter .2s ease, color .2s ease;
 }
 
-.user-profile__edit::before {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    border: 1px solid rgba(184, 153, 85, .55);
-    border-radius: 20px;
-    pointer-events: none;
+.user-cabinet .user-profile__edit:hover {
+    filter: brightness(1.25);
 }
 
-.user-profile__edit-pencil {
-    padding-left: 5px;
-    font-size: 16px;
+.user-cabinet .user-profile__edit.is-save {
+    color: var(--uc-white);
+    filter: drop-shadow(0 0 6px rgba(184, 153, 85, .75));
+}
+
+.user-cabinet .user-profile__edit:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
 .user-profile__joined {
-    margin: 12px 0 18px;
+    margin: 14px 0 16px;
     font-size: 13px;
 }
 
+/* Телефон и почта — на одном уровне */
 .user-profile__contacts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 12px 24px;
-    padding-top: 12px;
+    padding-top: 14px;
     border-top: 1px solid var(--uc-gold);
 }
 
 .user-contact {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     min-width: 0;
 }
 
-.user-contact > span {
+.user-contact__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 24px;
     color: var(--uc-gold);
     font-size: 12px;
     letter-spacing: .08em;
 }
 
 .user-contact__icon {
-    margin-right: 6px;
-    font-size: 17px;
+    display: block;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    object-fit: contain;
 }
 
-.user-contact input {
+.user-contact__icon--text {
+    font-size: 17px;
+    line-height: 17px;
+    text-align: center;
+}
+
+.user-cabinet .user-contact input {
+    -webkit-appearance: none;
+    appearance: none;
     width: 100%;
     min-width: 0;
-    height: 34px;
-    padding: 6px 9px;
+    height: 38px;
+    margin: 0;
+    padding: 6px 12px;
     border: 1px solid rgba(184, 153, 85, .75);
     border-radius: 0;
     outline: none;
     color: var(--uc-white);
     background: rgba(13, 45, 67, .45);
-    font-size: 12px;
+    font: 400 13px/1.2 "Alegreya", Georgia, serif;
 }
 
-.user-contact input:focus {
+/* Режим редактирования: поля подсвечены и доступны для ввода */
+.user-profile.is-editing .user-contact input,
+.user-cabinet .user-profile.is-editing .user-profile__name {
     border-color: var(--uc-gold);
+    background: rgba(184, 153, 85, .12);
+    box-shadow: 0 0 0 1px rgba(184, 153, 85, .25);
 }
 
-.user-profile__hidden-form {
-    display: none;
-}
-
-/* Режим редактирования профиля */
-.user-profile.is-editing .user-profile__hidden-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(184, 153, 85, .55);
-}
-
-.user-profile__hidden-form input {
-    min-width: 0;
-    flex: 1 1 150px;
-    padding: 8px;
-    border: 1px solid var(--uc-gold);
+.user-cabinet .user-profile.is-editing .user-profile__name {
     color: var(--uc-white);
-    background: var(--uc-bg);
 }
 
-.user-profile__hidden-form input[type="file"] {
-    flex-basis: 100%;
-}
-
-.user-profile__hidden-form button {
-    padding: 8px 18px;
-    border: 1px solid var(--uc-gold);
-    color: var(--uc-bg);
-    background: var(--uc-gold);
-    cursor: pointer;
+.user-cabinet .user-contact input:focus,
+.user-cabinet .user-profile__name:focus {
+    border-color: #e2c36f;
 }
 
 /* =========================================================
@@ -554,7 +712,7 @@
 }
 
 /* =========================================================
-   ИСТОРИЯ ГАДАНИЙ
+   ИСТОРИЯ ГАДАНИЙ (без изменений)
    ========================================================= */
 
 .reading-cards {
@@ -631,6 +789,18 @@
     gap: 16px;
 }
 
+/* Свёрнуто: только первая строка (три карточки) */
+.favorite-cards:not(.is-expanded) .favorite-card:nth-child(n + 4) {
+    display: none;
+}
+
+/* Развёрнуто: блок расширяется вниз, дальше — вертикальная прокрутка */
+.favorite-cards.is-expanded {
+    max-height: 312px;
+    padding-right: 8px;
+    overflow-y: auto;
+}
+
 .favorite-card {
     position: relative;
     min-width: 0;
@@ -647,6 +817,13 @@
 
 .favorite-card:hover {
     background: rgba(184, 153, 85, .08);
+}
+
+/* Вся карточка — ссылка на профиль таролога */
+.favorite-card__link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
 .favorite-card__photo {
@@ -667,35 +844,66 @@
 }
 
 .favorite-card__info h3 {
-    margin: 0 0 5px;
+    margin: 0 0 6px;
     font: 400 13px/1.35 "Alegreya", Georgia, serif;
     overflow-wrap: anywhere;
 }
 
-.favorite-card__info p {
+.favorite-card__rating {
     margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
     font-size: 11px;
 }
 
-.favorite-card__info p span {
+.user-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.user-stars img {
     display: block;
-    margin-top: 3px;
-    color: var(--uc-gold);
-    font-size: 12px;
-    letter-spacing: 1px;
+    width: 10px;
+    height: 10px;
+    object-fit: contain;
 }
 
 .favorite-card__heart {
     position: absolute;
     top: 8px;
     right: 8px;
-    width: 20px;
-    height: 20px;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    transition: transform .15s ease;
+}
+
+.favorite-card__heart:hover {
+    transform: scale(1.12);
+}
+
+.favorite-card__heart:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.favorite-card__heart img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
 }
 
 /* =========================================================
-   ЗАПИСИ
+   ЗАПИСИ — колонки фиксированной ширины, текст не «скачет»
    ========================================================= */
 
 .booking-list {
@@ -704,21 +912,43 @@
     gap: 12px;
 }
 
+.booking-list:not(.is-expanded) .booking-row:nth-child(n + 4) {
+    display: none;
+}
+
+.booking-list.is-expanded {
+    max-height: 372px;
+    padding-right: 8px;
+    overflow-y: auto;
+}
+
 .booking-row {
     min-width: 0;
-    min-height: 66px;
-    padding: 8px 12px;
+    min-height: 68px;
+    padding: 8px 14px;
     display: grid;
-    grid-template-columns: 105px 65px minmax(110px, 1fr) minmax(100px, .9fr) auto;
+    grid-template-columns: 96px 64px minmax(0, 1fr) 150px 170px;
     align-items: center;
-    gap: 14px;
+    gap: 6px 14px;
     border: 1px solid rgba(184, 153, 85, .8);
+}
+
+.booking-row--cancelled {
+    border-color: rgba(184, 153, 85, .4);
+}
+
+.booking-row--cancelled .booking-row__date,
+.booking-row--cancelled .booking-row__time,
+.booking-row--cancelled .booking-row__service,
+.booking-row--cancelled .booking-row__format {
+    opacity: .55;
 }
 
 .booking-row__date {
     display: flex;
     flex-direction: column;
     gap: 1px;
+    min-width: 0;
 }
 
 .booking-row__date strong {
@@ -728,6 +958,7 @@
 
 .booking-row__date span {
     font-size: 11px;
+    white-space: nowrap;
 }
 
 .booking-row__time {
@@ -745,11 +976,19 @@
 .booking-row__service strong {
     font-size: 13px;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
-.booking-row__service span {
-    color: rgba(255, 253, 208, .62);
+.user-cabinet .booking-row__reader {
+    width: fit-content;
+    color: rgba(255, 253, 208, .72);
     font-size: 11px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.user-cabinet .booking-row__reader:hover {
+    color: var(--uc-gold);
 }
 
 .booking-row__format {
@@ -767,18 +1006,58 @@
     object-fit: contain;
 }
 
-.booking-row__details {
-    padding: 7px 12px;
-    border: 1px solid var(--uc-gold);
-    border-radius: 18px;
-    color: var(--uc-gold) !important;
-    font-size: 11px;
+.booking-row__format span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
-    transition: background .2s ease;
 }
 
-.booking-row__details:hover {
-    background: rgba(184, 153, 85, .12);
+/* Статус записи вместо кнопки «Подробнее» */
+.booking-row__status {
+    justify-self: end;
+    max-width: 100%;
+    padding: 7px 14px;
+    border: 1px solid var(--uc-gold);
+    border-radius: 18px;
+    color: var(--uc-gold);
+    font-size: 11px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.booking-row__status--planned {
+    border-color: rgba(184, 153, 85, .6);
+    color: var(--uc-white);
+}
+
+.booking-row__status--soon {
+    background: rgba(184, 153, 85, .14);
+}
+
+.user-cabinet .booking-row__status--live {
+    color: var(--uc-bg);
+    background: var(--uc-gold);
+}
+
+.user-cabinet a.booking-row__status--live:hover {
+    background: #d1b66f;
+}
+
+.booking-row__status--cancelled {
+    border-color: rgba(228, 154, 154, .7);
+    color: #e49a9a;
+}
+
+.booking-row__reason {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid rgba(184, 153, 85, .3);
+    color: #e49a9a;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 /* =========================================================
@@ -793,26 +1072,140 @@
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 24px;
     padding-top: 22px;
 }
 
-.user-settings__links a {
+/* Подчёркнутый текст, а не кнопка */
+.user-cabinet .user-settings__toggle {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
     color: var(--uc-white);
-    font-size: 12px;
+    font: 400 14px/1.4 "Alegreya", Georgia, serif;
     text-decoration: underline;
     text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color .2s ease, opacity .2s ease;
 }
 
-.user-settings__links a:hover {
+.user-cabinet .user-settings__toggle:hover,
+.user-cabinet .user-settings__toggle.is-active {
     color: var(--uc-gold);
+}
+
+/* Неактивный пункт темнеет, когда открыт соседний */
+.user-cabinet .user-settings__toggle.is-dimmed {
+    opacity: .35;
+}
+
+.user-settings__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px 20px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(184, 153, 85, .55);
+}
+
+.user-settings__form[hidden] {
+    display: none;
+}
+
+.user-settings__form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.user-settings__form label > span {
+    color: var(--uc-label);
+    font-size: 12px;
+    line-height: 24px;
+}
+
+.user-cabinet .user-settings__form input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 7px 12px;
+    border: 1px solid rgba(184, 153, 85, .85);
+    border-radius: 0;
+    outline: none;
+    color: var(--uc-white);
+    background: rgba(13, 45, 67, .45);
+    font: 400 13px/1.2 "Alegreya", Georgia, serif;
+}
+
+.user-cabinet .user-settings__form input:focus {
+    border-color: #e2c36f;
+}
+
+.user-cabinet .user-settings__submit {
+    -webkit-appearance: none;
+    appearance: none;
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-width: 210px;
+    min-height: 40px;
+    padding: 8px 20px;
+    border: 1px solid var(--uc-gold);
+    border-radius: 0;
+    color: var(--uc-bg);
+    background: var(--uc-gold);
+    font: 700 13px/1.2 "Alegreya", Georgia, serif;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter .2s ease;
+}
+
+.user-cabinet .user-settings__submit:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.user-cabinet .user-settings__submit:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.user-cabinet .user-settings__submit--danger {
+    border-color: #c46f6f;
+    color: #fff;
+    background: #8f3f3f;
+}
+
+.user-settings__form .user-form-status {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0;
+    text-align: center;
 }
 
 /* =========================================================
    АДАПТИВНОСТЬ
    ========================================================= */
 
+/* Поля по бокам сужаются — боковая картинка уменьшается вместе с ними */
+@media (max-width: 1387px) {
+    .user-cabinet {
+        --uc-edge-w: 28px;
+    }
+}
+
 @media (max-width: 1100px) {
+    .user-cabinet {
+        --uc-edge-w: 16px;
+    }
+
     .user-cabinet__main {
         width: calc(100% - 44px);
     }
@@ -831,8 +1224,8 @@
     }
 
     .user-profile__body {
-        grid-template-columns: 115px minmax(0, 1fr);
-        gap: 16px;
+        grid-template-columns: minmax(100px, 130px) minmax(0, 1fr);
+        gap: 18px;
     }
 
     .user-profile__contacts {
@@ -860,13 +1253,17 @@
     }
 
     .booking-row {
-        grid-template-columns: 82px 50px minmax(90px, 1fr) minmax(90px, .8fr) auto;
-        gap: 9px;
-        padding: 8px;
+        grid-template-columns: 82px 54px minmax(0, 1fr) 124px 150px;
+        gap: 6px 10px;
+        padding: 8px 10px;
     }
 }
 
 @media (max-width: 800px) {
+    .user-cabinet {
+        --uc-edge-w: 12px;
+    }
+
     .user-cabinet__main {
         width: calc(100% - 32px);
         padding-top: 26px;
@@ -907,28 +1304,25 @@
         gap: 18px;
     }
 
-    .user-panel__edge {
-        right: -18px;
-        width: 36px;
-        height: auto;
-        max-height: 150px;
-    }
-
     .booking-row {
-        grid-template-columns: 90px 55px minmax(0, 1fr) auto;
+        grid-template-columns: 90px 55px minmax(0, 1fr) 150px;
     }
 
     .booking-row__format {
         grid-column: 3;
     }
 
-    .booking-row__details {
+    .booking-row__status {
         grid-column: 4;
         grid-row: 1 / span 2;
     }
 }
 
 @media (max-width: 560px) {
+    .user-panel__edge {
+        display: none;
+    }
+
     .user-cabinet__main {
         width: calc(100% - 24px);
     }
@@ -959,40 +1353,72 @@
         letter-spacing: .14em;
     }
 
+    .user-panel__heading-star {
+        width: 16px;
+        height: 16px;
+        flex-basis: 16px;
+    }
+
     .user-panel__heading-row {
         align-items: flex-start;
         flex-wrap: wrap;
     }
 
-    .user-panel__all {
+    .user-cabinet .user-panel__all {
         font-size: 11px;
     }
 
-    .user-profile__body {
-        grid-template-columns: 92px minmax(0, 1fr);
-        gap: 12px;
-        align-items: start;
-    }
-
-    .user-profile__welcome h2 {
+    .user-welcome h2 {
         font-size: 20px;
     }
 
-    .user-profile__welcome p {
+    .user-welcome p {
         font-size: 12px;
+    }
+
+    .user-profile__body {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .user-profile__star {
+        width: 14px;
+        height: 14px;
+    }
+
+    .user-profile__star--top {
+        top: -7px;
+    }
+
+    .user-profile__star--bottom {
+        bottom: -7px;
+    }
+
+    .user-profile__star--left {
+        left: -7px;
+    }
+
+    .user-profile__star--right {
+        right: -7px;
+    }
+
+    .user-profile__photo-edit {
+        flex-basis: 22px;
+        font-size: 10px;
     }
 
     .user-profile__topline {
         align-items: stretch;
     }
 
-    .user-profile__topline h3 {
-        flex-basis: 100%;
+    .user-cabinet .user-profile__name {
+        width: 100%;
     }
 
-    .user-profile__edit {
+    .user-cabinet .user-profile__edit {
         width: 100%;
         font-size: 9px;
+        letter-spacing: .08em;
     }
 
     .user-profile__contacts {
@@ -1042,6 +1468,11 @@
         max-height: 95px;
     }
 
+    .favorite-cards.is-expanded,
+    .booking-list.is-expanded {
+        max-height: 360px;
+    }
+
     .booking-row {
         grid-template-columns: 1fr 1fr;
         gap: 10px;
@@ -1065,14 +1496,22 @@
         grid-column: 1;
     }
 
-    .booking-row__details {
+    .booking-row__status {
         grid-column: 2;
-        grid-row: 4;
+        grid-row: auto;
         justify-self: end;
     }
 
+    .user-settings__form {
+        grid-template-columns: 1fr;
+    }
+
+    .user-cabinet .user-settings__submit {
+        width: 100%;
+    }
+
     .user-settings__links {
-        gap: 14px;
+        gap: 18px;
     }
 }
 

@@ -27,6 +27,7 @@ from .models import (
     Schedule,
     Booking,
     Review,
+    Favorite,
 )
 
 
@@ -660,6 +661,13 @@ def profile(request, reader_id, reader_slug):
 
     first_name, last_name = get_name_parts(reader)
 
+    is_favorite = (
+        request.user.is_authenticated
+        and Favorite.objects.filter(
+            user=request.user, tarot_reader=reader
+        ).exists()
+    )
+
     profile_data = {
         "today": today.isoformat(),
         "book_url": reverse("readers:book", args=[reader.id]),
@@ -675,6 +683,8 @@ def profile(request, reader_id, reader_slug):
             for service in services
         ],
         "slots": build_free_slots(reader, today, now),
+        "favorite_url": reverse("readers:toggle_favorite", args=[reader.id]),
+        "is_favorite": is_favorite,
     }
 
     return render(
@@ -1174,4 +1184,47 @@ def cancel_booking(request, booking_id):
 
     return JsonResponse({"ok": True})
 
+@require_POST
+def toggle_favorite(request, reader_id):
+    """
+    Добавляет таролога в избранное или убирает.
+    POST state=on / state=off — задаёт состояние явно, без параметра — переключает.
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"ok": False, "error": "Войдите в аккаунт."},
+            status=401,
+        )
 
+    reader = get_object_or_404(TarotReader, pk=reader_id)
+
+    if reader.user_id == request.user.id:
+        return JsonResponse(
+            {"ok": False, "error": "Нельзя добавить в избранное самого себя."},
+            status=403,
+        )
+
+    favorite = Favorite.objects.filter(
+        user=request.user, tarot_reader=reader
+    ).first()
+    state = request.POST.get("state", "")
+
+    if state == "on":
+        want = True
+    elif state == "off":
+        want = False
+    else:
+        want = favorite is None
+
+    if want and favorite is None:
+        Favorite.objects.create(user=request.user, tarot_reader=reader)
+    elif not want and favorite is not None:
+        favorite.delete()
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "favorited": want,
+            "count": Favorite.objects.filter(user=request.user).count(),
+        }
+    )
