@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% static 'img/cards/tarot-card.png' as fallback_card %}
+
+{% block title %}Ваше гадание — ARCANA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/reading.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hero reading-hero reading-result" aria-labelledby="result-title">
+    <div class="hero__ornament hero__ornament--top-left" aria-hidden="true"></div>
+
+    <div class="hero__ornament hero__ornament--top-right" aria-hidden="true">
+        <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
+    </div>
+
+    <div class="hero__ornament hero__ornament--bottom-left" aria-hidden="true">
+        <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
+    </div>
+
+    <div class="hero__ornament hero__ornament--bottom-right" aria-hidden="true"></div>
+
+    <div class="container hero__container">
+        <div class="hero__frame">
+            <div class="hero__frame-inner">
+
+                <div class="reading-topline">
+                    <a class="reading-back" href="{% url 'tarot:reading' %}">
+                        <svg width="18" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                            <path d="M20 6H2M7 1 2 6l5 5"/>
+                        </svg>
+                        новое гадание
+                    </a>
+
+                    <p class="eyebrow reading-eyebrow">
+                        <span>✦</span> {{ spread_title }} <span>✦</span>
+                    </p>
+
+                    <span aria-hidden="true"></span>
+                </div>
+
+                <h1 class="hero__title" id="result-title">Ваше гадание</h1>
+
+                <div class="ornamental-divider" aria-hidden="true">
+                    <span></span><b>✦</b><span></span>
+                </div>
+
+                <p class="reading-question">«{{ reading.question }}»</p>
+                <p class="reading-date">{{ reading.created_at|date:"j E Y, H:i" }}</p>
+
+                <ol class="result-cards result-cards--{{ cards|length }}">
+                    {% for card in cards %}
+                    <li class="result-card{% if card.reversed %} is-reversed{% endif %}">
+                        <p class="result-card__position">{{ card.position }}</p>
+
+                        <div class="result-card__art">
+                            <img
+                                src="{% static card.image %}"
+                                alt="{{ card.name }}"
+                                data-card-image
+                                data-fallback="{{ fallback_card }}"
+                            >
+                        </div>
+
+                        <h2 class="result-card__name">{{ card.name }}</h2>
+                        <p class="result-card__orientation">{{ card.orientation }}</p>
+                        <p class="result-card__meaning">{{ card.meaning }}</p>
+                    </li>
+                    {% endfor %}
+                </ol>
+
+                <div class="result-interpretation">
+                    <h2>Толкование</h2>
+                    {{ reading.interpretation|linebreaks }}
+                </div>
+
+                <div class="hero__actions">
+                    <a class="button button--filled" href="{% url 'tarot:reading' %}">
+                        <span>Новое гадание</span>
+                    </a>
+
+                    <a class="button button--outlined" href="{% url 'accounts:acc' %}#user-readings">
+                        <span>Все мои гадания</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reading.js' %}" defer></script>
+{% endblock %}

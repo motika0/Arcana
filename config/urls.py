@@ -26,6 +26,7 @@ urlpatterns = [
     path('tarologists/', include('readers.urls')), 
     path('accounts/', include('accounts.urls')), 
     path('error-404/', custom_404, {'exception': Exception()}),
+    path("reading/", include("tarot.urls")),
 ]
 if settings.DEBUG:
     urlpatterns += static(

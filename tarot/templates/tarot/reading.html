@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Онлайн-гадание — ARCANA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/reading.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hero reading-hero" aria-labelledby="reading-title">
+    <div class="hero__ornament hero__ornament--top-left" aria-hidden="true"></div>
+
+    <div class="hero__ornament hero__ornament--top-right" aria-hidden="true">
+        <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
+    </div>
+
+    <div class="hero__ornament hero__ornament--bottom-left" aria-hidden="true">
+        <img src="{% static 'img/backgrounds/star-large.png' %}" alt="">
+    </div>
+
+    <div class="hero__ornament hero__ornament--bottom-right" aria-hidden="true"></div>
+
+    <div class="container hero__container">
+        <div class="hero__frame">
+            <div class="hero__frame-inner">
+
+                {% if stage == "choose" %}
+
+                    <!-- Этап 1: выбор расклада -->
+                    <p class="eyebrow"><span>✦</span> ARCANA <span>✦</span></p>
+
+                    <h1 class="hero__title" id="reading-title">Выберите свой расклад</h1>
+
+                    <div class="ornamental-divider" aria-hidden="true">
+                        <span></span><b>✦</b><span></span>
+                    </div>
+
+                    <p class="hero__description">
+                        Сосредоточьтесь на том, что действительно важно.<br class="desktop-break">
+                        Карты покажут то, что скрыто между строк.
+                    </p>
+
+                    <div class="spread-list">
+                        {% for item in spreads %}
+                        <a class="spread-card" href="{% url 'tarot:reading' %}?spread={{ item.key }}">
+                            <span class="spread-card__art">
+                                <img src="{% static item.image %}" alt="">
+                            </span>
+
+                            <h2 class="spread-card__title">{{ item.title }}</h2>
+                            <p class="spread-card__text">{{ item.summary }}</p>
+
+                            <span class="spread-card__action">
+                                Выбрать
+                                <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                                    <path d="M0 6h18M13 1l5 5-5 5"/>
+                                </svg>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+
+                    <!-- Этап 2: вопрос -->
+                    <div class="reading-topline">
+                        <a class="reading-back" href="{% url 'tarot:reading' %}">
+                            <svg width="18" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                                <path d="M20 6H2M7 1 2 6l5 5"/>
+                            </svg>
+                            изменить расклад
+                        </a>
+
+                        <p class="eyebrow reading-eyebrow">
+                            <span>✦</span> {{ spread.title }} <span>✦</span>
+                        </p>
+
+                        <span aria-hidden="true"></span>
+                    </div>
+
+                    <h1 class="hero__title" id="reading-title">Сформулируйте вопрос</h1>
+
+                    <div class="ornamental-divider" aria-hidden="true">
+                        <span></span><b>✦</b><span></span>
+                    </div>
+
+                    <p class="hero__description">
+                        Чем точнее намерение, тем яснее будет ответ.<br class="desktop-break">
+                        Избегайте вопросов, на которые можно ответить лишь «да» или «нет».
+                    </p>
+
+                    <form class="question-form" method="post" action="{% url 'tarot:reading' %}" data-question-form>
+                        {% csrf_token %}
+                        <input type="hidden" name="spread" value="{{ spread.key }}">
+
+                        <div class="question-box">
+                            <div class="question-box__inner">
+                                <label class="question-box__label" for="question">Ваш вопрос</label>
+
+                                <div class="question-box__field">
+                                    <textarea
+                                        id="question"
+                                        name="question"
+                                        rows="2"
+                                        maxlength="{{ question_max }}"
+                                        required
+                                        autofocus
+                                        spellcheck="false"
+                                        data-question-input
+                                    >{{ question }}</textarea>
+                                </div>
+
+                                <div class="question-box__bottom">
+                                    <span class="question-box__counter" data-question-counter>{{ question|length }}/{{ question_max }}</span>
+
+                                    <button class="question-box__submit" type="submit" data-question-submit>
+                                        Обратиться к картам
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if error %}
+                            <p class="question-error" role="alert">{{ error }}</p>
+                        {% endif %}
+
+                        {% if not user.is_authenticated %}
+                            <p class="question-error question-error--note">
+                                Гадание сохраняется в вашем аккаунте.
+                                <a href="/accounts/login/" data-auth-open="login">Войти</a>
+                            </p>
+                        {% endif %}
+                    </form>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reading.js' %}" defer></script>
+{% endblock %}

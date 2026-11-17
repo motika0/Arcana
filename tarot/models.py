@@ -1,5 +1,11 @@
-from django.db import models
+from types import SimpleNamespace
+
 from django.conf import settings
+from django.db import models
+from django.templatetags.static import static
+from django.urls import reverse
+
+from .cards import FALLBACK_IMAGE, image_by_name
 
 
 class TarotCard(models.Model):
@@ -88,6 +94,29 @@ class Reading(models.Model):
     def __str__(self):
         return f"Гадание #{self.pk} — {self.user}"
 
+    # Свойства нужны блоку «Ваши гадания» в личном кабинете
+
+    @property
+    def title(self):
+        text = self.question.strip()
+        return text if len(text) <= 40 else text[:39].rstrip() + "…"
+
+    @property
+    def image(self):
+        """Обложка в списке: первая карта гадания."""
+        first = (
+            self.reading_cards
+            .select_related("card")
+            .order_by("position__position_number")
+            .first()
+        )
+
+        path = image_by_name(first.card.name) if first else FALLBACK_IMAGE
+        return SimpleNamespace(url=static(path))
+
+    def get_absolute_url(self):
+        return reverse("tarot:result", args=[self.pk])
+
 
 class ReadingCard(models.Model):
     reading = models.ForeignKey(
@@ -121,4 +150,3 @@ class ReadingCard(models.Model):
 
     def __str__(self):
         return f"{self.card} — гадание #{self.reading_id}"
-
