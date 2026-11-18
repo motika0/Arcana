@@ -778,6 +778,27 @@
     color: var(--uc-gold);
     font-size: 20px;
 }
+/* Свёрнуто: только первая строка (три гадания) */
+.reading-cards:not(.is-expanded) .reading-card:nth-child(n + 4) {
+    display: none;
+}
+
+/* Развёрнуто: блок расширяется вниз, дальше вертикальная прокрутка */
+.reading-cards.is-expanded {
+    max-height: 330px;
+    padding-right: 8px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--uc-gold) transparent;
+}
+
+.reading-cards.is-expanded::-webkit-scrollbar {
+    width: 4px;
+}
+
+.reading-cards.is-expanded::-webkit-scrollbar-thumb {
+    background: var(--uc-gold);
+}
 
 /* =========================================================
    ИЗБРАННЫЕ ТАРОЛОГИ

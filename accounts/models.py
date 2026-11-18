@@ -25,6 +25,12 @@ class Profile(models.Model):
         choices=ROLE_CHOICES,
         default=ROLE_USER,
     )
+    
+    photo = models.ImageField(
+        upload_to="users/",
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         db_table = "profiles"

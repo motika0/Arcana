@@ -1,6 +1,6 @@
 import re
 from datetime import datetime, timedelta
-
+from tarot.models import Reading
 from django.contrib import messages
 from django.contrib.auth import (
     get_user_model,
@@ -113,6 +113,7 @@ def acc(request):
 
     now = timezone.localtime()
     today = now.date()
+    readings = Reading.objects.filter(user=user).select_related("spread")
 
     # Избранные тарологи
     favorites = (
@@ -191,6 +192,8 @@ def acc(request):
             "upcoming_bookings": upcoming_bookings,
             "upcoming_bookings_count": upcoming_count,
             "reviews_count": Review.objects.filter(user=user).count(),
+            "readings_count": readings.count(),
+            "recent_readings": list(readings[:30]),
         },
     )
 

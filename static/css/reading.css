@@ -477,3 +477,14 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+.reading-topline {
+    width: 100%;        
+    align-self: stretch;
+
+}
+
+.reading-back {
+    justify-self: start; 
+    margin-left: 12px;   
+}

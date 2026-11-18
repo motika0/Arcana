@@ -233,7 +233,7 @@
 
                         <article class="user-statistic">
                             <img src="{% static 'img/icons/gad.png' %}" alt="">
-                            <strong>{{ readings_count|default:"12" }}</strong>
+                            <strong>{{ readings_count }}</strong>
                             <span>Проведенных гаданий</span>
                         </article>
 
@@ -258,70 +258,62 @@
                     </div>
                 </section>
 
-                <!-- История гаданий (пока без изменений) -->
-                <section class="user-panel user-readings deco-frame" id="user-readings">
+                <!-- История гаданий -->
+<section class="user-panel user-readings deco-frame" id="user-readings">
 
-                    <img
-                        class="user-panel__edge"
-                        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
-                        alt=""
-                        aria-hidden="true"
-                    >
+    <img
+        class="user-panel__edge"
+        src="{% static 'img/backgrounds/tarot-card-edge-3.png' %}"
+        alt=""
+        aria-hidden="true"
+    >
 
-                    <div class="user-panel__heading-row">
-                        <h2 class="user-panel__heading">
-                            <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
-                            Ваши гадания
-                        </h2>
-                        <a class="user-panel__all" href="/reading/">
-                            Все гадания <span aria-hidden="true">→</span>
-                        </a>
-                    </div>
+    <div class="user-panel__heading-row">
+        <h2 class="user-panel__heading">
+            <img class="user-panel__heading-star" src="{% static 'img/icons/decorative-icon-2.png' %}" alt="" aria-hidden="true">
+            Ваши гадания
+        </h2>
 
-                    <div class="reading-cards">
+        <button
+            class="user-panel__all"
+            type="button"
+            aria-expanded="false"
+            data-list-toggle="readings"
+            data-collapsed-label="Все гадания"
+            data-expanded-label="Свернуть"
+            {% if readings_count <= 3 %}hidden{% endif %}
+        >
+            <span data-toggle-label>Все гадания</span> <span aria-hidden="true">→</span>
+        </button>
+    </div>
 
-                        {% for reading in recent_readings %}
-                        <a class="reading-card" href="{{ reading.get_absolute_url|default:'/reading/' }}">
+    <div class="reading-cards" data-list="readings">
+        {% for reading in recent_readings %}
+        <a class="reading-card" data-list-item href="{{ reading.get_absolute_url }}">
 
-                            <img
-                                class="reading-card__image"
-                                src="{% if reading.image %}{{ reading.image.url }}{% else %}{% static 'img/cards/tarot-card.png' %}{% endif %}"
-                                alt="Карта Таро"
-                            >
+            <img
+                class="reading-card__image"
+                src="{{ reading.image.url }}"
+                alt="Карта Таро"
+            >
 
-                            <div class="reading-card__info">
-                                <h3>{{ reading.title|default:"Что будет если..." }}</h3>
-                                <p>{{ reading.created_at|date:"j F Y · H:i"|default:"12 октября 2026 · 11:11" }}</p>
-                                <span class="reading-card__tag">{{ reading.spread|default:"1 карта" }}</span>
-                            </div>
+            <div class="reading-card__info">
+                <h3>{{ reading.title }}</h3>
+                <p>{{ reading.created_at|date:"j F Y · H:i" }}</p>
+                <span class="reading-card__tag">{{ reading.spread.name }}</span>
+            </div>
 
-                            <span class="reading-card__arrow" aria-hidden="true">→</span>
-                        </a>
-                        {% empty %}
+            <span class="reading-card__arrow" aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+    </div>
 
-                        {% for item in "123" %}
-                        <a class="reading-card" href="/reading/">
+    <p class="user-panel__empty" {% if readings_count %}hidden{% endif %}>
+        У вас пока нет гаданий.
+        <a href="{% url 'tarot:reading' %}">Получить онлайн-гадание</a>
+    </p>
 
-                            <img
-                                class="reading-card__image"
-                                src="{% static 'img/cards/tarot-card.png' %}"
-                                alt="Карта Таро"
-                            >
-
-                            <div class="reading-card__info">
-                                <h3>Что будет если...</h3>
-                                <p>12 октября 2026 · 11:11</p>
-                                <span class="reading-card__tag">1 карта</span>
-                            </div>
-
-                            <span class="reading-card__arrow" aria-hidden="true">→</span>
-                        </a>
-                        {% endfor %}
-
-                        {% endfor %}
-
-                    </div>
-                </section>
+</section>
 
                 <!-- Избранные тарологи -->
                 <section class="user-panel user-favorites deco-frame" id="user-favorites">
