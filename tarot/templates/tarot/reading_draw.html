@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Обращение к картам — ARCANA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/draw.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="draw" data-draw>
+    <div hidden>{% csrf_token %}</div>
+
+    <header class="draw__top">
+        <p class="draw__eyebrow">✦ {{ spread_title }} ✦</p>
+        <p class="draw__question">«{{ reading.question }}»</p>
+    </header>
+
+    <div class="draw__stage" data-draw-stage>
+        <div class="draw__overlay">
+            <div class="draw__info">
+                <p class="draw__hint" data-draw-hint>Подготавливаем колоду…</p>
+                <p class="draw__counter" data-draw-counter hidden></p>
+            </div>
+
+            <div class="draw__controls">
+                <button class="draw__start" type="button" data-draw-start hidden>
+                    Потянуть колоду
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <ol class="draw__captions" data-draw-captions hidden></ol>
+
+    <div class="draw__actions">
+        <a class="draw__button" href="{% url 'tarot:result' reading.pk %}" data-draw-result hidden>
+            Смотреть толкование
+        </a>
+        <a class="draw__skip" href="{% url 'tarot:result' reading.pk %}" data-draw-skip>
+            Пропустить →
+        </a>
+    </div>
+
+    <p class="draw__fallback">
+        Не удалось запустить 3D-режим в вашем браузере.
+        <a href="{% url 'tarot:result' reading.pk %}">Открыть результат гадания</a>
+    </p>
+</section>
+
+{{ draw_config|json_script:"draw-config" }}
+{% endblock %}
+
+{% block extra_js %}
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module" src="{% static 'js/draw.js' %}"></script>
+{% endblock %}

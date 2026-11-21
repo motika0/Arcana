@@ -1,7 +1,10 @@
 import secrets
-
+from django.contrib.staticfiles import finders
+from django.http import Http404, JsonResponse
+from django.templatetags.static import static
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 from django.db import transaction
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .cards import CARDS, describe_cards, image_by_name
@@ -117,7 +120,7 @@ def reading(request):
             error = "Войдите в аккаунт, чтобы обратиться к картам."
         else:
             created = create_reading(request.user, spread, question)
-            return redirect("tarot:result", reading_id=created.pk)
+            return redirect("tarot:draw", reading_id=created.pk)
 
     return render(
         request,
@@ -173,3 +176,68 @@ def reading_result(request, reading_id):
             "cards": cards,
         },
     )
+def _static_if_exists(path):
+    return static(path) if finders.find(path) else ""
+
+
+def serialize_cards(item):
+    rows = (
+        item.reading_cards
+        .select_related("card", "position")
+        .order_by("position__position_number")
+    )
+
+    return [
+        {
+            "position": row.position.name,
+            "name": row.card.name,
+            "image": static(image_by_name(row.card.name)),
+            "reversed": row.is_reversed,
+            "meaning": row.interpretation,
+        }
+        for row in rows
+    ]
+
+
+def reading_draw(request, reading_id):
+    """Интерактивное гадание: колода → шар → выбор карт → переворот."""
+    if not request.user.is_authenticated:
+        return redirect("/?auth=login")
+
+    item = get_object_or_404(
+        Reading.objects.select_related("spread"),
+        pk=reading_id,
+        user=request.user,
+    )
+
+    count = item.reading_cards.count()
+
+    if not count:
+        raise Http404
+
+    return render(
+        request,
+        "tarot/reading_draw.html",
+        {
+            "reading": item,
+            "spread_title": item.spread.name,
+            "draw_config": {
+                "count": count,
+                "total": len(CARDS),
+                "backImage": _static_if_exists("img/cards/card-back.jpg"),
+                "cardModel": _static_if_exists("models/card.glb"),
+                "revealUrl": reverse("tarot:reveal", args=[item.pk]),
+            },
+        },
+    )
+
+
+@require_POST
+def reading_reveal(request, reading_id):
+    """Карты отдаются только после того, как все они выбраны в шаре."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"ok": False}, status=401)
+
+    item = get_object_or_404(Reading, pk=reading_id, user=request.user)
+
+    return JsonResponse({"ok": True, "cards": serialize_cards(item)})

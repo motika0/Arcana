@@ -1,0 +1,196 @@
+.draw {
+    --draw-gold: #B89955;
+    --draw-cream: #E8DDBF;
+    --draw-label: #9A9080;
+    --draw-navy: #0D2D43;
+
+    position: relative;
+    padding: 24px 0 64px;
+    color: var(--draw-cream);
+    font-family: var(--font-text, "Alegreya"), Georgia, serif;
+    text-align: center;
+}
+
+.draw__top {
+    width: min(900px, calc(100% - 40px));
+    margin: 0 auto 8px;
+}
+
+.draw__eyebrow {
+    margin: 0 0 8px;
+    color: var(--draw-gold);
+    font-size: 14px;
+    letter-spacing: .3em;
+    text-transform: lowercase;
+}
+
+.draw__question {
+    margin: 0;
+    font-size: 20px;
+    font-style: italic;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Сцена: canvas создаётся скриптом и занимает всю область */
+.draw__stage {
+    position: relative;
+    width: min(1120px, 100%);
+    height: clamp(500px, 74vh, 780px);
+    margin: 0 auto;
+    touch-action: none;
+}
+
+.draw__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+}
+
+.draw__canvas:active {
+    cursor: grabbing;
+}
+
+/* Подсказки поверх сцены; сама сцена остаётся кликабельной */
+.draw__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 16px 24px;
+    pointer-events: none;
+}
+
+.draw__overlay>* {
+    pointer-events: none;
+}
+
+.draw__hint {
+    margin: 0;
+    color: var(--draw-cream);
+    font-size: 18px;
+    letter-spacing: .04em;
+}
+
+.draw__counter {
+    margin: 6px 0 0;
+    color: var(--draw-gold);
+    font-size: 15px;
+    letter-spacing: .12em;
+}
+
+.draw__counter[hidden],
+.draw__start[hidden],
+.draw__button[hidden],
+.draw__captions[hidden] {
+    display: none;
+}
+
+.draw__start,
+.draw__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 240px;
+    min-height: 52px;
+    padding: 10px 28px;
+    border: 0;
+    border-radius: 0;
+    color: var(--draw-navy);
+    background: var(--draw-gold);
+    font: 700 16px/1.2 var(--font-text, "Alegreya"), Georgia, serif;
+    letter-spacing: .1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: filter .2s ease;
+}
+
+.draw__start:hover,
+.draw__button:hover {
+    filter: brightness(1.1);
+}
+
+.draw__captions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 28px;
+    width: min(900px, calc(100% - 40px));
+    margin: 8px auto 0;
+    padding: 0;
+    list-style: none;
+}
+
+.draw__captions li {
+    color: var(--draw-label);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.draw__captions strong {
+    display: block;
+    color: var(--draw-cream);
+    font-weight: 400;
+}
+
+.draw__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.draw__skip {
+    color: var(--draw-label);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.draw__skip:hover {
+    color: var(--draw-gold);
+}
+
+/* Если WebGL недоступен — показываем только ссылку на результат */
+.draw__fallback {
+    display: none;
+    width: min(560px, calc(100% - 40px));
+    margin: 30px auto 0;
+    color: var(--draw-label);
+}
+
+.draw__fallback a {
+    color: var(--draw-gold);
+}
+
+.draw.is-fallback .draw__stage,
+.draw.is-fallback .draw__actions {
+    display: none;
+}
+
+.draw.is-fallback .draw__fallback {
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .draw__question {
+        font-size: 17px;
+    }
+
+    .draw__hint {
+        font-size: 15px;
+    }
+
+    .draw__stage {
+        height: clamp(460px, 70vh, 640px);
+    }
+}

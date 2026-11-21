@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <header class="site-header">
@@ -18,24 +19,24 @@
 
         <div class="site-header__left">
 
-           {% if next_session_url %}
-    <a
-        class="button button--small button--outlined site-header__session"
-        href="{{ next_session_url }}"
-        aria-label="Ближайший сеанс: {{ next_session_text }}"
-    >
-        <span>Ближайший сеанс</span>
-        <span>{{ next_session_text }}</span>
-    </a>
-{% else %}
-    <span
-        class="button button--small button--outlined site-header__session"
-        aria-label="Ближайший сеанс не запланирован"
-    >
-        <span>Ближайший сеанс</span>
-        <span>Незапланирован</span>
-    </span>
-{% endif %}
+            {% if next_session_url %}
+                <a
+                    class="button button--small button--outlined site-header__session"
+                    href="{{ next_session_url }}"
+                    aria-label="Ближайший сеанс: {{ next_session_text }}"
+                >
+                    <span>Ближайший сеанс</span>
+                    <span>{{ next_session_text }}</span>
+                </a>
+            {% else %}
+                <span
+                    class="button button--small button--outlined site-header__session"
+                    aria-label="Ближайший сеанс не запланирован"
+                >
+                    <span>Ближайший сеанс</span>
+                    <span>Незапланирован</span>
+                </span>
+            {% endif %}
 
             <nav
                 class="site-nav"
@@ -55,27 +56,12 @@
 
         <div class="site-header__actions">
 
-            <form
-                class="site-header__search-form"
-                action="/tarologists/"
-                method="get"
-                data-search-form
-                hidden
-            >
-                <input
-                    type="search"
-                    name="search"
-                    placeholder="Поиск таролога..."
-                    aria-label="Поиск таролога"
-                    data-search-input
-                >
-            </form>
-
             <button
                 class="site-header__search"
                 type="button"
                 aria-label="Открыть поиск"
                 aria-expanded="false"
+                aria-controls="header-search-panel"
                 data-search-toggle
             >
                 <img src="{% static 'img/icons/search-small.png' %}" alt="">
@@ -85,25 +71,58 @@
 
             {% if user.is_authenticated %}
 
-                <a
-                    class="site-header__profile"
-                    href="/accounts/"
-                    aria-label="Мой аккаунт"
-                >
+                <div class="site-header__account" data-account-menu>
 
-                    <span class="site-header__profile-avatar">
-                        <img src="{% static 'img/icons/profile.png' %}" alt="">
-                    </span>
+                    <button
+                        class="site-header__profile"
+                        type="button"
+                        aria-label="Открыть меню профиля"
+                        aria-expanded="false"
+                        aria-controls="profile-dropdown"
+                        data-profile-toggle
+                    >
 
-                    <span class="site-header__profile-name">
-                        {% if user.first_name or user.last_name %}
-                            {{ user.first_name }} {{ user.last_name }}
-                        {% else %}
-                            {{ user.username }}
-                        {% endif %}
-                    </span>
+                        <span class="site-header__profile-avatar">
+                            {% if user.profile.photo %}
+                                <img src="{{ user.profile.photo.url }}" alt="">
+                            {% elif user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" alt="">
+                            {% else %}
+                                <img src="{% static 'img/icons/profile.png' %}" alt="">
+                            {% endif %}
+                        </span>
 
-                </a>
+                        <span class="site-header__profile-name">
+                            {% if user.first_name or user.last_name %}
+                                {{ user.first_name }} {{ user.last_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </span>
+
+                        <span class="site-header__profile-arrow" aria-hidden="true"></span>
+
+                    </button>
+
+                    <div
+                        class="site-header__dropdown"
+                        id="profile-dropdown"
+                        data-profile-dropdown
+                        hidden
+                    >
+                        <a href="/accounts/">
+                            Перейти в профиль
+                        </a>
+
+                        <form action="{% url 'accounts:auth_logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit">
+                                Выйти
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
 
             {% else %}
 
@@ -129,3 +148,28 @@
 
     </div>
 </header>
+
+<div
+    class="site-header__search-panel"
+    id="header-search-panel"
+    data-search-panel
+    hidden
+>
+    <form
+        class="site-header__search-form"
+        action="/tarologists/"
+        method="get"
+    >
+        <input
+            type="search"
+            name="search"
+            placeholder="Поиск таролога..."
+            aria-label="Поиск таролога"
+            data-search-input
+        >
+
+        <button type="submit" aria-label="Найти">
+            Найти
+        </button>
+    </form>
+</div>
