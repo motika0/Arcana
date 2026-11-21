@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 from django.core.exceptions import PermissionDenied
+from .presence import mark_offline
 
 from accounts.models import Profile
 
@@ -572,9 +573,24 @@ def catalog(request):
 
     readers = list(readers)
 
+    favorite_ids = set()
+
+    if request.user.is_authenticated:
+        favorite_ids = set(
+            Favorite.objects
+            .filter(user=request.user)
+            .values_list("tarot_reader_id", flat=True)
+        )
+
     for reader in readers:
         reader.profile_slug = get_reader_slug(reader)
         reader.display_name = get_reader_name(reader)
+        reader.stars = build_rating_stars(reader.average_rating or 0)
+        reader.is_favorite = reader.id in favorite_ids
+        reader.is_me = (
+            request.user.is_authenticated
+            and reader.user_id == request.user.id
+        )    
 
     context = {
         "readers": readers,
@@ -1125,6 +1141,7 @@ def cabinet(request):
 
 @login_required
 def logout_view(request):
+    mark_offline(request.user)
     auth_logout(request)
     return redirect("readers:catalog")
 @require_POST

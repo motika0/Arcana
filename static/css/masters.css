@@ -420,35 +420,19 @@
 
 .masters-filter-edge {
     position: absolute;
-
     left: -29px;
-
     z-index: 0;
-
     display: block;
-
     width: 34px;
-    height: 25%;
-
-    object-fit: fill;
+    height: auto;
+    transform: translateY(-50%);
     pointer-events: none;
 }
 
-.masters-filter-edge--1 {
-    top: 0;
-}
-
-.masters-filter-edge--2 {
-    top: 25%;
-}
-
-.masters-filter-edge--3 {
-    top: 50%;
-}
-
-.masters-filter-edge--4 {
-    top: 75%;
-}
+.masters-filter-edge--1 { top: 12.5%; }
+.masters-filter-edge--2 { top: 37.5%; }
+.masters-filter-edge--3 { top: 62.5%; }
+.masters-filter-edge--4 { top: 87.5%; }
 
 /* Кнопка применения видна на мобильных */
 
@@ -736,24 +720,37 @@
 
 .master-card__availability {
     position: absolute;
-
     left: 0;
     bottom: 9px;
-
-    padding: 4px 7px;
-
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
     background: rgba(13, 45, 67, 0.9);
-
-    color: #d7dce0;
-
-    font-size: 8px;
+    color: #aeb9c3;
+    font-size: 10px;
     text-transform: uppercase;
     white-space: nowrap;
 }
 
-.master-card__availability:first-letter {
-    color: var(--m-gold);
+.master-card__availability::before {
+    content: "";
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7d8791;
 }
+
+.master-card__availability.is-online {
+    color: #e2f5e6;
+}
+
+.master-card__availability.is-online::before {
+    background: #4ade80;
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.8);
+}
+
 
 /* Избранное */
 
@@ -834,49 +831,41 @@
     overflow-wrap: anywhere;
 }
 
-/* Опыт */
-
 .master-card__experience {
-    margin: 0 0 5px;
-
+    margin: 0 0 6px;
     color: #e2e3e4;
-
-    font-size: 10px;
+    font-size: 13px;
 }
-
-/* Рейтинг */
 
 .master-card__rating {
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 5px;
-
+    gap: 6px;
     color: #e7e8e9;
-
-    font-size: 10px;
+    font-size: 13px;
     white-space: nowrap;
 }
 
 .master-card__stars {
-    color: var(--m-gold);
-
-    font-size: 11px;
-    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
 }
 
-/* Стоимость консультации */
+.master-card__stars img {
+    display: block;
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+}
 
 .master-card__price {
-    margin: 7px 0 8px;
-
+    margin: 8px 0 10px;
     color: var(--m-gold);
-
     font-family: var(--font-display, "Greta Deco", Georgia, serif);
-    font-size: 15px;
+    font-size: 19px;
     font-weight: bold;
-
     text-transform: uppercase;
 }
 
@@ -907,6 +896,21 @@
     overflow-wrap: anywhere;
 
     transition: background 0.2s, color 0.2s;
+}
+.master-card__link::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--m-gold), var(--m-gold)) left top / 9px 2px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) left top / 2px 9px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) right top / 9px 2px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) right top / 2px 9px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) left bottom / 9px 2px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) left bottom / 2px 9px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) right bottom / 9px 2px no-repeat,
+        linear-gradient(var(--m-gold), var(--m-gold)) right bottom / 2px 9px no-repeat;
 }
 
 .master-card__link:hover {
@@ -1193,20 +1197,21 @@
     }
 
     .master-card__experience {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .master-card__rating {
-        gap: 3px;
-        font-size: 9px;
+        gap: 4px;
+        font-size: 11px;
     }
 
-    .master-card__stars {
-        font-size: 9px;
+    .master-card__stars img {
+        width: 11px;
+        height: 11px;
     }
 
     .master-card__price {
-        font-size: 12px;
+        font-size: 14px;
     }
 
     .master-card__link {

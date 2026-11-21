@@ -12,7 +12,9 @@
 
 {% include 'includes/viewport-frame.html' %}
 
-<main class="masters-page">
+<main class="masters-page" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+
+    <div hidden>{% csrf_token %}</div>
 
     <section class="masters-hero" aria-labelledby="masters-title">
 
@@ -426,101 +428,94 @@
 
                 <article class="master-card">
 
-                    <div class="master-card__portrait-wrap">
+    <div class="master-card__portrait-wrap">
 
-                        {% if reader.image %}
+        {% if reader.photo_url %}
+        <img
+            class="master-card__portrait"
+            src="{{ reader.photo_url }}"
+            alt="Портрет {{ reader.display_name }}"
+        >
+        {% else %}
+        <img
+            class="master-card__portrait"
+            src="{% static 'img/readers/Elena.png' %}"
+            alt="Портрет {{ reader.display_name }}"
+        >
+        {% endif %}
 
-                        <img
-                            class="master-card__portrait"
-                            src="{{ reader.image.url }}"
-                            alt="Портрет {{ reader.user.first_name }} {{ reader.user.last_name }}"
-                        >
+        <span class="master-card__availability{% if reader.is_online %} is-online{% endif %}">
+            {% if reader.is_online %}В сети{% else %}Не в сети{% endif %}
+        </span>
 
-                        {% else %}
+        {% if not reader.is_me %}
+        <button
+            class="master-card__favorite"
+            type="button"
+            aria-label="{% if reader.is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}"
+            aria-pressed="{% if reader.is_favorite %}true{% else %}false{% endif %}"
+            data-url="{% url 'readers:toggle_favorite' reader.id %}"
+        >
+            <span>{% if reader.is_favorite %}♥{% else %}♡{% endif %}</span>
+        </button>
+        {% endif %}
 
-                        <img
-                            class="master-card__portrait"
-                            src="{% static 'img/readers/Elena.png' %}"
-                            alt="Портрет {{ reader.user.first_name }} {{ reader.user.last_name }}"
-                        >
+    </div>
 
-                        {% endif %}
+    <h3>{{ reader.display_name }}</h3>
 
-                        <span class="master-card__availability">
-                            ● Недоступность не указана
-                        </span>
+    <div class="master-card__tags">
+        {% for tag in reader.specializations.all %}
+            <span>{{ tag.name }}</span>
+        {% empty %}
+            <span>Специализации не указаны</span>
+        {% endfor %}
+    </div>
 
-                        <button
-                            class="master-card__favorite"
-                            type="button"
-                            aria-label="Добавить в избранное"
-                            aria-pressed="false"
-                        >
-                            <span>♡</span>
-                        </button>
+    <p class="master-card__experience">
+        {{ reader.experience_years }} лет опыта
+    </p>
 
-                    </div>
+    <div class="master-card__rating">
+        <span>
+            {% if reader.average_rating %}
+                {{ reader.average_rating|floatformat:1 }}
+            {% else %}
+                —
+            {% endif %}
+        </span>
 
-                    <!-- Имя и фамилия вместо псевдонима -->
-                    <h3>
-                        {{ reader.user.first_name }}
-                        {{ reader.user.last_name }}
-                    </h3>
+        <span class="master-card__stars" aria-hidden="true">
+            {% for star in reader.stars %}
+                {% if star == "full" %}
+                    <img src="{% static 'img/icons/decorative-icon-2.png' %}" alt="">
+                {% elif star == "half" %}
+                    <img src="{% static 'img/icons/decorative-icon-2_empty_half.png' %}" alt="">
+                {% else %}
+                    <img src="{% static 'img/icons/decorative-icon-2_empty.png' %}" alt="">
+                {% endif %}
+            {% endfor %}
+        </span>
 
-                    <!-- Специализации -->
-                    <div class="master-card__tags">
+        <span>({{ reader.review_count }} отзывов)</span>
+    </div>
 
-                        {% for tag in reader.specializations.all %}
-                            <span>{{ tag.name }}</span>
-                        {% empty %}
-                            <span>Специализации не указаны</span>
-                        {% endfor %}
+    <p class="master-card__price">
+        {% if reader.min_price != None %}
+            от {{ reader.min_price }} BYN
+        {% else %}
+            Цена не указана
+        {% endif %}
+    </p>
 
-                    </div>
+    <a
+        class="master-card__link"
+        href="{% url 'readers:profile' reader_id=reader.id reader_slug=reader.profile_slug %}"
+    >
+        Перейти к профилю
+    </a>
 
-                    <p class="master-card__experience">
-                        {{ reader.experience_years }} лет опыта
-                    </p>
-
-                    <!-- Рейтинг -->
-                    <div class="master-card__rating">
-
-                        <span>
-                            {% if reader.average_rating %}
-                                {{ reader.average_rating|floatformat:1 }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </span>
-
-                        <span class="master-card__stars">★★★★★</span>
-
-                        <span>
-                            ({{ reader.review_count }} отзывов)
-                        </span>
-
-                    </div>
-
-                    <!-- Минимальная стоимость -->
-                    <p class="master-card__price">
-
-                        {% if reader.min_price != None %}
-                            от {{ reader.min_price }} BYN
-                        {% else %}
-                            Цена не указана
-                        {% endif %}
-
-                    </p>
-
-                    <!-- Переход на реальный профиль -->
-                    <a
-                        class="master-card__link"
-                        href="{% url 'readers:profile' reader_id=reader.id reader_slug=reader.profile_slug %}"
-                    >
-                        Перейти к профилю
-                    </a>
-
-                </article>
+</article>
 
                 {% endfor %}
 

@@ -21,6 +21,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from readers.presence import mark_offline
 
 from readers.models import Booking, Favorite, Review
 from readers.views import (
@@ -141,7 +142,7 @@ def acc(request):
                         "reader_slug": get_reader_slug(reader),
                     },
                 ),
-                "photo": reader.image.url if reader.image else "",
+                "photo": reader.photo_url,
                 "rating": f"{float(average):.1f}" if average else "—",
                 "stars": build_rating_stars(average),
                 "toggle_url": reverse(
@@ -529,5 +530,6 @@ def auth_login(request):
 
 @require_POST
 def auth_logout(request):
+    mark_offline(request.user)
     logout(request)
     return redirect("/")

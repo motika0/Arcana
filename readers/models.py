@@ -1,6 +1,7 @@
 
 from django.db import models
 from django.conf import settings
+from .presence import is_online
 
 
 class TarotReader(models.Model):
@@ -47,6 +48,24 @@ class TarotReader(models.Model):
     def __str__(self):
         full_name = self.user.get_full_name().strip()
         return full_name or self.user.username
+
+    last_seen = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def is_online(self):
+        return is_online(self.last_seen)
+
+    @property
+    def photo_url(self):
+        """URL фото, только если файл реально лежит на диске."""
+        if self.image:
+            try:
+                if self.image.storage.exists(self.image.name):
+                    return self.image.url
+            except Exception:
+                pass
+
+        return ""
 
 
 class Specialization(models.Model):

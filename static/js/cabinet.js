@@ -535,3 +535,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderAll();
 });
+document.addEventListener("DOMContentLoaded", () => {
+    const photoInput = document.querySelector("#profile-photo");
+    const photoPreview = document.querySelector(".specialist-card__photo");
+
+    if (!photoInput || !photoPreview) return;
+
+    photoInput.addEventListener("change", () => {
+        const file = photoInput.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Выберите файл изображения.");
+            photoInput.value = "";
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(file);
+
+        photoPreview.src = imageUrl;
+        photoPreview.onload = () => URL.revokeObjectURL(imageUrl);
+    });
+});
