@@ -1,8 +1,8 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    // ==========================================
-    // МОБИЛЬНОЕ МЕНЮ
-    // ==========================================
+    /* =====================================================
+       МОБИЛЬНОЕ МЕНЮ
+       ===================================================== */
 
     const menuToggle = document.querySelector("[data-menu-toggle]");
     const navigation = document.querySelector("[data-navigation]");
@@ -38,21 +38,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-
-    // ==========================================
-    // ПОИСК ПОД ХЕДЕРОМ
-    // ==========================================
+    /* =====================================================
+       ПОИСК
+       ===================================================== */
 
     const searchToggle = document.querySelector("[data-search-toggle]");
     const searchPanel = document.querySelector("[data-search-panel]");
     const searchInput = document.querySelector("[data-search-input]");
 
     if (searchToggle && searchPanel && searchInput) {
-        const closeSearch = () => {
+        const closeSearch = (restoreFocus = false) => {
             searchPanel.hidden = true;
             searchToggle.setAttribute("aria-expanded", "false");
             searchToggle.setAttribute("aria-label", "Открыть поиск");
-            searchInput.value = "";
+
+            if (restoreFocus) {
+                searchToggle.focus();
+            }
         };
 
         const openSearch = () => {
@@ -60,7 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
             searchToggle.setAttribute("aria-expanded", "true");
             searchToggle.setAttribute("aria-label", "Закрыть поиск");
 
-            searchInput.focus();
+            requestAnimationFrame(() => {
+                searchInput.focus();
+            });
         };
 
         searchToggle.addEventListener("click", () => {
@@ -70,72 +74,102 @@ document.addEventListener("DOMContentLoaded", () => {
             if (isOpen) {
                 closeSearch();
             } else {
+                closeProfileMenu();
                 openSearch();
             }
         });
 
+        searchPanel.addEventListener("click", (event) => {
+            event.stopPropagation();
+        });
+
+        /* =================================================
+           МЕНЮ ПРОФИЛЯ
+           ================================================= */
+
+        const accountMenu = document.querySelector("[data-account-menu]");
+        const profileToggle = document.querySelector("[data-profile-toggle]");
+        const profileDropdown = document.querySelector(
+            "[data-profile-dropdown]"
+        );
+
+        const closeProfileMenu = (restoreFocus = false) => {
+            if (!profileToggle || !profileDropdown) return;
+
+            profileDropdown.hidden = true;
+            profileToggle.setAttribute("aria-expanded", "false");
+
+            if (restoreFocus) {
+                profileToggle.focus();
+            }
+        };
+
+        if (profileToggle && profileDropdown && accountMenu) {
+            profileToggle.addEventListener("click", () => {
+                const isOpen =
+                    profileToggle.getAttribute("aria-expanded") === "true";
+
+                if (isOpen) {
+                    closeProfileMenu();
+                } else {
+                    closeSearch();
+                    profileDropdown.hidden = false;
+                    profileToggle.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            profileDropdown.addEventListener("click", (event) => {
+                event.stopPropagation();
+            });
+        }
+
         document.addEventListener("click", (event) => {
+            const target = event.target;
+
+            if (!(target instanceof Node)) return;
+
             if (
-                !searchPanel.hidden &&
-                !searchPanel.contains(event.target) &&
-                !searchToggle.contains(event.target)
+                !searchPanel.contains(target) &&
+                !searchToggle.contains(target)
             ) {
                 closeSearch();
+            }
+
+            if (
+                accountMenu &&
+                !accountMenu.contains(target)
+            ) {
+                closeProfileMenu();
             }
         });
 
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !searchPanel.hidden) {
-                closeSearch();
-                searchToggle.focus();
+            if (event.key !== "Escape") return;
+
+            if (!searchPanel.hidden) {
+                closeSearch(true);
+            }
+
+            if (
+                profileDropdown &&
+                !profileDropdown.hidden
+            ) {
+                closeProfileMenu(true);
             }
         });
     }
 
+    /* =====================================================
+       ПЕРЕДАЧА NEXT В ФОРМЫ АВТОРИЗАЦИИ
+       ===================================================== */
 
-    // ==========================================
-    // ВЫПАДАЮЩЕЕ МЕНЮ ПРОФИЛЯ
-    // ==========================================
+    const authNextInputs = document.querySelectorAll("[data-auth-next]");
+    const currentParams = new URLSearchParams(window.location.search);
+    const requestedNext = currentParams.get("next");
 
-    const accountMenu = document.querySelector("[data-account-menu]");
-    const profileToggle = document.querySelector("[data-profile-toggle]");
-    const profileDropdown = document.querySelector("[data-profile-dropdown]");
-
-    if (accountMenu && profileToggle && profileDropdown) {
-        const closeProfileMenu = () => {
-            profileDropdown.hidden = true;
-            profileToggle.setAttribute("aria-expanded", "false");
-            accountMenu.classList.remove("is-open");
-        };
-
-        const openProfileMenu = () => {
-            profileDropdown.hidden = false;
-            profileToggle.setAttribute("aria-expanded", "true");
-            accountMenu.classList.add("is-open");
-        };
-
-        profileToggle.addEventListener("click", () => {
-            const isOpen =
-                profileToggle.getAttribute("aria-expanded") === "true";
-
-            if (isOpen) {
-                closeProfileMenu();
-            } else {
-                openProfileMenu();
-            }
-        });
-
-        document.addEventListener("click", (event) => {
-            if (!accountMenu.contains(event.target)) {
-                closeProfileMenu();
-            }
-        });
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !profileDropdown.hidden) {
-                closeProfileMenu();
-                profileToggle.focus();
-            }
+    if (requestedNext) {
+        authNextInputs.forEach((input) => {
+            input.value = requestedNext;
         });
     }
 });

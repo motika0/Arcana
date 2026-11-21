@@ -1016,3 +1016,464 @@ padding: 3px 5px;
 }
 
 }
+
+
+/* =========================================================
+   ARCANA — ПОИСК ПОД ХЕДЕРОМ
+   ========================================================= */
+
+.site-search-panel {
+    position: absolute;
+    top: 96px;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: 24px var(--page-gutter);
+    background: rgba(13, 45, 67, .98);
+    border-bottom: 1px solid var(--color-gold);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .28);
+}
+
+.site-search-panel[hidden] {
+    display: none;
+}
+
+.site-search-panel__inner {
+    position: relative;
+    width: min(760px, 100%);
+    margin-inline: auto;
+    padding: 20px 28px;
+    border: 1px solid rgba(184, 153, 85, .65);
+    background: rgba(28, 54, 93, .45);
+}
+
+/* Четыре декоративных угла */
+.site-search-panel__corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--color-gold);
+    border-style: solid;
+}
+
+.site-search-panel__corner--tl {
+    top: 5px;
+    left: 5px;
+    border-width: 2px 0 0 2px;
+}
+
+.site-search-panel__corner--tr {
+    top: 5px;
+    right: 5px;
+    border-width: 2px 2px 0 0;
+}
+
+.site-search-panel__corner--bl {
+    bottom: 5px;
+    left: 5px;
+    border-width: 0 0 2px 2px;
+}
+
+.site-search-panel__corner--br {
+    right: 5px;
+    bottom: 5px;
+    border-width: 0 2px 2px 0;
+}
+
+.site-search-panel__form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.site-search-panel__form input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-gold);
+    outline-offset: 3px;
+    background: rgba(13, 45, 67, .9);
+    color: var(--color-white);
+    font-family: var(--font-text);
+    font-size: 15px;
+}
+
+.site-search-panel__form input::placeholder {
+    color: rgba(255, 255, 255, .6);
+}
+
+.site-search-panel__form button {
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--color-gold);
+    background: var(--color-gold);
+    color: var(--color-bg);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+/* =========================================================
+   ARCANA — ВЫПАДАЮЩЕЕ МЕНЮ ПРОФИЛЯ
+   ========================================================= */
+
+.site-header__account {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.site-header__profile {
+    cursor: pointer;
+    font: inherit;
+}
+
+.site-header__profile-arrow {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    margin-left: 3px;
+    border-top: 1px solid var(--color-gold);
+    border-right: 1px solid var(--color-gold);
+    transform: rotate(135deg) translateY(2px);
+    transition: transform .2s ease;
+}
+
+.site-header__profile[aria-expanded="true"] .site-header__profile-arrow {
+    transform: rotate(-45deg) translateY(2px);
+}
+
+.site-header__dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 40;
+    width: 210px;
+    padding: 7px;
+    border: 1px solid var(--color-gold);
+    background: #102f49;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
+}
+
+.site-header__dropdown[hidden] {
+    display: none;
+}
+
+.site-header__dropdown a,
+.site-header__dropdown button {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--color-cream);
+    font-family: var(--font-text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.site-header__dropdown a:hover,
+.site-header__dropdown button:hover {
+    background: rgba(184, 153, 85, .12);
+    color: var(--color-gold);
+}
+
+.site-header__dropdown a + a,
+.site-header__dropdown button {
+    border-top: 1px solid rgba(184, 153, 85, .2);
+}
+
+/* =========================================================
+   АДАПТИВ
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .site-search-panel {
+        top: 76px;
+        padding: 16px var(--page-gutter);
+    }
+
+    .site-search-panel__inner {
+        padding: 18px 20px;
+    }
+
+    .site-search-panel__form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .site-search-panel__form button {
+        width: 100%;
+    }
+
+    .site-header__dropdown {
+        right: 0;
+        width: 190px;
+    }
+}
+
+
+/* =========================================================
+   ARCANA — ПАНЕЛЬ ПОИСКА
+   ========================================================= */
+
+.site-header {
+    z-index: 40;
+}
+
+.site-header__search-panel {
+    position: absolute;
+    top: 96px;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    width: 100%;
+    padding: 26px 0 30px;
+    background: linear-gradient(
+        180deg,
+        rgba(13, 45, 67, .98) 0%,
+        rgba(28, 54, 93, .98) 100%
+    );
+    border-bottom: 1px solid rgba(184, 153, 85, .75);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, .28);
+}
+
+.site-header__search-panel[hidden] {
+    display: none;
+}
+
+.site-header__search-container {
+    width: min(var(--content-width), calc(100% - var(--page-gutter) * 2));
+    margin-inline: auto;
+}
+
+.site-header__search-form {
+    width: 100%;
+    margin: 0;
+}
+
+.site-header__search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 62px;
+    padding: 8px 12px;
+    border: 1px solid rgba(184, 153, 85, .7);
+    background: linear-gradient(
+        115deg,
+        rgba(13, 45, 67, .96),
+        rgba(28, 54, 93, .96)
+    );
+}
+
+/* Само поле ввода */
+.site-header__search-field input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 10px 16px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--color-cream);
+    font-family: var(--font-text);
+    font-size: 17px;
+    letter-spacing: .3px;
+}
+
+.site-header__search-field input::placeholder {
+    color: rgba(255, 253, 208, .58);
+}
+
+.site-header__search-field input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Кнопка поиска */
+.site-header__search-field button {
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(184, 153, 85, .7);
+    background: rgba(184, 153, 85, .12);
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.site-header__search-field button:hover {
+    background: rgba(184, 153, 85, .28);
+}
+
+.site-header__search-field button img {
+    width: 19px;
+    height: 19px;
+    object-fit: contain;
+}
+
+/* Четыре золотых угла поля */
+.site-header__search-corner {
+    position: absolute;
+    z-index: 2;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+    border-color: var(--color-gold);
+    border-style: solid;
+}
+
+.site-header__search-corner--tl {
+    top: 3px;
+    left: 3px;
+    border-width: 2px 0 0 2px;
+}
+
+.site-header__search-corner--tr {
+    top: 3px;
+    right: 3px;
+    border-width: 2px 2px 0 0;
+}
+
+.site-header__search-corner--bl {
+    bottom: 3px;
+    left: 3px;
+    border-width: 0 0 2px 2px;
+}
+
+.site-header__search-corner--br {
+    right: 3px;
+    bottom: 3px;
+    border-width: 0 2px 2px 0;
+}
+
+/* =========================================================
+   ARCANA — МЕНЮ ПРОФИЛЯ
+   ========================================================= */
+
+.site-header__account {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.site-header .site-header__profile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 40px;
+    max-width: 230px;
+    padding: 4px 8px;
+    border: 1px solid rgba(184, 153, 85, .7);
+    background: rgba(184, 153, 85, .08);
+    color: var(--color-white);
+    font-family: var(--font-text);
+    cursor: pointer;
+}
+
+.site-header .site-header__profile:hover {
+    background: rgba(184, 153, 85, .16);
+}
+
+.site-header__profile-arrow {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    margin: -4px 3px 0 2px;
+    border-top: 1px solid var(--color-gold);
+    border-right: 1px solid var(--color-gold);
+    transform: rotate(135deg);
+    transition: transform .2s ease;
+}
+
+.site-header__profile[aria-expanded="true"] .site-header__profile-arrow {
+    margin-top: 4px;
+    transform: rotate(-45deg);
+}
+
+.site-header__dropdown {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 0;
+    z-index: 60;
+    width: 220px;
+    padding: 7px;
+    border: 1px solid var(--color-gold);
+    background: linear-gradient(
+        145deg,
+        #0D2D43 0%,
+        #1C365D 100%
+    );
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
+}
+
+.site-header__dropdown[hidden] {
+    display: none;
+}
+
+.site-header__dropdown a,
+.site-header__dropdown form button {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--color-cream);
+    font-family: var(--font-text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .2s ease, background .2s ease;
+}
+
+.site-header__dropdown a:hover,
+.site-header__dropdown form button:hover {
+    color: var(--color-gold);
+    background: rgba(184, 153, 85, .1);
+}
+
+.site-header__dropdown form {
+    margin: 0;
+    border-top: 1px solid rgba(184, 153, 85, .25);
+}
+
+/* =========================================================
+   ПОИСК И ПРОФИЛЬ — АДАПТИВ
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .site-header__search-panel {
+        top: 76px;
+        padding: 18px 0 22px;
+    }
+
+    .site-header__search-field {
+        min-height: 54px;
+        padding: 5px 8px;
+    }
+
+    .site-header__search-field input {
+        height: 40px;
+        padding-inline: 10px;
+        font-size: 14px;
+    }
+
+    .site-header__search-field button {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+
+    .site-header__dropdown {
+        width: 190px;
+    }
+}
+

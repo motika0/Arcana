@@ -81,15 +81,34 @@
                         aria-controls="profile-dropdown"
                         data-profile-toggle
                     >
-
                         <span class="site-header__profile-avatar">
-                            {% if user.profile.photo %}
+
+                            {% if user.profile.role == "reader" %}
+                                {% if user.tarot_reader.image %}
+                                    <img
+                                        src="{{ user.tarot_reader.image.url }}"
+                                        alt=""
+                                    >
+                                {% else %}
+                                    <img
+                                        src="{% static 'img/icons/profile.png' %}"
+                                        alt=""
+                                    >
+                                {% endif %}
+
+                            {% elif user.profile.photo %}
                                 <img src="{{ user.profile.photo.url }}" alt="">
+
                             {% elif user.profile.avatar %}
                                 <img src="{{ user.profile.avatar.url }}" alt="">
+
                             {% else %}
-                                <img src="{% static 'img/icons/profile.png' %}" alt="">
+                                <img
+                                    src="{% static 'img/icons/profile.png' %}"
+                                    alt=""
+                                >
                             {% endif %}
+
                         </span>
 
                         <span class="site-header__profile-name">
@@ -100,8 +119,10 @@
                             {% endif %}
                         </span>
 
-                        <span class="site-header__profile-arrow" aria-hidden="true"></span>
-
+                        <span
+                            class="site-header__profile-arrow"
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <div
@@ -110,15 +131,22 @@
                         data-profile-dropdown
                         hidden
                     >
-                        <a href="/accounts/">
-                            Перейти в профиль
-                        </a>
+                        {% if user.profile.role == "reader" %}
+                            <a href="{% url 'readers:cabinet' %}">
+                                Перейти в профиль
+                            </a>
+                        {% else %}
+                            <a href="{% url 'accounts:acc' %}">
+                                Перейти в профиль
+                            </a>
+                        {% endif %}
 
-                        <form action="{% url 'accounts:auth_logout' %}" method="post">
+                        <form
+                            action="{% url 'accounts:auth_logout' %}"
+                            method="post"
+                        >
                             {% csrf_token %}
-                            <button type="submit">
-                                Выйти
-                            </button>
+                            <button type="submit">Выйти</button>
                         </form>
                     </div>
 
@@ -128,7 +156,7 @@
 
                 <a
                     class="button button--small button--outlined"
-                    href="/accounts/login/"
+                    href="/?auth=login"
                     data-auth-open="login"
                 >
                     <span>Войти</span>
@@ -136,7 +164,7 @@
 
                 <a
                     class="button button--small button--filled"
-                    href="/accounts/register/"
+                    href="/?auth=register"
                     data-auth-open="register"
                 >
                     <span>Регистрация</span>
@@ -145,31 +173,47 @@
             {% endif %}
 
         </div>
-
     </div>
 </header>
 
+<!-- Поисковая панель под хедером -->
 <div
     class="site-header__search-panel"
     id="header-search-panel"
     data-search-panel
     hidden
 >
-    <form
-        class="site-header__search-form"
-        action="/tarologists/"
-        method="get"
-    >
-        <input
-            type="search"
-            name="search"
-            placeholder="Поиск таролога..."
-            aria-label="Поиск таролога"
-            data-search-input
-        >
+    <div class="container site-header__search-container">
 
-        <button type="submit" aria-label="Найти">
-            Найти
-        </button>
-    </form>
+        <form
+            class="site-header__search-form"
+            action="{% url 'readers:catalog' %}"
+            method="get"
+        >
+            <div class="site-header__search-field">
+
+                <span class="site-header__search-corner site-header__search-corner--tl"></span>
+                <span class="site-header__search-corner site-header__search-corner--tr"></span>
+                <span class="site-header__search-corner site-header__search-corner--bl"></span>
+                <span class="site-header__search-corner site-header__search-corner--br"></span>
+
+                <input
+                    type="search"
+                    name="search"
+                    placeholder="Введите имя таролога или запрос..."
+                    aria-label="Поиск таролога"
+                    data-search-input
+                >
+
+                <button type="submit" aria-label="Найти">
+                    <img
+                        src="{% static 'img/icons/search-small.png' %}"
+                        alt=""
+                    >
+                </button>
+
+            </div>
+        </form>
+
+    </div>
 </div>

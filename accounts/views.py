@@ -22,6 +22,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from readers.presence import mark_offline
+from urllib.parse import urlencode
 
 from readers.models import Booking, Favorite, Review
 from readers.views import (
@@ -291,13 +292,20 @@ def normalize_phone(value):
     return "+" + digits
 
 
-def auth_redirect(form_type, error=None):
-    url = f"/?auth={form_type}"
+
+
+
+def auth_redirect(form_type, error=None, next_url=""):
+    params = {"auth": form_type}
 
     if error:
-        url += f"&auth_error={error}"
+        params["auth_error"] = error
 
-    return redirect(url)
+    if next_url:
+        params["next"] = next_url
+
+    return redirect("/?" + urlencode(params))
+
 
 
 def json_error(message, status=400):
@@ -425,10 +433,6 @@ def account_delete(request):
     return JsonResponse({"ok": True, "redirect": "/"})
 
 
-# ---------------------------------------------------------------
-# Регистрация и вход
-# ---------------------------------------------------------------
-
 @require_POST
 def auth_register(request):
     phone = normalize_phone(request.POST.get("phone", ""))
@@ -437,27 +441,36 @@ def auth_register(request):
     password_confirm = request.POST.get("password_confirm", "")
     terms = request.POST.get("terms")
 
+    next_url = request.POST.get("next", "").strip()
+
+    if next_url and not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = ""
+
     if not first_name:
-        return auth_redirect("register", "name")
+        return auth_redirect("register", "name", next_url)
 
     if not phone:
-        return auth_redirect("register", "phone")
+        return auth_redirect("register", "phone", next_url)
 
     if not terms:
-        return auth_redirect("register", "terms")
+        return auth_redirect("register", "terms", next_url)
 
     if password != password_confirm:
-        return auth_redirect("register", "password_mismatch")
+        return auth_redirect("register", "password_mismatch", next_url)
 
     User = get_user_model()
 
     if User.objects.filter(username=phone).exists():
-        return auth_redirect("register", "phone_exists")
+        return auth_redirect("register", "phone_exists", next_url)
 
     try:
         validate_password(password)
     except ValidationError:
-        return auth_redirect("register", "weak_password")
+        return auth_redirect("register", "weak_password", next_url)
 
     try:
         with transaction.atomic():
@@ -473,9 +486,16 @@ def auth_register(request):
             )
 
     except Exception:
-        return auth_redirect("register", "registration_failed")
+        return auth_redirect(
+            "register",
+            "registration_failed",
+            next_url,
+        )
 
     login(request, user)
+
+    if next_url:
+        return redirect(next_url)
 
     return redirect("/")
 
@@ -485,8 +505,17 @@ def auth_login(request):
     phone = normalize_phone(request.POST.get("phone", ""))
     password = request.POST.get("password", "")
 
+    next_url = request.POST.get("next", "").strip()
+
+    if next_url and not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = ""
+
     if not phone or not password:
-        return auth_redirect("login", "invalid")
+        return auth_redirect("login", "invalid", next_url)
 
     user = authenticate(
         request,
@@ -495,37 +524,33 @@ def auth_login(request):
     )
 
     if user is None:
-        return auth_redirect("login", "invalid")
+        return auth_redirect("login", "invalid", next_url)
 
-    user_profile, _ = Profile.objects.get_or_create(
-        user=user
-    )
+    user_profile, _ = Profile.objects.get_or_create(user=user)
 
     if user_profile.role == Profile.ROLE_READER:
-        # RelatedObjectDoesNotExist наследуется от AttributeError
         try:
             user.tarot_reader
         except AttributeError:
             return auth_redirect(
                 "login",
                 "reader_profile_missing",
+                next_url,
             )
 
     login(request, user)
 
+    # Если пользователь пришёл с защищённой страницы,
+    # возвращаем его туда независимо от роли.
+    if next_url:
+        return redirect(next_url)
+
+    # Обычный вход таролога — в кабинет таролога.
     if user_profile.role == Profile.ROLE_READER:
         return redirect("readers:cabinet")
 
-    next_url = request.POST.get("next") or request.GET.get("next", "")
-
-    if next_url and url_has_allowed_host_and_scheme(
-        next_url,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
-    ):
-        return redirect(next_url)
-
-    return redirect("accounts:acc")
+    # Обычный пользователь после входа — на главную.
+    return redirect("/")
 
 
 @require_POST
