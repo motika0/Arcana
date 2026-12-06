@@ -224,8 +224,7 @@ def reading_draw(request, reading_id):
             "draw_config": {
                 "count": count,
                 "total": len(CARDS),
-                "backImage": _static_if_exists("img/cards/card-back.jpg"),
-                "cardModel": _static_if_exists("models/card.glb"),
+                "model": _static_if_exists("models/card_sphere.glb"),
                 "revealUrl": reverse("tarot:reveal", args=[item.pk]),
             },
         },
